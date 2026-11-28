@@ -452,7 +452,7 @@ const D = {"generado": "2026-11-28", "postgres": "17.12", "migraciones": ["20261
     const rot = a.rotulos || {};
     (a.lee || []).forEach(n => aristas.push({de: n, a: a.id, tipo: 'lee', texto: rot[n]}));
     (a.escribe || []).forEach(n => aristas.push({de: a.id, a: n, tipo: 'escribe', texto: rot[n]}));
-    (a.ciclo || []).forEach(n => aristas.push({de: a.id, a: n, tipo: 'ciclo', texto: rot[n] || 'nueva versión'}));
+    (a.ciclo || []).forEach(n => aristas.push({de: a.id, a: n, tipo: 'ciclo', texto: rot[n]}));
   });
   F.enlaces.forEach(e => aristas.push({de: e.de, a: e.a, tipo: 'lee'}));
   const lados = {};
