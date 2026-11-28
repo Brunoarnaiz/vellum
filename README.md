@@ -13,7 +13,9 @@ Functions) en lugar de Databricks.
 > | Fase | Estado |
 > |---|---|
 > | 01 · Ingesta | Migrada: [`docs/fases/01-ingesta.md`](docs/fases/01-ingesta.md) (`python -m vellum ingesta …`) |
-> | 02 a 06, Jobs y orquestador | Pendientes |
+> | 02 · Extracción | Migrada: [`docs/fases/02-extraccion.md`](docs/fases/02-extraccion.md) (`python -m vellum extraccion …`) |
+> | 03 · Inferencia | Migrada: [`docs/fases/03-inferencia.md`](docs/fases/03-inferencia.md) (`python -m vellum inferencia …`) |
+> | 04 a 06, Jobs y orquestador | Pendientes |
 
 ## Configuración
 
