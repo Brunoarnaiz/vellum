@@ -18,7 +18,9 @@ from vellum.core.almacen import AlmacenLocal, AlmacenSupabase
 from vellum.core.almacen.esquema import carpeta_migraciones
 
 PG_URL = os.environ.get("VELLUM_TEST_DATABASE_URL")
-TABLAS_DATOS = ["table_cells", "text_spans", "page_tiles", "page_regions", "detected_tables", "classifications",
+# En el orden en que se pueden borrar (las claves foráneas mandan): primero lo que escriben las fases 03 y 02
+TABLAS_DATOS = ["extracted_fields", "review_questions", "modified_extractions", "validated_extractions", "extractions",
+                "table_cells", "text_spans", "page_tiles", "page_regions", "detected_tables", "classifications",
                 "pages", "documents", "plan_members", "plan_acl", "equipment", "app_users"]
 
 
