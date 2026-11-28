@@ -6,9 +6,9 @@ Credenciales, por orden:
     VERCEL_AI_GATEWAY (o AI_GATEWAY_API_KEY)  el AI Gateway de Vercel  modelos anthropic/claude-haiku-5.5, …
 
 En los dos casos se usa el SDK de Anthropic (el gateway habla la API de Mensajes en https://ai-gateway.vercel.sh); solo
-cambian la URL, la clave y cómo se llaman los modelos. Los modelos se piden por familia («haiku», «sonnet») o por su
-ID; VELLUM_LLM_HAIKU y VELLUM_LLM_SONNET cambian el que toca a cada familia (por ejemplo VELLUM_LLM_SONNET=haiku para
-no usar nunca Sonnet).
+cambian la URL, la clave y cómo se llaman los modelos. Los modelos se piden por familia («haiku», «sonnet», «opus»)
+o por su ID; VELLUM_LLM_HAIKU, VELLUM_LLM_SONNET y VELLUM_LLM_OPUS cambian el que toca a cada familia (por ejemplo
+VELLUM_LLM_SONNET=haiku y VELLUM_LLM_OPUS=haiku para no usar más que Haiku).
 """
 
 from __future__ import annotations
@@ -20,6 +20,7 @@ GATEWAY_URL = "https://ai-gateway.vercel.sh"
 MODELOS = {
     "haiku": ("claude-haiku-5-5", "anthropic/claude-haiku-5.5"),
     "sonnet": ("claude-sonnet-5-5", "anthropic/claude-sonnet-5.5"),
+    "opus": ("claude-opus-5-5", "anthropic/claude-opus-5.5"),          # el juez de la fase 03
 }
 
 
