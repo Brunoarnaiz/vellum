@@ -1,0 +1,654 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vellum · Esquema de datos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f4f3ee; --sheet:#ffffff; --ink:#151c26; --ink-2:#3c4654; --muted:#6b7380;
+  --line:#d9d6cb; --line-2:#ebe9e1; --grid:rgba(34,68,118,.07); --grid-2:rgba(34,68,118,.035);
+  --bronze:#a8571e; --bronze-tint:#f7e8db;
+  --silver:#3f5f80; --silver-tint:#e2eaf3;
+  --gold:#a8790a; --gold-tint:#fbf1d4;
+  --ref:#5d4f8f; --ref-tint:#ece9f6;
+  --ops:#0b7a68; --ops-tint:#dbf0ea;
+  --trace:#b4442f; --hum:#0b6b5c; --asis:#6e3d8f;
+  --display:"Barlow Condensed","Arial Narrow",sans-serif;
+  --sans:"IBM Plex Sans","Segoe UI",Ubuntu,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{
+  margin:0;background-color:var(--paper);color:var(--ink);font:15px/1.55 var(--sans);
+  background-image:
+    linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px),
+    linear-gradient(var(--grid-2) 1px,transparent 1px),linear-gradient(90deg,var(--grid-2) 1px,transparent 1px);
+  background-size:80px 80px,80px 80px,16px 16px,16px 16px;
+}
+code{font:500 .86em var(--mono);background:rgba(21,28,38,.06);padding:0 4px;border-radius:3px}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+.wrap.wide{max-width:1600px}
+
+/* ── Cajetín ── */
+.cajetin{margin:40px 0 0;background:var(--sheet);border:1.5px solid var(--ink);display:grid;
+  grid-template-columns:1fr minmax(0,440px);box-shadow:6px 6px 0 rgba(21,28,38,.08)}
+.caj-main{padding:26px 28px 24px;border-right:1.5px solid var(--ink)}
+.kicker{font:600 12px var(--display);letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
+.caj-main h1{font:700 64px/.95 var(--display);margin:10px 0 12px;text-transform:uppercase}
+.caj-main p{margin:0;color:var(--ink-2);max-width:62ch}
+.caj-grid{display:grid;grid-template-columns:1fr 1fr}
+.caj-cell{padding:10px 14px;border-bottom:1px solid var(--ink);border-right:1px solid var(--ink)}
+.caj-cell:nth-child(2n){border-right:0}
+.caj-cell:nth-last-child(-n+2){border-bottom:0}
+.caj-cell small{display:block;font:600 10.5px var(--display);letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+.caj-cell b{font:500 15px var(--mono)}
+
+/* ── Barra ── */
+.bar{position:sticky;top:0;z-index:20;margin-top:28px;background:rgba(244,243,238,.93);backdrop-filter:blur(6px);
+  border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;gap:8px 18px;align-items:center;padding-top:11px;padding-bottom:11px;flex-wrap:wrap}
+.bar nav{display:flex;gap:6px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 11px;border:1px solid var(--line);border-radius:999px;
+  background:var(--sheet);text-decoration:none;font:500 12.5px var(--mono);transition:border-color .15s,transform .15s}
+.chip:hover{border-color:var(--ink);transform:translateY(-1px)}
+.legend{display:flex;gap:6px 14px;flex-wrap:wrap;margin-left:auto;font:500 12px var(--mono);color:var(--ink-2)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:12px;height:12px;border-radius:3px;flex:none}
+.sw.bronze{background:var(--bronze)}.sw.silver{background:var(--silver)}.sw.gold{background:var(--gold)}.sw.ref{background:var(--ref)}
+
+/* ── Secciones ── */
+section{margin:56px 0}
+.sec-h{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;margin-bottom:6px}
+.sec-h h2{font:700 40px/1 var(--display);text-transform:uppercase;margin:0}
+.sec-h .kicker{font-size:13px}
+.lead{color:var(--ink-2);max-width:78ch;margin:4px 0 20px}
+
+/* ── Flujo ── */
+.mapa-hoja{background:var(--sheet);border:1.5px solid var(--ink);box-shadow:6px 6px 0 rgba(21,28,38,.07)}
+.mapa-ley{display:flex;flex-wrap:wrap;gap:8px 20px;padding:12px 18px;border-bottom:1.5px solid var(--ink);
+  font:500 12.5px var(--mono);color:var(--ink-2);align-items:center}
+.mapa-ley span{display:inline-flex;align-items:center;gap:7px}
+.mapa-ley svg{flex:none}
+.mapa-ley .hint{margin-left:auto;color:var(--muted)}
+.ley-ag{display:inline-block;width:18px;height:12px;border-radius:6px}
+.ley-ag.determinista{background:var(--ink)}.ley-ag.humano{background:var(--hum)}.ley-ag.asistente{background:var(--asis)}
+.ley-tb{display:inline-block;width:18px;height:12px;border:1.5px solid var(--ink);border-left:5px solid var(--silver);background:#fff}
+.mapa-scroll{overflow-x:auto}
+.flujo{position:relative;margin:0 auto}
+.flujo svg.lineas{position:absolute;inset:0;pointer-events:none;overflow:visible}
+.col-et{position:absolute;top:10px;font:600 10.5px var(--display);letter-spacing:.2em;text-transform:uppercase;color:var(--muted);text-align:center}
+.nodo{position:absolute;transition:opacity .18s,box-shadow .18s,transform .18s}
+.flujo.foco .nodo:not(.rel){opacity:.2}
+
+.tb{background:var(--sheet);border:1.5px solid var(--ink);padding:8px 11px 9px 15px;cursor:pointer;box-shadow:3px 3px 0 rgba(21,28,38,.07)}
+.tb::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px}
+.tb.bronze{background:linear-gradient(90deg,var(--bronze-tint),var(--sheet) 62%)}.tb.bronze::before{background:var(--bronze)}
+.tb.silver{background:linear-gradient(90deg,var(--silver-tint),var(--sheet) 62%)}.tb.silver::before{background:var(--silver)}
+.tb.gold{background:linear-gradient(90deg,var(--gold-tint),var(--sheet) 62%)}.tb.gold::before{background:var(--gold)}
+.tb.ref{background:linear-gradient(90deg,var(--ref-tint),var(--sheet) 62%)}.tb.ref::before{background:var(--ref)}
+.tb b{display:block;font:600 13.5px var(--mono);letter-spacing:-.01em;padding-right:22px;word-break:break-word}
+.tb .corta{display:block;font-size:12.5px;line-height:1.35;color:var(--ink-2);margin-top:2px}
+.tb .n{position:absolute;right:8px;top:8px;font:500 10.5px var(--mono);color:var(--muted)}
+.tb .eng{display:inline-block;margin-top:6px;font:600 10px var(--mono);padding:0 6px;border:1px solid var(--ink);border-radius:3px}
+.tb:hover,.alm-fila:hover{box-shadow:5px 5px 0 rgba(21,28,38,.16);transform:translate(-1px,-1px)}
+
+.ag{color:#fff;border-radius:14px;padding:10px 14px 11px;cursor:pointer;box-shadow:4px 4px 0 rgba(21,28,38,.18)}
+.ag.determinista{background:var(--ink)}.ag.humano{background:var(--hum)}.ag.asistente{background:var(--asis)}
+.ag:hover{transform:translate(-1px,-1px);box-shadow:6px 6px 0 rgba(21,28,38,.24)}
+.ag .cab{display:flex;align-items:center;gap:8px;font:600 10px var(--display);letter-spacing:.18em;text-transform:uppercase;opacity:.8}
+.ag .fase{font:700 11px var(--mono);letter-spacing:0;background:#fff;color:var(--ink);padding:0 6px;border-radius:3px;opacity:1}
+.ag h4{margin:3px 0 3px;font:700 21px/1.05 var(--display);text-transform:uppercase;letter-spacing:.01em}
+.ag p{margin:0;font-size:12.5px;line-height:1.38;opacity:.88}
+.ag .chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px}
+.ag .chip-a{font:500 10.5px var(--mono);padding:0 6px;border-radius:3px;border:1px solid rgba(255,255,255,.4);white-space:nowrap}
+.ag .chip-a i{font-style:normal;opacity:.65}
+.ag .corre{margin-top:7px;font:500 10.5px var(--mono);opacity:.6}
+
+.alm{background:repeating-linear-gradient(135deg,#f6f8fb,#f6f8fb 8px,#eef2f7 8px,#eef2f7 16px);border:1.5px solid var(--silver);
+  padding:10px 10px 12px;display:flex;flex-direction:column;gap:8px}
+.alm-h{padding:0 4px 4px;border-bottom:1.5px solid var(--silver)}
+.alm-h b{font:700 19px/1.05 var(--display);text-transform:uppercase;color:var(--silver)}
+.alm-h span{display:block;font:500 11.5px var(--mono);color:var(--ink-2)}
+.alm-fila{position:relative;background:#fff;border:1.5px solid var(--ink);padding:6px 9px 6px 13px;cursor:pointer;transition:box-shadow .18s,transform .18s}
+.alm-fila::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--silver)}
+.alm-fila b{display:block;font:600 12.5px var(--mono)}
+.alm-fila span{display:block;font-size:12px;color:var(--ink-2);line-height:1.3}
+.alm-fila .n{position:absolute;right:7px;top:6px;font:500 10px var(--mono);color:var(--muted)}
+
+.ini{border:1.5px dashed var(--ink);border-radius:999px;padding:9px 18px;text-align:center;background:var(--paper)}
+.ini b{display:block;font:700 18px var(--display);text-transform:uppercase}
+.ini span{font-size:12px;color:var(--ink-2)}
+
+path.l{fill:none;transition:opacity .18s,stroke-width .18s}
+path.l.lee{stroke:#9aa1ab;stroke-width:1.5}
+path.l.escribe{stroke:var(--ink);stroke-width:1.7}
+path.l.ciclo{stroke:var(--trace);stroke-width:1.8;stroke-dasharray:6 4}
+.flujo.foco path.l{opacity:.07}
+.flujo.foco path.l.on{opacity:1;stroke-width:2.6}
+text.lt{font:600 11px var(--mono);fill:var(--trace);paint-order:stroke;stroke:#fff;stroke-width:5px}
+.flujo.foco text.lt:not(.on){opacity:.1}
+
+.storage{border-top:1.5px solid var(--ink);padding:14px 18px 16px}
+.storage h4{margin:0 0 10px;font:700 15px var(--display);letter-spacing:.14em;text-transform:uppercase}
+.buckets{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.bucket{border:1.5px dashed var(--ink-2);padding:8px 11px}
+.bucket b{font:600 13.5px var(--mono)}
+.bucket .lock{font:600 10px var(--mono);color:var(--muted);margin-left:6px}
+.bucket p{margin:2px 0 6px;font-size:12.5px;color:var(--ink-2)}
+.bucket .tabs{display:flex;flex-wrap:wrap;gap:4px}
+
+/* ── Ingeniero ── */
+.paso{display:grid;grid-template-columns:88px 1fr;gap:0 22px;margin:34px 0}
+.paso-n{font:700 72px/.85 var(--display);color:var(--ink);opacity:.9}
+.paso h3{font:700 26px/1.05 var(--display);text-transform:uppercase;margin:4px 0 2px}
+.paso > div > p{margin:0 0 14px;color:var(--ink-2)}
+.cards{display:grid;gap:18px}
+.card{background:var(--sheet);border:1.5px solid var(--ink);box-shadow:6px 6px 0 rgba(21,28,38,.07)}
+.card-h{position:relative;padding:14px 18px 12px 22px;border-bottom:1.5px solid var(--ink);display:grid;
+  grid-template-columns:1fr auto;gap:4px 14px}
+.card-h::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px}
+.card.bronze .card-h{background:linear-gradient(90deg,var(--bronze-tint),var(--sheet) 70%)}
+.card.silver .card-h{background:linear-gradient(90deg,var(--silver-tint),var(--sheet) 70%)}
+.card.gold .card-h{background:linear-gradient(90deg,var(--gold-tint),var(--sheet) 70%)}
+.card.ref .card-h{background:linear-gradient(90deg,var(--ref-tint),var(--sheet) 70%)}
+.card.bronze .card-h::before{background:var(--bronze)}.card.silver .card-h::before{background:var(--silver)}
+.card.gold .card-h::before{background:var(--gold)}.card.ref .card-h::before{background:var(--ref)}
+.card-h h4{margin:0;font:600 20px var(--mono)}
+.badge{font:700 10.5px var(--display);letter-spacing:.2em;padding:3px 9px;border-radius:4px;color:#fff;align-self:start}
+.card.bronze .badge{background:var(--bronze)}.card.silver .badge{background:var(--silver)}
+.card.gold .badge{background:var(--gold)}.card.ref .badge{background:var(--ref)}
+.card-h p{grid-column:1/-1;margin:0;color:var(--ink-2);font-size:14.5px}
+.tabla-scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font:600 10.5px var(--display);letter-spacing:.18em;text-transform:uppercase;color:var(--muted);
+  padding:8px 14px;border-bottom:1px solid var(--line)}
+td{padding:7px 14px;border-bottom:1px solid var(--line-2);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td.col{white-space:nowrap}
+td.col code{background:none;padding:0;font-weight:600;font-size:13.5px}
+td.ty{white-space:nowrap}
+.t{display:inline-block;font:500 11px var(--mono);padding:1px 7px;border-radius:4px;border:1px solid}
+.t-str{color:#4a5260;border-color:#d5d8de;background:#f5f6f8}
+.t-num{color:#1d5a99;border-color:#c8dbef;background:#eef5fc}
+.t-ts{color:#7a3f9a;border-color:#e2d0ec;background:#f8f1fb}
+.t-bool{color:#2f7a35;border-color:#cfe6d1;background:#f0f8f1}
+.t-cx{color:#8a5a00;border-color:#efdcb4;background:#fdf6e7}
+.req{font:700 10px var(--mono);color:var(--trace);margin-left:6px}
+.pk{font:700 10px var(--mono);padding:1px 5px;border-radius:3px;background:var(--ink);color:#fff;margin-left:6px}
+tr.sub td{background:#fbfaf6;font-size:13px}
+tr.sub td.col{padding-left:32px}
+tr.sub td.col code{font-weight:500;font-size:12.5px}
+.ref-l{font:500 12px var(--mono);text-decoration:none;border:1px dashed currentColor;padding:0 5px;border-radius:4px;white-space:nowrap;color:var(--silver)}
+details.tecnicas{border-top:1px solid var(--line);padding:9px 18px 11px;font-size:13px;color:var(--muted)}
+details.tecnicas summary{cursor:pointer;font:600 11px var(--display);letter-spacing:.16em;text-transform:uppercase}
+details.tecnicas div{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+
+/* ── Pendiente ── */
+.pend{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.pend article{border:1.5px dashed var(--ink-2);padding:14px 16px;background:rgba(255,255,255,.5)}
+.pend h4{margin:0 0 4px;font:600 15px var(--mono)}
+.pend p{margin:0 0 10px;color:var(--ink-2);font-size:14px}
+.pend div{display:flex;flex-wrap:wrap;gap:5px}
+
+/* ── Panel lateral ── */
+.panel{position:fixed;top:0;right:0;bottom:0;width:min(480px,100vw);background:var(--sheet);border-left:1.5px solid var(--ink);
+  box-shadow:-10px 0 30px rgba(21,28,38,.12);transform:translateX(105%);transition:transform .22s ease;z-index:40;
+  display:flex;flex-direction:column}
+.panel.abierto{transform:none}
+.panel-h{position:relative;padding:18px 20px 14px 24px;border-bottom:1.5px solid var(--ink)}
+.panel-h::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--c,var(--ink))}
+.panel-h h4{margin:4px 0 6px;font:600 22px var(--mono)}
+.panel-h p{margin:0;color:var(--ink-2);font-size:14px}
+.panel-x{position:absolute;right:12px;top:12px;border:1.5px solid var(--ink);background:var(--sheet);font:600 14px var(--mono);
+  width:30px;height:30px;cursor:pointer}
+.panel-b{overflow:auto;padding:12px 20px 30px}
+.panel-b h5{font:600 10.5px var(--display);letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin:16px 0 6px}
+.panel-b .rels{display:flex;flex-wrap:wrap;gap:5px}
+.pc{border-bottom:1px solid var(--line-2);padding:7px 0}
+.pc .top{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.pc .top code{background:none;padding:0;font-weight:600}
+.pc p{margin:2px 0 0;font-size:13px;color:var(--ink-2);white-space:pre-line}
+button.rl{font:500 12px var(--mono);border:1px dashed var(--ink-2);background:none;border-radius:4px;padding:1px 6px;cursor:pointer}
+.velo{position:fixed;inset:0;background:rgba(21,28,38,.18);opacity:0;pointer-events:none;transition:opacity .2s;z-index:39}
+.velo.on{opacity:1;pointer-events:auto}
+
+footer{margin:60px 0 40px;padding-top:14px;border-top:1.5px solid var(--ink);font:500 12.5px var(--mono);color:var(--muted)}
+
+@media (max-width:820px){
+  .cajetin{grid-template-columns:1fr}
+  .caj-main{border-right:0;border-bottom:1.5px solid var(--ink)}
+  .caj-main h1{font-size:46px}
+  .legend{margin-left:0}
+  .paso{grid-template-columns:1fr}
+  .paso-n{font-size:52px}
+  .mapa-ley .hint{margin-left:0}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="cajetin">
+    <div class="caj-main">
+      <div class="kicker">Vellum · base de datos</div>
+      <h1>Esquema de datos</h1>
+      <p>De un plano GA en PDF a un IFC que sabe de dónde viene cada dato. Arriba, el mapa de cómo se conectan las
+        tablas; abajo, solo las que usa el ingeniero de planos, con las columnas que le importan.</p>
+    </div>
+    <div class="caj-grid" id="cajetin"></div>
+  </header>
+</div>
+
+<div class="bar">
+  <div class="wrap wide">
+    <nav>
+      <a class="chip" href="#mapa">↳ mapa</a>
+      <a class="chip" href="#ingeniero">↳ para el ingeniero</a>
+      <a class="chip" href="#pendiente">↳ pendiente</a>
+    </nav>
+    <div class="legend">
+      <span><i class="sw ref"></i>Ref · catálogos</span>
+      <span><i class="sw bronze"></i>Bronze · entrada</span>
+      <span><i class="sw silver"></i>Silver · lectura y JSON</span>
+      <span><i class="sw gold"></i>Gold · publicado</span>
+    </div>
+  </div>
+</div>
+
+<div class="wrap wide">
+  <section id="mapa">
+    <div class="sec-h"><h2>El flujo</h2><span class="kicker">quién lee y quién escribe cada tabla</span></div>
+    <p class="lead">De arriba abajo, el camino de un plano. Las cajas oscuras son los agentes (los procesos que hacen
+      el trabajo), entre la tabla de la que leen y la tabla en la que escriben. A la derecha, la lectura del plano: la
+      escribe el preprocesado y la leen cuatro agentes. A la izquierda, los catálogos; abajo a la derecha, quien revisa. Pasa el ratón
+      por una caja para seguir sus flechas; púlsala para ver qué hace o todas sus columnas.</p>
+    <div class="mapa-hoja">
+      <div class="mapa-ley">
+        <span><i class="ley-ag determinista"></i>agente · código</span>
+        <span><i class="ley-ag humano"></i>humano</span>
+        <span><i class="ley-ag asistente"></i>asistente IA</span>
+        <span><i class="ley-tb"></i>tabla (color de capa)</span>
+        <span><svg width="34" height="10"><path d="M2 5H28" stroke="#9aa1ab" stroke-width="1.6" fill="none" marker-end="url(#m-lee)"/></svg>lee</span>
+        <span><svg width="34" height="10"><path d="M2 5H28" stroke="#151c26" stroke-width="1.7" fill="none" marker-end="url(#m-esc)"/></svg>escribe</span>
+        <span><svg width="34" height="10"><path d="M2 5H28" stroke="#b4442f" stroke-width="1.8" stroke-dasharray="6 4" fill="none" marker-end="url(#m-cic)"/></svg>ciclo de revisión</span>
+        <span class="hint">desliza para ver todo →</span>
+      </div>
+      <div class="mapa-scroll">
+        <div class="flujo" id="flujo">
+          <svg class="lineas" id="lineas">
+            <defs>
+              <marker id="m-lee" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9aa1ab"/></marker>
+              <marker id="m-esc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#151c26"/></marker>
+              <marker id="m-cic" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b4442f"/></marker>
+            </defs>
+          </svg>
+        </div>
+      </div>
+      <div class="storage">
+        <h4>Storage · los ficheros</h4>
+        <div class="buckets" id="buckets"></div>
+      </div>
+    </div>
+  </section>
+
+  
+<section id="ingeniero">
+    <div class="sec-h"><h2>Para el ingeniero</h2><span class="kicker">las tablas que usa la empresa, en el orden en que las usa</span></div>
+    <p class="lead">Solo las columnas que le dicen algo a quien revisa planos. Las técnicas (identificadores internos,
+      hashes, versiones del motor) quedan plegadas al final de cada tabla.</p>
+    <div id="pasos"></div>
+  </section>
+
+  <section id="pendiente">
+    <div class="sec-h"><h2>Pendiente</h2><span class="kicker">todavía no existe en la base</span></div>
+    <div class="pend" id="pend"></div>
+  </section>
+
+  <footer id="pie"></footer>
+</div>
+
+<div class="velo" id="velo"></div>
+<aside class="panel" id="panel" aria-hidden="true">
+  <div class="panel-h" id="panel-h"></div>
+  <div class="panel-b" id="panel-b"></div>
+</aside>
+
+<script>
+const D = {"generado": "2026-11-28", "postgres": "17.12", "migraciones": ["20261128120000", "20261128120100"], "tablas": {"classifications": {"capa": "bronze", "comentario": "1 fila = una propuesta de etiqueta hecha por una fuente (nombre, reglas de texto, modelo, humano…). Solo se añaden filas: es el historial que explica cada etiqueta y permite auditar y reenrutar.", "columnas": [{"nombre": "classification_id", "tipo": "text", "obligatoria": true, "comentario": "Identificador de la propuesta"}, {"nombre": "scope", "tipo": "text", "obligatoria": false, "comentario": "DOCUMENT (tipo de documento, idioma) o EQUIPMENT (familia, clase, medidas, norma)"}, {"nombre": "doc_id", "tipo": "text", "obligatoria": false, "comentario": "Documento etiquetado o del que sale la evidencia → documents"}, {"nombre": "equipment_id", "tipo": "text", "obligatoria": false, "comentario": "Equipo etiquetado → equipment"}, {"nombre": "label", "tipo": "text", "obligatoria": false, "comentario": "Documento: DOC_TYPE · LAYOUT_FAMILY · LANGUAGES · NUMBER_FORMAT · DRAWN_AXIS · TAG. Equipo: FAMILY · EQUIPMENT_CLASS · SUPPORT_TYPE · UNIT_SYSTEM · DESIGN_CODE · FLANGE_STANDARD"}, {"nombre": "value", "tipo": "text", "obligatoria": false, "comentario": "Valor propuesto (COLUMN, MIXED…)"}, {"nombre": "source", "tipo": "text", "obligatoria": false, "comentario": "FILENAME · TAG · FOLDER · TEXT_RULES · LLM · HUMAN · EXTRACTION_FEEDBACK"}, {"nombre": "confidence", "tipo": "double precision", "obligatoria": false, "comentario": "Confianza de la propuesta, de 0 a 1"}, {"nombre": "evidence_text", "tipo": "text", "obligatoria": false, "comentario": "Texto citado que justifica la etiqueta (\"DESIGN CODE: ASME VIII DIV.1\"). Obligatorio si la propuesta viene de un modelo"}, {"nombre": "evidence_page_id", "tipo": "text", "obligatoria": false, "comentario": "Página de la evidencia → pages"}, {"nombre": "evidence_bbox_pt", "tipo": "jsonb", "obligatoria": false, "comentario": "Dónde está la evidencia en la página: {\"x0\", \"y0\", \"x1\", \"y1\"} en puntos"}, {"nombre": "classifier_version", "tipo": "text", "obligatoria": false, "comentario": "Versión de las reglas o del prompt (rules-v1, haiku-prompt-v1)"}, {"nombre": "model", "tipo": "text", "obligatoria": false, "comentario": "Modelo usado; nulo en reglas y humano"}, {"nombre": "is_applied", "tipo": "boolean", "obligatoria": false, "comentario": "Si es la propuesta que acabó aplicándose en equipment o documents"}, {"nombre": "created_at", "tipo": "timestamp with time zone", "obligatoria": false, "comentario": "Cuándo se hizo la propuesta"}], "fks": [{"cols": ["doc_id"], "a": "documents", "a_cols": ["doc_id"], "diferida": false}, {"cols": ["equipment_id"], "a": "equipment", "a_cols": ["equipment_id"], "diferida": false}, {"cols": ["evidence_page_id"], "a": "pages", "a_cols": ["page_id"], "diferida": false}], "pk": ["classification_id"]}, "detected_tables": {"capa": "silver", "comentario": "1 fila = una tabla detectada en una página, ya separada en celdas. Vale igual para la tabla de boquillas de un GA que para las tablas de una hoja de datos. Puede venir pegada como imagen y girada.", "columnas": [{"nombre": "table_id", "tipo": "text", "obligatoria": true, "comentario": "Identificador de la tabla"}, {"nombre": "page_id", "tipo": "text", "obligatoria": false, "comentario": "Página → pages"}, {"nombre": "doc_id", "tipo": "text", "obligatoria": false, "comentario": "Documento → documents"}, {"nombre": "tag", "tipo": "text", "obligatoria": false, "comentario": "Equipo"}, {"nombre": "rev", "tipo": "integer", "obligatoria": false, "comentario": "Revisión"}, {"nombre": "bbox_pt", "tipo": "jsonb", "obligatoria": false, "comentario": "Posición de la tabla en la página: {\"x0\", \"y0\", \"x1\", \"y1\"} en puntos"}, {"nombre": "region_id", "tipo": "text", "obligatoria": false, "comentario": "Zona a la que corresponde → page_regions"}, {"nombre": "rotation", "tipo": "integer", "obligatoria": false, "comentario": "Giro de la tabla (0 o 90): hay cabeceras verticales y tablas pegadas giradas"}, {"nombre": "header_levels", "tipo": "integer", "obligatoria": false, "comentario": "Filas de cabecera (0 a 6). Cero si una tabla cortada empieza directamente por datos; no se descarta su primera marca. En hojas de datos la cabecera puede ir debajo de identificación y título"}, {"nombre": "n_rows", "tipo": "integer", "obligatoria": false, "comentario": "Número de filas"}, {"nombre": "n_cols", "tipo": "integer", "obligatoria": false, "comentario": "Número de columnas"}, {"nombre": "header", "tipo": "text[]", "obligatoria": false, "comentario": "Cabecera detectada, tal cual"}, {"nombre": "column_roles", "tipo": "text[]", "obligatoria": false, "comentario": "Papel normalizado de cada columna: MARK · QTY · SIZE · OD · RATING · FACING · TYPE · SCHEDULE · PROJECTION · REINFORCEMENT · SERVICE · REMARKS · STANDARD · ORIENTATION · ELEVATION · X · Y · Z · FORCE · MOMENT · LINE_NO · REVISION · UNKNOWN. Traduce MARCA, ITEM, Pos., Stutzen o NOZZLE MARK al mismo papel (vocabulario en inglés, español y alemán, el mismo que el del extractor), así el determinista funciona aunque cada plantilla use columnas distintas"}, {"nombre": "cells", "tipo": "jsonb", "obligatoria": false, "comentario": "Contenido, fila a fila: array JSON de arrays de texto (las filas pueden tener distinta longitud)"}, {"nombre": "table_kind_guess", "tipo": "text", "obligatoria": false, "comentario": "NOZZLE_SCHEDULE · TERMINAL_POINTS · NOZZLE_LOADS · DESIGN_DATA · WEIGHTS · FOUNDATION_LOADS · MATERIALS · BOM · PLATFORMS · ACCESSORIES · WELD_ORIENTATION (soldaduras: no confundir con boquillas) · COG · PROCESS_DATA · REFERENCE_DOCS · NOTES · UNKNOWN"}, {"nombre": "method", "tipo": "text", "obligatoria": false, "comentario": "De dónde sale el texto de las celdas: PDF_TEXT · FONT_MAP_FIX (texto reparado, ruta B) · OCR_TESSERACT · AZURE_DI (OCR, ruta C) · CLAUDE_VISION (leída celda a celda con visión, rutas C y mixta; las filas que no cuadraban se quedan con el OCR) · VISION_PENDING (no se pudo leer con código)"}, {"nombre": "detection_confidence", "tipo": "double precision", "obligatoria": false, "comentario": "Confianza de la detección, de 0 a 1"}], "fks": [{"cols": ["doc_id"], "a": "documents", "a_cols": ["doc_id"], "diferida": false}, {"cols": ["region_id"], "a": "page_regions", "a_cols": ["region_id"], "diferida": true}, {"cols": ["page_id"], "a": "pages", "a_cols": ["page_id"], "diferida": false}], "pk": ["table_id"]}, "documents": {"capa": "bronze", "comentario": "1 fila = un fichero recibido. Guarda la pista que da el nombre y el tipo final tras clasificar. No se borra nunca; solo cambia su estado.", "columnas": [{"nombre": "doc_id", "tipo": "text", "obligatoria": true, "comentario": "Identificador único del documento (UUID)"}, {"nombre": "tag", "tipo": "text", "obligatoria": false, "comentario": "Equipo, sacado del nombre del fichero (KX-C-0001)"}, {"nombre": "equipment_id", "tipo": "text", "obligatoria": false, "comentario": "Equipo al que pertenece → equipment"}, {"nombre": "doc_type_hint", "tipo": "text", "obligatoria": false, "comentario": "Tipo que sugiere el nombre del fichero. Es solo una pista"}, {"nombre": "doc_type", "tipo": "text", "obligatoria": false, "comentario": "Tipo final tras clasificar: GA · DATASHEET (HDM) · ORIENTATION (VESOR) · STRUCTURE (ESTRUCTURA) · REFERENCE_MODEL (IFC) · VENDOR_PACKAGE · OTHER. Códigos genéricos, no los nombres propios de un proyecto"}, {"nombre": "doc_type_confidence", "tipo": "double precision", "obligatoria": false, "comentario": "Confianza en doc_type, de 0 a 1"}, {"nombre": "naming_pattern", "tipo": "text", "obligatoria": false, "comentario": "Cómo se interpretó el nombre: STANDARD (GAD_<TAG>_revN) · LEGACY (COMPRESOR-GA2-Rev0) · UNKNOWN"}, {"nombre": "tag_source", "tipo": "text", "obligatoria": false, "comentario": "FILENAME · CONTENT · MISMATCH. El TAG casi nunca aparece en el plano y a veces no coincide con el del nombre"}, {"nombre": "layout_family", "tipo": "text", "obligatoria": false, "comentario": "Plantilla reconocida (GA_BILINGUAL_SINGLE_SHEET, GA_MULTI_SHEET, DS_BLUE_HEADER, DS_API650_FORM…). Decide si el extractor determinista sabe leerlo"}, {"nombre": "text_quality", "tipo": "text", "obligatoria": false, "comentario": "Peor calidad de texto entre sus páginas: TEXT_OK · TEXT_GARBLED · TEXT_OUTLINED · RASTER_ONLY · MIXED"}, {"nombre": "drawn_axis", "tipo": "text", "obligatoria": false, "comentario": "En un GA, eje del equipo tal como está dibujado: AXIS_VERTICAL · AXIS_HORIZONTAL. Puede no coincidir con el real (hay columnas dibujadas tumbadas)"}, {"nombre": "number_format", "tipo": "text", "obligatoria": false, "comentario": "DECIMAL_COMMA · DECIMAL_POINT · MIXED. Imprescindible para leer números: 1.600 puede ser 1600 mm"}, {"nombre": "rev", "tipo": "integer", "obligatoria": false, "comentario": "Revisión según el nombre (GA y, a veces, la hoja de datos). Puede empezar en 0"}, {"nombre": "rev_label", "tipo": "text", "obligatoria": false, "comentario": "La revisión tal como viene en el nombre (rev1, Rev0)"}, {"nombre": "languages", "tipo": "text[]", "obligatoria": false, "comentario": "Idiomas presentes (EN, ES, DE, NL): hay planos bilingües"}, {"nombre": "file_name", "tipo": "text", "obligatoria": false, "comentario": "Nombre original del fichero"}, {"nombre": "file_ext", "tipo": "text", "obligatoria": false, "comentario": "pdf, png, ifc…"}, {"nombre": "source_area", "tipo": "text", "obligatoria": false, "comentario": "De dónde entró: DATOS_RETO (carga inicial por lotes) o UPLOAD (botón subir)"}, {"nombre": "source_folder", "tipo": "text", "obligatoria": false, "comentario": "Carpeta de origen. Pista para clasificar, nunca decisiva"}, {"nombre": "storage_path", "tipo": "text", "obligatoria": false, "comentario": "Ruta del fichero en Storage (bucket documents)"}, {"nombre": "content_sha256", "tipo": "text", "obligatoria": false, "comentario": "Hash del fichero: detecta duplicados. Nunca hash del texto (dos revisiones pueden tener el mismo texto aunque el dibujo cambie)"}, {"nombre": "size_bytes", "tipo": "bigint", "obligatoria": false, "comentario": "Tamaño del fichero"}, {"nombre": "page_count", "tipo": "integer", "obligatoria": false, "comentario": "Número de páginas"}, {"nombre": "supersedes_doc_id", "tipo": "text", "obligatoria": false, "comentario": "Documento de la revisión anterior del mismo tipo y equipo → documents"}, {"nombre": "is_latest", "tipo": "boolean", "obligatoria": false, "comentario": "Si es la versión vigente para ese equipo y tipo"}, {"nombre": "ingest_status", "tipo": "text", "obligatoria": false, "comentario": "UPLOADED · MEASURED (1a terminado: formato y ruta de cada página) · PREPROCESSED (1b terminado: evidencia en silver) · FAILED · DUPLICATE"}, {"nombre": "ingest_error", "tipo": "text", "obligatoria": false, "comentario": "Mensaje de error si FAILED"}, {"nombre": "uploaded_by", "tipo": "text", "obligatoria": false, "comentario": "Quién lo subió (system en la carga inicial)"}, {"nombre": "uploaded_at", "tipo": "timestamp with time zone", "obligatoria": false, "comentario": "Cuándo se registró"}, {"nombre": "data_alert", "tipo": "boolean", "obligatoria": false, "comentario": "Alerta de datos no garantizados: true si alguna página no entró por la ruta A (su texto viene de texto reparado u OCR); false si todas fueron por A; nulo si aún no se ha preprocesado. El documento sigue el proceso igual"}, {"nombre": "data_alert_pages", "tipo": "integer[]", "obligatoria": false, "comentario": "Páginas (page_no) que no entraron por la ruta A"}, {"nombre": "data_alert_detail", "tipo": "text", "obligatoria": false, "comentario": "Aviso legible: «Datos no garantizados: p1 texto reparado (ruta B) · p9-10 OCR (ruta C)…»"}, {"nombre": "doc_family_id", "tipo": "text", "obligatoria": false, "comentario": "Identificador del plano: lo comparten todas las revisiones del mismo plano (mismo equipo y tipo de documento). Estable: sale del TAG y del tipo. Un documento sin TAG es su propia familia. Agrupar por esta columna = una fila por plano"}, {"nombre": "revision_of_doc_id", "tipo": "text", "obligatoria": false, "comentario": "En una revisión, el doc_id del documento original (primera emisión registrada de ese plano) → documents. Nulo en el original, en los duplicados y en los documentos sin TAG. Es revisión = no nulo"}, {"nombre": "lineage_source", "tipo": "text", "obligatoria": false, "comentario": "Cómo se ligó el documento a su plano (doc_family_id): NAME (propuesto por el nombre del fichero) · MANUAL (fijado a mano) · DASHBOARD (botón añadir revisión) · nulo (sin enlazar: es su propio plano). MANUAL y DASHBOARD no se recalculan"}], "fks": [{"cols": ["equipment_id"], "a": "equipment", "a_cols": ["equipment_id"], "diferida": false}, {"cols": ["supersedes_doc_id"], "a": "documents", "a_cols": ["doc_id"], "diferida": true}, {"cols": ["revision_of_doc_id"], "a": "documents", "a_cols": ["doc_id"], "diferida": true}], "pk": ["doc_id"]}, "equipment": {"capa": "bronze", "comentario": "1 fila = un equipo (TAG) con sus etiquetas finales de enrutado y el perfil de procesado asignado. Todos sus documentos (GA, HDM, VESOR…) comparten estas etiquetas.", "columnas": [{"nombre": "equipment_id", "tipo": "text", "obligatoria": true, "comentario": "Identificador del equipo"}, {"nombre": "tag", "tipo": "text", "obligatoria": false, "comentario": "TAG del equipo, único (KX-C-0001)"}, {"nombre": "family", "tipo": "text", "obligatoria": false, "comentario": "STATIC (recipientes, columnas, tanques) · ROTATING (bombas, compresores, turbinas) · STRUCTURE · UNKNOWN"}, {"nombre": "equipment_class", "tipo": "text", "obligatoria": false, "comentario": "VERTICAL_VESSEL · HORIZONTAL_VESSEL · COLUMN · TANK · PUMP · COMPRESSOR · TURBINE · UNKNOWN. Ampliable desde el catálogo"}, {"nombre": "support_type", "tipo": "text", "obligatoria": false, "comentario": "SKIRT (faldón) · LEGS (patas) · SADDLES (sillas) · FLAT_BOTTOM_ANCHORED (tanque anclado) · BASEPLATE_SKID (bancada) · UNKNOWN. Elige la plantilla 3D del soporte"}, {"nombre": "unit_system", "tipo": "text", "obligatoria": false, "comentario": "METRIC · IMPERIAL · MIXED (lo habitual: cotas en mm y boquillas en pulgadas) · UNKNOWN"}, {"nombre": "design_code", "tipo": "text", "obligatoria": false, "comentario": "Norma de diseño: ASME_VIII · EN_13445 · API_650 · API_610 · API_617 · OTHER · UNKNOWN"}, {"nombre": "flange_standard", "tipo": "text", "obligatoria": false, "comentario": "Cómo se expresan las boquillas: ASME_B16_5 (4\" 300#) · EN_1092_1 (DN100 PN16) · UNKNOWN. Ojo: hay tablas con cabecera DN y valores en pulgadas"}, {"nombre": "profile_id", "tipo": "text", "obligatoria": false, "comentario": "Perfil de procesado asignado → processing_profiles"}, {"nombre": "labels_confidence", "tipo": "double precision", "obligatoria": false, "comentario": "La confianza más baja entre las etiquetas que deciden el perfil"}, {"nombre": "signals_agree", "tipo": "boolean", "obligatoria": false, "comentario": "Si las fuentes (nombre, texto, HDM, visión) coinciden. Si no, va a revisión aunque la confianza sea alta"}, {"nombre": "classification_status", "tipo": "text", "obligatoria": false, "comentario": "PENDING · AUTO_OK · NEEDS_REVIEW · CONFIRMED · OVERRIDDEN"}, {"nombre": "label_version", "tipo": "integer", "obligatoria": false, "comentario": "Sube cada vez que cambia una etiqueta. Al cambiar, se crean órdenes nuevas (reprocesado)"}, {"nombre": "reroute_reason", "tipo": "text", "obligatoria": false, "comentario": "Por qué se volvió a clasificar (\"faltan 9 de 12 campos con el perfil STATIC_VESSEL\")"}, {"nombre": "review_reason", "tipo": "text", "obligatoria": false, "comentario": "Por qué el equipo necesita revisión humana (NEEDS_REVIEW): fuentes que discrepan, confianza baja o perfil de reserva. Nulo si AUTO_OK; se conserva al confirmarlo o corregirlo"}, {"nombre": "classified_by", "tipo": "text", "obligatoria": false, "comentario": "system o la persona que confirmó o corrigió"}, {"nombre": "classified_at", "tipo": "timestamp with time zone", "obligatoria": false, "comentario": "Cuándo se fijaron las etiquetas actuales"}, {"nombre": "created_at", "tipo": "timestamp with time zone", "obligatoria": false, "comentario": "Cuándo apareció el equipo por primera vez"}], "fks": [{"cols": ["profile_id"], "a": "processing_profiles", "a_cols": ["profile_id"], "diferida": false}], "pk": ["equipment_id"]}, "extracted_fields": {"capa": "silver", "comentario": "1 fila = una versión del JSON desglosada (json_id), con sus campos en fields: un elemento por campo con su valor, su unidad y la evidencia. Se genera al escribir cada versión de validated_extractions y modified_extractions; las filas no se actualizan. No la lee el motor IFC: la leen el asistente (busca campos en su versión de base), el visor, el dashboard y el delta.", "columnas": [{"nombre": "json_id", "tipo": "text", "obligatoria": true, "comentario": "Versión desglosada, una fila por versión: validated_extraction_id en la de la inferencia, modification_id en una modificación"}, {"nombre": "source_table", "tipo": "text", "obligatoria": true, "comentario": "De qué tabla sale la versión: VALIDATED (validated_extractions) · MODIFIED (modified_extractions)"}, {"nombre": "validated_extraction_id", "tipo": "text", "obligatoria": true, "comentario": "JSON original del que sale la versión → validated_extractions"}, {"nombre": "modification_id", "tipo": "text", "obligatoria": false, "comentario": "Versión modificada desglosada; nula en la de la inferencia → modified_extractions"}, {"nombre": "equipment_id", "tipo": "text", "obligatoria": false, "comentario": "Equipo → equipment. Lo usará RLS para filtrar por equipo"}, {"nombre": "tag", "tipo": "text", "obligatoria": false, "comentario": "Equipo"}, {"nombre": "rev", "tipo": "integer", "obligatoria": false, "comentario": "Revisión"}, {"nombre": "json_sha256", "tipo": "text", "obligatoria": false, "comentario": "Hash del JSON desglosado: el mismo que el de su fila en validated_extractions o modified_extractions y el de su orden del motor IFC. Si no coincide, el desglose es de otra versión"}, {"nombre": "n_fields", "tipo": "integer", "obligatoria": false, "comentario": "Campos de la versión (elementos de fields)"}, {"nombre": "created_at", "tipo": "timestamp with time zone", "obligatoria": false, "comentario": "Cuándo se desglosó"}, {"nombre": "fields", "tipo": "jsonb", "obligatoria": false, "comentario": "Un elemento por campo de la versión. Claves de cada elemento:\nfield_path (ruta en el JSON: nozzles[N3].elevation) · entity_type (recipiente: SHELL · HEAD · SUPPORT · NOZZLE; rotativo: BASEPLATE · DRIVER · NOZZLE; comunes: EQUIPMENT · PLATFORM · WEIGHT · DESIGN_DATA) · entity_key (qué elemento: N3, TOP_HEAD, SKIRT…; con field_name es la clave para comparar versiones y revisiones) · field_name (qué dato: elevation, orientation, size, rating, inner_diameter…) ·\nvalue_num · value_text · value_state (VALUE · HOLD · TBD · NOT_APPLICABLE · NOT_OBSERVED; un HOLD en el plano no es un campo que falte) · value_origin (EXTRACTOR: tal cual del determinista · INFERENCE: lo añadió o corrigió una regla determinista · JUDGE: el juez eligió otro valor entre los ya leídos, nunca escribe números nuevos · ENGINEER: lo cambió un ingeniero en esta versión o en una anterior) · unit (mm · deg · in · barg · °C · kg) · datum_ref (BTL, TL, EJE, BASE_FALDON, NORTE_HORARIO…) · raw_text (texto literal leído: 4\"-300# RF) · method (PDF_TEXT · DECODED_TEXT · OCR · VISION · DEFAULT_NORMA) ·\nsource_doc_id (→ documents) · source_page_id (→ pages) · source_bbox_pt ({\"x0\", \"y0\", \"x1\", \"y1\"} en puntos: lo que el visor resalta) · source_ref (id del elemento usado → text_spans · table_cells · page_regions · page_tiles) · source_ref_type (SPAN · TABLE_CELL · REGION · TILE) ·\nconfidence_raw (declarada por el extractor, sin calibrar) · confidence (calibrada por la inferencia) · validation_status (PENDING · OK · WARNING · CONFLICT · ERROR) · validation_note ·\nbasis (READ · RECONCILED · HUMAN · DERIVED: cuenta exacta, grado A · STANDARD: tabla de norma, grado B · INFERRED: regla de proyecto o estadística, grado C o D · DEFAULT: valor de referencia, con aviso) · grade (A física o geometría · B norma · C práctica de proyecto o empresa · D estadística; nulo si se leyó) · rule_id (regla con versión que lo puso: GEO.OD_FROM_ID@1…; nulo si se leyó tal cual) · judge_verdict (AGREE · DISAGREE · REVIEW; nulo si el juez no lo revisó) · judge_reason · question_id (pregunta abierta que decide este campo → review_questions; el visor lo marca «pendiente de respuesta»)."}], "fks": [{"cols": ["validated_extraction_id"], "a": "validated_extractions", "a_cols": ["validated_extraction_id"], "diferida": false}, {"cols": ["modification_id"], "a": "modified_extractions", "a_cols": ["modification_id"], "diferida": false}, {"cols": ["equipment_id"], "a": "equipment", "a_cols": ["equipment_id"], "diferida": false}], "pk": ["json_id"]}, "extractions": {"capa": "silver", "comentario": "1 fila = una extracción completa: el JSON crudo que produjo el extractor determinista para una orden. No se modifica nunca: la inferencia lo lee y escribe el JSON definitivo en validated_extractions.", "columnas": [{"nombre": "extraction_id", "tipo": "text", "obligatoria": true, "comentario": "Identificador de la extracción"}, {"nombre": "job_id", "tipo": "text", "obligatoria": false, "comentario": "Orden que la produjo → ops.extraction_jobs (clave foránea pendiente de la migración de ops)"}, {"nombre": "attempt_id", "tipo": "text", "obligatoria": false, "comentario": "Intento que la produjo → ops.extraction_attempts (clave foránea pendiente de la migración de ops)"}, {"nombre": "equipment_id", "tipo": "text", "obligatoria": false, "comentario": "Equipo → equipment. Lo usará RLS para filtrar por equipo"}, {"nombre": "tag", "tipo": "text", "obligatoria": false, "comentario": "Equipo"}, {"nombre": "rev", "tipo": "integer", "obligatoria": false, "comentario": "Revisión"}, {"nombre": "profile_id", "tipo": "text", "obligatoria": false, "comentario": "Perfil con el que se extrajo → processing_profiles"}, {"nombre": "extractor_version", "tipo": "text", "obligatoria": false, "comentario": "Versión de las reglas del extractor"}, {"nombre": "schema_version", "tipo": "text", "obligatoria": false, "comentario": "Versión del esquema del JSON (capa A, lecturas)"}, {"nombre": "class_seen", "tipo": "text", "obligatoria": false, "comentario": "Clase de equipo que el extractor ve en el plano. Si no coincide con la de equipment, es señal de mala clasificación"}, {"nombre": "payload", "tipo": "jsonb", "obligatoria": false, "comentario": "El JSON crudo, tal como salió del extractor. Inmutable"}, {"nombre": "json_path", "tipo": "text", "obligatoria": false, "comentario": "Copia del JSON en Storage (bucket extractions)"}, {"nombre": "json_sha256", "tipo": "text", "obligatoria": false, "comentario": "Hash del JSON crudo. La inferencia lo copia en inputs.readings_sha256"}, {"nombre": "n_fields", "tipo": "integer", "obligatoria": false, "comentario": "Campos extraídos"}, {"nombre": "n_required_missing", "tipo": "integer", "obligatoria": false, "comentario": "Campos obligatorios del perfil que faltan. Si son muchos, el equipo vuelve a clasificación"}, {"nombre": "overall_confidence_raw", "tipo": "double precision", "obligatoria": false, "comentario": "Confianza global declarada por el extractor, sin calibrar"}, {"nombre": "status", "tipo": "text", "obligatoria": false, "comentario": "EXTRACTED (recién salido del extractor) · INFERRED (la inferencia ya lo ha leído) · SUPERSEDED (hay una extracción más nueva)"}, {"nombre": "created_at", "tipo": "timestamp with time zone", "obligatoria": false, "comentario": "Cuándo se generó"}], "fks": [{"cols": ["equipment_id"], "a": "equipment", "a_cols": ["equipment_id"], "diferida": false}, {"cols": ["profile_id"], "a": "processing_profiles", "a_cols": ["profile_id"], "diferida": false}], "pk": ["extraction_id"]}, "ifc_artifacts": {"capa": "silver", "comentario": "Historial del motor IFC: una fila por compilación, incluidos DRAFT y REJECTED. Lo publicado está en ifc_models.", "columnas": [{"nombre": "artifact_id", "tipo": "text", "obligatoria": true, "comentario": "ID determinista del artefacto IFC (sha256 truncado de snapshot, content_hash, esquema y versión)"}, {"nombre": "equipment_id", "tipo": "text", "obligatoria": false, "comentario": "Equipo → equipment. Lo usará RLS para filtrar por equipo"}, {"nombre": "snapshot_id", "tipo": "text", "obligatoria": true, "comentario": "Versión del JSON compilada (json_id: validated_extraction_id o modification_id). Sin clave foránea: puede apuntar a cualquiera de las dos tablas"}, {"nombre": "extraction_id", "tipo": "text", "obligatoria": false, "comentario": "JSON definitivo de origen (validated_extraction_id) o, en compilaciones antiguas, el JSON crudo (extraction_id). Sin clave foránea por esa ambigüedad"}, {"nombre": "tag", "tipo": "text", "obligatoria": true, "comentario": "TAG normalizado del equipo (p. ej. KX-C-0003)"}, {"nombre": "rev", "tipo": "text", "obligatoria": true, "comentario": "Revisión de ingeniería del equipo"}, {"nombre": "uri", "tipo": "text", "obligatoria": true, "comentario": "Ruta del fichero model.ifc en Storage (bucket ifc)"}, {"nombre": "sha256", "tipo": "text", "obligatoria": true, "comentario": "Hash SHA-256 del fichero IFC generado (el motor es determinista: mismo JSON, mismo fichero)"}, {"nombre": "ifc_schema", "tipo": "text", "obligatoria": true, "comentario": "Esquema IFC generado: IFC4 o IFC4X3"}, {"nombre": "compiler_version", "tipo": "text", "obligatoria": true, "comentario": "Versión del motor IFC"}, {"nombre": "schema_valid", "tipo": "boolean", "obligatoria": false, "comentario": "G08: true si la validación de esquema pasa con 0 errores"}, {"nombre": "ids_valid", "tipo": "boolean", "obligatoria": false, "comentario": "G09: true si cumple las reglas IDS"}, {"nombre": "status", "tipo": "text", "obligatoria": true, "comentario": "DRAFT · VALIDATED · REJECTED"}, {"nombre": "created_at", "tipo": "timestamp with time zone", "obligatoria": true, "comentario": "Momento de compilación (determinista: lo fija el motor, no la base de datos)"}], "fks": [{"cols": ["equipment_id"], "a": "equipment", "a_cols": ["equipment_id"], "diferida": false}], "pk": ["artifact_id"]}, "ifc_component_map": {"capa": "gold", "comentario": "1 fila = correspondencia componente ↔ GlobalId IFC ↔ puerto, para la trazabilidad, el visor y el MCP.", "columnas": [{"nombre": "artifact_id", "tipo": "text", "obligatoria": true, "comentario": "IFC al que pertenece → ifc_artifacts"}, {"nombre": "equipment_id", "tipo": "text", "obligatoria": false, "comentario": "Equipo → equipment. Lo usará RLS para filtrar por equipo"}, {"nombre": "component_id", "tipo": "text", "obligatoria": true, "comentario": "Clave estable del componente (ROOT, SHELL, SKIRT, NOZZLE:N1…)"}, {"nombre": "ifc_global_id", "tipo": "text", "obligatoria": true, "comentario": "GlobalId determinista de la entidad IFC: la misma pieza tiene el mismo GlobalId en todas las revisiones"}, {"nombre": "ifc_entity_type", "tipo": "text", "obligatoria": true, "comentario": "Clase IFC (IfcTank, IfcBuildingElementPart, IfcPipeFitting…)"}, {"nombre": "port_global_id", "tipo": "text", "obligatoria": false, "comentario": "GlobalId del IfcDistributionPort asociado (si es boquilla)"}], "fks": [{"cols": ["artifact_id"], "a": "ifc_artifacts", "a_cols": ["artifact_id"], "diferida": false}, {"cols": ["equipment_id"], "a": "equipment", "a_cols": ["equipment_id"], "diferida": false}], "pk": ["artifact_id", "component_id"]}, "ifc_inspections": {"capa": "gold", "comentario": "G10 · 1 fila = una comprobación geométrica de ida y vuelta del inspector sobre el IFC materializado.", "columnas": [{"nombre": "artifact_id", "tipo": "text", "obligatoria": true, "comentario": "IFC inspeccionado → ifc_artifacts"}, {"nombre": "equipment_id", "tipo": "text", "obligatoria": false, "comentario": "Equipo → equipment. Lo usará RLS para filtrar por equipo"}, {"nombre": "component_id", "tipo": "text", "obligatoria": true, "comentario": "Clave estable del componente (ROOT, SHELL, SKIRT, NOZZLE:N1…)"}, {"nombre": "check_code", "tipo": "text", "obligatoria": true, "comentario": "Código de medición: UNIT_SCALE, SHELL_OD, TL_TL, SKIRT_HEIGHT, BASE_RING_OD, NOZZLE_XYZ_ERR, NOZZLE_DIR_ERR, FLANGE_OD…"}, {"nombre": "expected_value", "tipo": "double precision", "obligatoria": false, "comentario": "Valor esperado según el JSON definitivo"}, {"nombre": "measured_value", "tipo": "double precision", "obligatoria": false, "comentario": "Valor medido sobre la malla real del IFC"}, {"nombre": "unit", "tipo": "text", "obligatoria": false, "comentario": "Unidad de la medición (mm, deg, m/unit)"}, {"nombre": "error_abs", "tipo": "double precision", "obligatoria": false, "comentario": "Error absoluto medido"}, {"nombre": "tolerance", "tipo": "double precision", "obligatoria": false, "comentario": "Tolerancia aplicada"}, {"nombre": "result", "tipo": "text", "obligatoria": true, "comentario": "PASS · FAIL · UNKNOWN"}, {"nombre": "method", "tipo": "text", "obligatoria": false, "comentario": "Método de medición (trimesh_world_mm, ifc_port_placement, ifc_unit_assignment)"}, {"nombre": "inspected_at", "tipo": "timestamp with time zone", "obligatoria": false, "comentario": "Momento de la inspección"}], "fks": [{"cols": ["artifact_id"], "a": "ifc_artifacts", "a_cols": ["artifact_id"], "diferida": false}, {"cols": ["equipment_id"], "a": "equipment", "a_cols": ["equipment_id"], "diferida": false}], "pk": ["artifact_id", "component_id", "check_code"]}, "ifc_models": {"capa": "gold", "comentario": "IFC definitivo: como máximo una fila por equipo y revisión. Se publica desde ifc_artifacts solo si pasa G08, G09 y G10, y G11 o no hay referencia comparable.", "columnas": [{"nombre": "artifact_id", "tipo": "text", "obligatoria": true, "comentario": "Compilación publicada → ifc_artifacts"}, {"nombre": "equipment_id", "tipo": "text", "obligatoria": true, "comentario": "Equipo → equipment. Lo usará RLS para filtrar por equipo"}, {"nombre": "snapshot_id", "tipo": "text", "obligatoria": true, "comentario": "Versión del JSON compilada (json_id: validated_extraction_id o modification_id)"}, {"nombre": "extraction_id", "tipo": "text", "obligatoria": false, "comentario": "JSON definitivo de origen (validated_extraction_id) o el JSON crudo en compilaciones antiguas"}, {"nombre": "tag", "tipo": "text", "obligatoria": true, "comentario": "TAG normalizado del equipo (p. ej. KX-C-0003)"}, {"nombre": "rev", "tipo": "text", "obligatoria": true, "comentario": "Revisión de ingeniería del equipo"}, {"nombre": "uri", "tipo": "text", "obligatoria": true, "comentario": "Ruta del fichero model.ifc en Storage (bucket ifc)"}, {"nombre": "sha256", "tipo": "text", "obligatoria": true, "comentario": "Hash SHA-256 del fichero IFC"}, {"nombre": "ifc_schema", "tipo": "text", "obligatoria": true, "comentario": "Esquema IFC: IFC4 o IFC4X3"}, {"nombre": "compiler_version", "tipo": "text", "obligatoria": true, "comentario": "Versión del motor IFC"}, {"nombre": "schema_valid", "tipo": "boolean", "obligatoria": false, "comentario": "G08: true si la validación de esquema pasa con 0 errores"}, {"nombre": "ids_valid", "tipo": "boolean", "obligatoria": false, "comentario": "G09: true si cumple las reglas IDS"}, {"nombre": "status", "tipo": "text", "obligatoria": true, "comentario": "Estado de la compilación publicada (VALIDATED)"}, {"nombre": "created_at", "tipo": "timestamp with time zone", "obligatoria": true, "comentario": "Momento de compilación"}], "fks": [{"cols": ["artifact_id"], "a": "ifc_artifacts", "a_cols": ["artifact_id"], "diferida": false}, {"cols": ["equipment_id"], "a": "equipment", "a_cols": ["equipment_id"], "diferida": false}], "pk": ["equipment_id", "rev"]}, "inference_rules": {"capa": "ref", "comentario": "1 fila = un parámetro de una regla de inferencia en una capa. Un proyecto nuevo son filas nuevas, no código nuevo. Las de proyecto pasan por guardarraíles: solo convenciones, ≥ 3 equipos, aprobación de otra persona, backtest ≥ 90 % y suspensión automática si se contradicen.", "columnas": [{"nombre": "rule_key", "tipo": "text", "obligatoria": true, "comentario": "Clave única: regla + ámbito + id del ámbito + clase + parámetro (PROJECT.NOZZLE_FACING@1|project|P-123|COLUMN|NOZZLE.facing)"}, {"nombre": "rule_id", "tipo": "text", "obligatoria": true, "comentario": "Regla del motor, con versión"}, {"nombre": "scope", "tipo": "text", "obligatoria": true, "comentario": "physics · public · company · client · project · equipment (manda la más específica). Las que salen de respuestas nacen en project, nunca en company"}, {"nombre": "scope_id", "tipo": "text", "obligatoria": false, "comentario": "Cliente, proyecto o equipo al que aplica; nulo en physics, public y company"}, {"nombre": "equipment_class", "tipo": "text", "obligatoria": false, "comentario": "Clase de equipo a la que aplica (COLUMN, TANK…); nulo = todas. Una respuesta de columnas no se aplica a tanques"}, {"nombre": "param_key", "tipo": "text", "obligatoria": true, "comentario": "Parámetro que fija: lwn_max_nps, NOZZLE.facing…"}, {"nombre": "param_value", "tipo": "jsonb", "obligatoria": true, "comentario": "Valor del parámetro (JSON)"}, {"nombre": "origin", "tipo": "text", "obligatoria": true, "comentario": "NOTE (nota del plano) · SPEC (especificación del proyecto) · ANSWER (respuestas del ingeniero) · MANUAL"}, {"nombre": "template", "tipo": "text", "obligatoria": false, "comentario": "Plantilla de nota que lo reconoció, o nulo"}, {"nombre": "source_doc_id", "tipo": "text", "obligatoria": false, "comentario": "Documento del que sale (documents.doc_id) o especificación. Sin clave foránea: puede ser una especificación que no es un documento registrado"}, {"nombre": "source_text", "tipo": "text", "obligatoria": false, "comentario": "Cita literal de la nota, la cláusula o las preguntas"}, {"nombre": "source_question_ids", "tipo": "text[]", "obligatoria": false, "comentario": "Preguntas de review_questions de las que sale (origin ANSWER)"}, {"nombre": "evidence_count", "tipo": "integer", "obligatoria": false, "comentario": "Equipos distintos con la misma respuesta. Mínimo 3 para proponerla"}, {"nombre": "status", "tipo": "text", "obligatoria": true, "comentario": "PROPOSED · APPROVED · SUSPENDED (lecturas nuevas la contradicen) · RETIRED. Solo las APPROVED se aplican"}, {"nombre": "proposed_by", "tipo": "text", "obligatoria": false, "comentario": "Quién la propuso"}, {"nombre": "approved_by", "tipo": "text", "obligatoria": false, "comentario": "Quién la aprobó: tiene que ser otra persona"}, {"nombre": "approved_at", "tipo": "timestamp with time zone", "obligatoria": false, "comentario": "Cuándo"}, {"nombre": "backtest_accuracy", "tipo": "double precision", "obligatoria": false, "comentario": "Acierto ocultando el dato en equipos aprobados que sí lo tienen leído. Mínimo 0,9 para aprobar"}, {"nombre": "backtest_n", "tipo": "integer", "obligatoria": false, "comentario": "Casos del backtest. Mínimo 3"}, {"nombre": "suspended_reason", "tipo": "text", "obligatoria": false, "comentario": "Por qué se suspendió sola (qué equipos la contradicen)"}, {"nombre": "valid_from", "tipo": "timestamp with time zone", "obligatoria": false, "comentario": "Desde cuándo aplica (re-evaluar equipos afectados al cambiar o retirarla)"}, {"nombre": "updated_at", "tipo": "timestamp with time zone", "obligatoria": false, "comentario": "Último cambio"}], "fks": [], "pk": ["rule_key"]}, "modified_extractions": {"capa": "silver", "comentario": "1 fila = una versión del JSON definitivo tras la instrucción de un ingeniero, con el JSON completo, su id único y el del JSON original. Los campos cambiados van en columnas. Solo se añaden filas: es el historial de versiones.", "columnas": [{"nombre": "modification_id", "tipo": "text", "obligatoria": true, "comentario": "Id único de esta versión del JSON"}, {"nombre": "validated_extraction_id", "tipo": "text", "obligatoria": true, "comentario": "JSON original de la inferencia del que sale esta versión → validated_extractions"}, {"nombre": "base_modification_id", "tipo": "text", "obligatoria": false, "comentario": "Versión sobre la que se hizo el cambio; nula si se hizo sobre el JSON original → modified_extractions"}, {"nombre": "equipment_id", "tipo": "text", "obligatoria": false, "comentario": "Equipo → equipment. Lo usará RLS para filtrar por equipo"}, {"nombre": "tag", "tipo": "text", "obligatoria": false, "comentario": "Equipo"}, {"nombre": "rev", "tipo": "integer", "obligatoria": false, "comentario": "Revisión"}, {"nombre": "instruction", "tipo": "text", "obligatoria": false, "comentario": "Texto literal de la instrucción del ingeniero"}, {"nombre": "chatbot_session_id", "tipo": "text", "obligatoria": false, "comentario": "Conversación del asistente en la que se pidió el cambio"}, {"nombre": "chatbot_model", "tipo": "text", "obligatoria": false, "comentario": "Modelo del asistente"}, {"nombre": "modified_by", "tipo": "text", "obligatoria": false, "comentario": "Usuario que pidió el cambio"}, {"nombre": "modified_at", "tipo": "timestamp with time zone", "obligatoria": false, "comentario": "Día y hora de la versión. Ordena las versiones de un mismo JSON original"}, {"nombre": "n_changes", "tipo": "integer", "obligatoria": false, "comentario": "Campos cambiados respecto a la versión de base"}, {"nombre": "changed_fields", "tipo": "text[]", "obligatoria": false, "comentario": "Rutas de los campos cambiados (nozzles[N3].elevation), para filtrar sin abrir changes"}, {"nombre": "changes", "tipo": "jsonb", "obligatoria": false, "comentario": "Un elemento por campo cambiado: [{\"field_path\", \"entity_key\" (N3), \"field_name\" (elevation), \"change_type\" (UPDATE · ADD · DELETE), \"value_before\" (nulo en ADD), \"value_after\" (nulo en DELETE), \"unit\"}]"}, {"nombre": "payload", "tipo": "jsonb", "obligatoria": false, "comentario": "JSON definitivo completo de esta versión. Es lo que compila el motor IFC cuando su orden dice MODIFIED. Inmutable"}, {"nombre": "json_sha256", "tipo": "text", "obligatoria": false, "comentario": "Hash de ese JSON. La orden del motor IFC lo copia y el motor no compila si no coincide"}], "fks": [{"cols": ["validated_extraction_id"], "a": "validated_extractions", "a_cols": ["validated_extraction_id"], "diferida": false}, {"cols": ["base_modification_id"], "a": "modified_extractions", "a_cols": ["modification_id"], "diferida": true}, {"cols": ["equipment_id"], "a": "equipment", "a_cols": ["equipment_id"], "diferida": false}], "pk": ["modification_id"]}, "page_regions": {"capa": "silver", "comentario": "1 fila = una zona de una página con un solo tipo de información: una vista del dibujo, una tabla, un bloque de notas o una zona en blanco. Agrupa la evidencia por tipo de información para que el extractor sepa dónde buscar cada dato.", "columnas": [{"nombre": "region_id", "tipo": "text", "obligatoria": true, "comentario": "Identificador de la zona"}, {"nombre": "page_id", "tipo": "text", "obligatoria": false, "comentario": "Página → pages"}, {"nombre": "doc_id", "tipo": "text", "obligatoria": false, "comentario": "Documento → documents"}, {"nombre": "tag", "tipo": "text", "obligatoria": false, "comentario": "Equipo"}, {"nombre": "rev", "tipo": "integer", "obligatoria": false, "comentario": "Revisión"}, {"nombre": "region_type", "tipo": "text", "obligatoria": false, "comentario": "Vistas: VIEW_ELEVATION · VIEW_PLAN · VIEW_SECTION · VIEW_END · VIEW_DETAIL · VIEW_ISOMETRIC · VIEW_FOUNDATION · NORTH_SYMBOL. Otras: TABLE · NOTES · LEGEND · TITLE_BLOCK · ANONYMIZED_BLANK · OTHER"}, {"nombre": "title_text", "tipo": "text", "obligatoria": false, "comentario": "Rótulo de la zona tal como aparece (SECTION FROM … TO …, VISTA SUPERIOR, NOZZLE SCHEDULE)"}, {"nombre": "bbox_pt", "tipo": "jsonb", "obligatoria": false, "comentario": "Posición de la zona en la página: {\"x0\", \"y0\", \"x1\", \"y1\"} en puntos"}, {"nombre": "rotation", "tipo": "integer", "obligatoria": false, "comentario": "Giro del contenido de la zona (hay tablas pegadas giradas 90°)"}, {"nombre": "is_raster", "tipo": "boolean", "obligatoria": false, "comentario": "Si la zona es una imagen sin texto: hay que leerla con OCR o visión"}, {"nombre": "is_empty_or_hold", "tipo": "boolean", "obligatoria": false, "comentario": "Zona presente pero vacía o pendiente (TO BE DEFINED BY CLIENT, HOLD)"}, {"nombre": "table_id", "tipo": "text", "obligatoria": false, "comentario": "Si la zona es una tabla, su contenido en celdas → detected_tables"}, {"nombre": "detection_method", "tipo": "text", "obligatoria": false, "comentario": "RULES (rótulos y posición) · VISION · LLM"}, {"nombre": "confidence", "tipo": "double precision", "obligatoria": false, "comentario": "Confianza en region_type, de 0 a 1"}], "fks": [{"cols": ["table_id"], "a": "detected_tables", "a_cols": ["table_id"], "diferida": true}, {"cols": ["page_id"], "a": "pages", "a_cols": ["page_id"], "diferida": false}, {"cols": ["doc_id"], "a": "documents", "a_cols": ["doc_id"], "diferida": false}], "pk": ["region_id"]}, "page_tiles": {"capa": "silver", "comentario": "1 fila = un recorte rectangular de una página, rasterizado a alta resolución.", "columnas": [{"nombre": "tile_id", "tipo": "text", "obligatoria": true, "comentario": "page_id + fila + columna"}, {"nombre": "page_id", "tipo": "text", "obligatoria": false, "comentario": "Página a la que pertenece → pages"}, {"nombre": "doc_id", "tipo": "text", "obligatoria": false, "comentario": "Documento → documents"}, {"nombre": "tag", "tipo": "text", "obligatoria": false, "comentario": "Equipo"}, {"nombre": "rev", "tipo": "integer", "obligatoria": false, "comentario": "Revisión"}, {"nombre": "grid_row", "tipo": "integer", "obligatoria": false, "comentario": "Fila dentro de la rejilla de recortes"}, {"nombre": "grid_col", "tipo": "integer", "obligatoria": false, "comentario": "Columna dentro de la rejilla de recortes"}, {"nombre": "bbox_pt", "tipo": "jsonb", "obligatoria": false, "comentario": "Zona de la página que cubre: {\"x0\", \"y0\", \"x1\", \"y1\"} en puntos. Es la clave para traducir píxeles a coordenadas de página"}, {"nombre": "overlap_pt", "tipo": "double precision", "obligatoria": false, "comentario": "Solape con los recortes vecinos, para no partir ninguna cota"}, {"nombre": "dpi", "tipo": "integer", "obligatoria": false, "comentario": "Resolución del recorte (300)"}, {"nombre": "px_w", "tipo": "integer", "obligatoria": false, "comentario": "Ancho en píxeles (≤ 2576)"}, {"nombre": "px_h", "tipo": "integer", "obligatoria": false, "comentario": "Alto en píxeles (≤ 2576)"}, {"nombre": "image_path", "tipo": "text", "obligatoria": false, "comentario": "PNG del recorte en Storage (bucket pages)"}, {"nombre": "ink_ratio", "tipo": "double precision", "obligatoria": false, "comentario": "Proporción de píxeles no blancos: los recortes casi vacíos (zonas anonimizadas) se descartan"}], "fks": [{"cols": ["page_id"], "a": "pages", "a_cols": ["page_id"], "diferida": false}, {"cols": ["doc_id"], "a": "documents", "a_cols": ["doc_id"], "diferida": false}], "pk": ["tile_id"]}, "pages": {"capa": "silver", "comentario": "1 fila = una página de un PDF, para una versión concreta del preprocesado.", "columnas": [{"nombre": "page_id", "tipo": "text", "obligatoria": true, "comentario": "doc_id + page_no + preproc_version"}, {"nombre": "doc_id", "tipo": "text", "obligatoria": false, "comentario": "Documento al que pertenece → documents"}, {"nombre": "tag", "tipo": "text", "obligatoria": false, "comentario": "Equipo (repetido de documents)"}, {"nombre": "rev", "tipo": "integer", "obligatoria": false, "comentario": "Revisión (repetida de documents)"}, {"nombre": "page_no", "tipo": "integer", "obligatoria": false, "comentario": "Número de página, empezando en 1"}, {"nombre": "preproc_version", "tipo": "text", "obligatoria": false, "comentario": "Versión del preprocesado que generó la fila (v1)"}, {"nombre": "width_pt", "tipo": "double precision", "obligatoria": false, "comentario": "Ancho de la página en puntos"}, {"nombre": "height_pt", "tipo": "double precision", "obligatoria": false, "comentario": "Alto de la página en puntos"}, {"nombre": "paper_size", "tipo": "text", "obligatoria": false, "comentario": "A0 · A1 · A2 · A3 · A4 · LETTER · CUSTOM"}, {"nombre": "rotation", "tipo": "integer", "obligatoria": false, "comentario": "Rotación declarada en el PDF: 0, 90, 180 o 270"}, {"nombre": "content_rotation", "tipo": "integer", "obligatoria": false, "comentario": "Giro real del dibujo dentro de la hoja, aunque el PDF no lo declare (hay planos girados 90°)"}, {"nombre": "text_quality", "tipo": "text", "obligatoria": false, "comentario": "TEXT_OK · TEXT_GARBLED (texto ilegible por fuentes rotas) · TEXT_OUTLINED (texto convertido en trazos) · RASTER_ONLY · MIXED. Se mide en el paso 1a y decide la ruta de la página"}, {"nombre": "route", "tipo": "text", "obligatoria": false, "comentario": "Ruta por la que el paso 1b extrajo el texto: PDF_TEXT (A, texto bueno) · FONT_MAP_FIX (B, texto ilegible traducido con una tabla aprendida por OCR) · OCR (C: texto en trazos, página escaneada, o página de B que no quedó legible) · MIXED (A donde hay capa de texto legible, C en el resto). Los recortes se generan siempre"}, {"nombre": "n_text_chars", "tipo": "integer", "obligatoria": false, "comentario": "Caracteres de texto extraíble (señal para text_quality)"}, {"nombre": "garbled_ratio", "tipo": "double precision", "obligatoria": false, "comentario": "Proporción de palabras ilegibles. Contar caracteres no basta: el texto roto también tiene muchos"}, {"nombre": "n_vector_paths", "tipo": "integer", "obligatoria": false, "comentario": "Trazos vectoriales (señal para text_quality)"}, {"nombre": "raster_coverage", "tipo": "double precision", "obligatoria": false, "comentario": "Proporción de página cubierta por imágenes, de 0 a 1 (tablas pegadas como imagen, páginas escaneadas)"}, {"nombre": "median_font_pt", "tipo": "double precision", "obligatoria": false, "comentario": "Tamaño de letra mediano. Señal para clasificar: hojas de datos de 5 a 7 pt, planos de 9 a 13 pt"}, {"nombre": "page_type", "tipo": "text", "obligatoria": false, "comentario": "Planos: GA_FULL_SHEET · GA_VIEWS_SHEET · GA_TABLES_SHEET · GA_NOTES_SHEET · GA_DETAILS_SHEET · GA_ISOMETRIC_SHEET · ORIENTATION_SHEET · STRUCTURE_SHEET. Hojas de datos: DS_DESIGN · DS_NOZZLES · DS_NOTES · DS_FOUNDATION · DS_SKETCH · DS_CHECKBOX_FORM · DS_PROCESS · DS_ATTACHMENT_SEPARATOR. Además, BLANK"}, {"nombre": "page_type_confidence", "tipo": "double precision", "obligatoria": false, "comentario": "Confianza en page_type, de 0 a 1"}, {"nombre": "printed_page_label", "tipo": "text", "obligatoria": false, "comentario": "Paginación impresa en la hoja (PAGE 2 OF 12). Puede no coincidir con page_no si se quitaron portadas"}, {"nombre": "overview_path", "tipo": "text", "obligatoria": false, "comentario": "PNG de la vista general en Storage (bucket pages); también la miniatura para clasificar"}, {"nombre": "overview_px_w", "tipo": "integer", "obligatoria": false, "comentario": "Ancho de la vista general en píxeles (≤ 2576)"}, {"nombre": "overview_px_h", "tipo": "integer", "obligatoria": false, "comentario": "Alto de la vista general en píxeles"}, {"nombre": "raster_dpi", "tipo": "integer", "obligatoria": false, "comentario": "Resolución de los recortes (300)"}, {"nombre": "processed_at", "tipo": "timestamp with time zone", "obligatoria": false, "comentario": "Cuándo se procesó"}], "fks": [{"cols": ["doc_id"], "a": "documents", "a_cols": ["doc_id"], "diferida": false}], "pk": ["page_id"]}, "processing_profiles": {"capa": "ref", "comentario": "1 fila = un perfil de procesado: qué buscar, cómo extraerlo, qué validar, qué plantilla 3D usar y qué revisa el humano para un tipo de equipo. Un tipo de máquina nuevo es una fila nueva, no código nuevo.", "columnas": [{"nombre": "profile_id", "tipo": "text", "obligatoria": true, "comentario": "STATIC_VESSEL · STATIC_TANK · ROTATING_GENERIC · GENERIC…"}, {"nombre": "description", "tipo": "text", "obligatoria": false, "comentario": "Para qué equipos sirve, en una frase"}, {"nombre": "match_family", "tipo": "text", "obligatoria": false, "comentario": "Familia a la que se aplica (STATIC)"}, {"nombre": "match_classes", "tipo": "text[]", "obligatoria": false, "comentario": "Clases a las que se aplica (VERTICAL_VESSEL, HORIZONTAL_VESSEL, COLUMN)"}, {"nombre": "json_schema_version", "tipo": "text", "obligatoria": false, "comentario": "Esquema del JSON que produce este perfil"}, {"nombre": "required_fields", "tipo": "text[]", "obligatoria": false, "comentario": "Campos obligatorios (dimensiones, soporte, ≥ 3 boquillas…). Si faltan muchos, se sospecha mala clasificación. Vocabulario: ENTIDAD.campo (tiene que aparecer en al menos una entidad de ese tipo) y ENTIDAD:minN (al menos N entidades de ese tipo con todos sus campos)"}, {"nombre": "det_rules_version", "tipo": "text", "obligatoria": false, "comentario": "Reglas del extractor determinista"}, {"nombre": "supported_layouts", "tipo": "text[]", "obligatoria": false, "comentario": "Plantillas (layout_family) que el extractor determinista sabe leer"}, {"nombre": "llm_prompt_version", "tipo": "text", "obligatoria": false, "comentario": "Prompt del extractor LLM (resto del diseño inicial; el camino PDF → IFC es determinista)"}, {"nombre": "validation_ruleset", "tipo": "text", "obligatoria": false, "comentario": "Reglas de validación (en recipientes: boquillas dentro de la carcasa; en bombas: aspiración ≥ impulsión…)"}, {"nombre": "ifc_template", "tipo": "text", "obligatoria": false, "comentario": "Plantilla del motor IFC"}, {"nombre": "review_checklist", "tipo": "text[]", "obligatoria": false, "comentario": "Qué debe comprobar el humano para este tipo de equipo"}, {"nombre": "is_fallback", "tipo": "boolean", "obligatoria": false, "comentario": "Perfil genérico de reserva: si un equipo no encaja en ningún perfil, saca dimensiones generales y boquillas como cajas y avisa"}, {"nombre": "active", "tipo": "boolean", "obligatoria": false, "comentario": "Si el perfil está en uso"}, {"nombre": "updated_at", "tipo": "timestamp with time zone", "obligatoria": false, "comentario": "Último cambio del perfil"}], "fks": [], "pk": ["profile_id"]}, "reference_comparisons": {"capa": "gold", "comentario": "G11 · 1 fila = resultado de la comparación por malla frente al IFC de referencia del equipo.", "columnas": [{"nombre": "artifact_id", "tipo": "text", "obligatoria": true, "comentario": "IFC comparado → ifc_artifacts"}, {"nombre": "equipment_id", "tipo": "text", "obligatoria": false, "comentario": "Equipo → equipment. Lo usará RLS para filtrar por equipo"}, {"nombre": "reference_uri", "tipo": "text", "obligatoria": false, "comentario": "Ruta del IFC de referencia, si existe"}, {"nombre": "status", "tipo": "text", "obligatoria": true, "comentario": "PASS · FAIL · SKIPPED_REFERENCE_UNAVAILABLE · REFERENCE_INCOMPATIBLE · REFERENCE_UNREADABLE"}, {"nombre": "metrics", "tipo": "jsonb", "obligatoria": false, "comentario": "Métricas frente a la referencia, nombre → número (score, chamfer_mean_mm, iou, nozzle_pos_mean_mm…)"}, {"nombre": "notes", "tipo": "text", "obligatoria": false, "comentario": "Diagnóstico o motivo de incompatibilidad u omisión"}, {"nombre": "compared_at", "tipo": "timestamp with time zone", "obligatoria": false, "comentario": "Momento de la comparación"}], "fks": [{"cols": ["artifact_id"], "a": "ifc_artifacts", "a_cols": ["artifact_id"], "diferida": false}, {"cols": ["equipment_id"], "a": "equipment", "a_cols": ["equipment_id"], "diferida": false}], "pk": ["artifact_id"]}, "review_questions": {"capa": "silver", "comentario": "1 fila = una pregunta mínima sobre una versión del JSON definitivo: la duda que más avisos cierra, con sus opciones leídas. Como mucho 3 por equipo para el ingeniero y una consulta técnica para el cliente. Se contesta con un clic. El humano no para la tubería: el IFC sale siempre, y la respuesta entra como una versión nueva en modified_extractions.", "columnas": [{"nombre": "question_id", "tipo": "text", "obligatoria": true, "comentario": "Identificador de la pregunta (uuid5 de la versión, el patrón y los campos: relanzar no la duplica)"}, {"nombre": "validated_extraction_id", "tipo": "text", "obligatoria": true, "comentario": "JSON original sobre el que se pregunta → validated_extractions"}, {"nombre": "modification_id", "tipo": "text", "obligatoria": false, "comentario": "Versión concreta si la pregunta sale de una modificación; nula si sale de la de la inferencia → modified_extractions"}, {"nombre": "equipment_id", "tipo": "text", "obligatoria": false, "comentario": "Equipo → equipment. Lo usará RLS para filtrar por equipo"}, {"nombre": "tag", "tipo": "text", "obligatoria": false, "comentario": "Equipo"}, {"nombre": "rev", "tipo": "integer", "obligatoria": false, "comentario": "Revisión"}, {"nombre": "audience", "tipo": "text", "obligatoria": true, "comentario": "ENGINEER (lo resuelven los planos) · CLIENT (solo lo sabe el cliente: HOLD, TBD; sale como consulta técnica)"}, {"nombre": "kind", "tipo": "text", "obligatoria": true, "comentario": "CONFLICT · CHECK_FAILED · PROVISIONAL · WEAK_INFERENCE · DATA_ALERT · MISSING"}, {"nombre": "field_paths", "tipo": "text[]", "obligatoria": false, "comentario": "Campos que decide la respuesta (NOZZLE:N1.s). Una duda repetida en muchas piezas es una sola pregunta"}, {"nombre": "question_text", "tipo": "text", "obligatoria": false, "comentario": "La pregunta en una línea, por plantilla"}, {"nombre": "options", "tipo": "jsonb", "obligatoria": false, "comentario": "Opciones cerradas, cada una con el sitio del plano de donde sale: [{\"option_id\", \"label\", \"value_num\", \"value_text\", \"unit\", \"source_doc_id\", \"source_page_id\", \"source_bbox_pt\" {\"x0\", \"y0\", \"x1\", \"y1\"}, \"source_ref\", \"source_tile_path\" (tesela de page_tiles que contiene la caja: el recorte que se enseña con la opción; nulo si no cita un sitio del plano)}]"}, {"nombre": "current_option_id", "tipo": "text", "obligatoria": false, "comentario": "La opción que usa el modelo mientras nadie contesta"}, {"nombre": "closes_issues", "tipo": "integer", "obligatoria": false, "comentario": "Avisos que se cierran al contestarla"}, {"nombre": "priority", "tipo": "double precision", "obligatoria": false, "comentario": "Avisos que cierra × gravedad × impacto en el IFC. Ordena las preguntas"}, {"nombre": "asked_by", "tipo": "text", "obligatoria": false, "comentario": "RULES (la capa de inferencia) · JUDGE (el juez contestó REVIEW)"}, {"nombre": "judge_reason", "tipo": "text", "obligatoria": false, "comentario": "Motivo del juez si la abrió él"}, {"nombre": "pattern_key", "tipo": "text", "obligatoria": false, "comentario": "La duda sin el equipo (NOZZLE.facing|MISSING): agrupa la misma pregunta en todo el proyecto"}, {"nombre": "allow_project_scope", "tipo": "boolean", "obligatoria": false, "comentario": "Si la respuesta puede valer para el proyecto: solo convenciones (tipo de brida, cara…), nunca medidas de la pieza"}, {"nombre": "status", "tipo": "text", "obligatoria": true, "comentario": "OPEN · SENT_TO_CLIENT · ANSWERED · CLOSED_BY_OTHER (otra respuesta la resolvió al recalcular) · SUPERSEDED · DISMISSED"}, {"nombre": "answer_option_id", "tipo": "text", "obligatoria": false, "comentario": "Opción elegida"}, {"nombre": "answer_value", "tipo": "text", "obligatoria": false, "comentario": "Valor escrito a mano o respuesta del cliente"}, {"nombre": "answer_scope", "tipo": "text", "obligatoria": false, "comentario": "EQUIPMENT (por defecto: solo este plano) · PROJECT (propone regla, con guardarraíles)"}, {"nombre": "answered_by", "tipo": "text", "obligatoria": false, "comentario": "Quién contestó"}, {"nombre": "answered_at", "tipo": "timestamp with time zone", "obligatoria": false, "comentario": "Cuándo"}, {"nombre": "result_modification_id", "tipo": "text", "obligatoria": false, "comentario": "Versión que creó la respuesta → modified_extractions"}, {"nombre": "result_rule_key", "tipo": "text", "obligatoria": false, "comentario": "Regla de proyecto que salió de ella → inference_rules"}, {"nombre": "tq_ref", "tipo": "text", "obligatoria": false, "comentario": "Número de la consulta técnica al cliente"}, {"nombre": "created_at", "tipo": "timestamp with time zone", "obligatoria": false, "comentario": "Cuándo se abrió"}], "fks": [{"cols": ["validated_extraction_id"], "a": "validated_extractions", "a_cols": ["validated_extraction_id"], "diferida": false}, {"cols": ["modification_id"], "a": "modified_extractions", "a_cols": ["modification_id"], "diferida": false}, {"cols": ["result_modification_id"], "a": "modified_extractions", "a_cols": ["modification_id"], "diferida": false}, {"cols": ["equipment_id"], "a": "equipment", "a_cols": ["equipment_id"], "diferida": false}, {"cols": ["result_rule_key"], "a": "inference_rules", "a_cols": ["rule_key"], "diferida": false}], "pk": ["question_id"]}, "revision_diffs": {"capa": "gold", "comentario": "1 fila = comparación semántica y 3D entre la revisión anterior y la actual de un equipo: cambios por causa raíz, resumen ejecutivo, IFC coloreado y BCF.", "columnas": [{"nombre": "diff_id", "tipo": "text", "obligatoria": true, "comentario": "ID determinista de la comparación entre revisiones"}, {"nombre": "artifact_id", "tipo": "text", "obligatoria": true, "comentario": "IFC de la revisión actual → ifc_artifacts"}, {"nombre": "previous_artifact_id", "tipo": "text", "obligatoria": false, "comentario": "IFC de la revisión anterior, si existe → ifc_artifacts"}, {"nombre": "equipment_id", "tipo": "text", "obligatoria": false, "comentario": "Equipo → equipment. Lo usará RLS para filtrar por equipo"}, {"nombre": "tag", "tipo": "text", "obligatoria": true, "comentario": "TAG normalizado del equipo"}, {"nombre": "rev_from", "tipo": "text", "obligatoria": true, "comentario": "Revisión anterior (p. ej. 1)"}, {"nombre": "rev_to", "tipo": "text", "obligatoria": true, "comentario": "Revisión actual (p. ej. 2)"}, {"nombre": "has_changes", "tipo": "boolean", "obligatoria": true, "comentario": "True si hay cambios de ingeniería confirmados"}, {"nombre": "n_root_causes", "tipo": "integer", "obligatoria": true, "comentario": "Número de cambios por causa raíz"}, {"nombre": "n_changes_total", "tipo": "integer", "obligatoria": true, "comentario": "Total de cambios, incluidos los derivados"}, {"nombre": "n_pending", "tipo": "integer", "obligatoria": true, "comentario": "Cambios pendientes de confirmar por baja confianza"}, {"nombre": "n_administrative", "tipo": "integer", "obligatoria": true, "comentario": "Cambios administrativos (cajetín, fechas, firmas)"}, {"nombre": "headline", "tipo": "text", "obligatoria": false, "comentario": "Resumen ejecutivo de una línea"}, {"nombre": "diff_ifc_uri", "tipo": "text", "obligatoria": false, "comentario": "Ruta en Storage (bucket ifc) del model_diff.ifc coloreado (verde, ámbar y rojo fantasma)"}, {"nombre": "bcf_uri", "tipo": "text", "obligatoria": false, "comentario": "Ruta en Storage (bucket reports) del changes.bcf, con una cámara por cambio"}, {"nombre": "changes_json", "tipo": "jsonb", "obligatoria": false, "comentario": "Delta de revisión completo (RevisionDelta)"}, {"nombre": "ifc_diff_json", "tipo": "jsonb", "obligatoria": false, "comentario": "Diff geométrico y de propiedades IFC↔IFC por GlobalId"}, {"nombre": "summary_json", "tipo": "jsonb", "obligatoria": false, "comentario": "Resumen ejecutivo (ExecutiveSummary) con disciplinas y horas estimadas"}, {"nombre": "compared_at", "tipo": "timestamp with time zone", "obligatoria": true, "comentario": "Momento de la comparación"}], "fks": [{"cols": ["artifact_id"], "a": "ifc_artifacts", "a_cols": ["artifact_id"], "diferida": false}, {"cols": ["previous_artifact_id"], "a": "ifc_artifacts", "a_cols": ["artifact_id"], "diferida": false}, {"cols": ["equipment_id"], "a": "equipment", "a_cols": ["equipment_id"], "diferida": false}], "pk": ["diff_id"]}, "table_cells": {"capa": "silver", "comentario": "1 fila = una celda de una tabla detectada, con su posición en la página, el papel de su columna y la marca de su fila. Es la evidencia que cita extracted_fields con source_ref_type = TABLE_CELL.", "columnas": [{"nombre": "cell_id", "tipo": "text", "obligatoria": true, "comentario": "table_id + fila + columna (…_t00_r03_c02)"}, {"nombre": "table_id", "tipo": "text", "obligatoria": false, "comentario": "Tabla a la que pertenece → detected_tables"}, {"nombre": "page_id", "tipo": "text", "obligatoria": false, "comentario": "Página → pages"}, {"nombre": "doc_id", "tipo": "text", "obligatoria": false, "comentario": "Documento → documents"}, {"nombre": "tag", "tipo": "text", "obligatoria": false, "comentario": "Equipo"}, {"nombre": "rev", "tipo": "integer", "obligatoria": false, "comentario": "Revisión"}, {"nombre": "row_idx", "tipo": "integer", "obligatoria": false, "comentario": "Fila, desde 0 y contando la cabecera: la misma posición que en detected_tables.cells"}, {"nombre": "col_idx", "tipo": "integer", "obligatoria": false, "comentario": "Columna, desde 0"}, {"nombre": "row_span", "tipo": "integer", "obligatoria": false, "comentario": "Filas que ocupa la celda (1 si no está combinada). Una celda combinada sale de las líneas de la rejilla: casillas vecinas sin la línea que las separa (dibujada en el resto de la tabla) y con un solo texto; Azure DI las da directamente. La celda va en su esquina de arriba a la izquierda, con la caja de todo el grupo, y las posiciones que tapa no tienen fila"}, {"nombre": "col_span", "tipo": "integer", "obligatoria": false, "comentario": "Columnas que ocupa la celda (1 si no está combinada). Mismo criterio que row_span: un rótulo de grupo encima de varias columnas, un rating común a varias boquillas"}, {"nombre": "is_header", "tipo": "boolean", "obligatoria": false, "comentario": "Si row_idx < detected_tables.header_levels. Una tabla sin cabecera tiene header_levels = 0 y ninguna de sus filas se descarta como cabecera"}, {"nombre": "header_text", "tipo": "text", "obligatoria": false, "comentario": "Cabecera de su columna, con los niveles unidos (detected_tables.header)"}, {"nombre": "column_role", "tipo": "text", "obligatoria": false, "comentario": "Papel de su columna (detected_tables.column_roles): MARK · QTY · SIZE · OD (diámetro exterior) · RATING · FACING · TYPE · SCHEDULE · PROJECTION · REINFORCEMENT · SERVICE · REMARKS · STANDARD · ORIENTATION · ELEVATION · X · Y · Z · FORCE · MOMENT (tablas de cargas) · LINE_NO (nº de línea del formulario) · REVISION (columna REV) · UNKNOWN. Sale de la cabecera y, en tablas de boquillas, de los valores de la columna si la cabecera no lo dice. MARK solo está en la columna que de verdad trae marcas"}, {"nombre": "row_key", "tipo": "text", "obligatoria": false, "comentario": "Marca de la fila (N1, K3B, L1-6, SV1÷8): el valor de la columna MARK sin la descripción que lo acompañe, nunca el texto de la primera celda. Es el mismo en todas las filas que tapa una marca combinada y en una fila de continuación (sin marca propia y solo con texto: servicio, notas), que lleva el de la fila de arriba. Nulo en la cabecera y si la tabla no tiene columna MARK"}, {"nombre": "text", "tipo": "text", "obligatoria": false, "comentario": "Contenido de la celda: el mismo texto que detected_tables.cells, ya limpio (no el crudo de text_spans.text_raw). Vacío si no tiene texto"}, {"nombre": "value_state", "tipo": "text", "obligatoria": false, "comentario": "VALUE · EMPTY · HOLD · TBD · NOT_APPLICABLE. Una casilla con HOLD no es una casilla vacía"}, {"nombre": "numeric_value", "tipo": "double precision", "obligatoria": false, "comentario": "Valor numérico si el texto lo contiene (3200)"}, {"nombre": "unit_hint", "tipo": "text", "obligatoria": false, "comentario": "Unidad deducida de la celda o, si no la lleva, de su cabecera (ELEV. (mm)): mm · \" · ft-in · ° · # · bar · kg/cm² · kPa · kg"}, {"nombre": "bbox_pt", "tipo": "jsonb", "obligatoria": false, "comentario": "Posición de la celda en la página: {\"x0\", \"y0\", \"x1\", \"y1\"} en puntos. Es lo que el visor resalta"}, {"nombre": "span_ids", "tipo": "text[]", "obligatoria": false, "comentario": "Fragmentos de texto que forman la celda → text_spans (vacío si la celda está vacía)"}, {"nombre": "method", "tipo": "text", "obligatoria": false, "comentario": "De dónde sale el texto de la celda: PDF_TEXT · FONT_MAP_FIX (texto reparado, ruta B) · OCR_TESSERACT · AZURE_DI (OCR, ruta C) · CLAUDE_VISION (leída con visión, rutas C y mixta). En una página mixta puede no coincidir con detected_tables.method. Distinto de PDF_TEXT = dato no garantizado"}], "fks": [{"cols": ["table_id"], "a": "detected_tables", "a_cols": ["table_id"], "diferida": false}, {"cols": ["page_id"], "a": "pages", "a_cols": ["page_id"], "diferida": false}, {"cols": ["doc_id"], "a": "documents", "a_cols": ["doc_id"], "diferida": false}], "pk": ["cell_id"]}, "text_spans": {"capa": "silver", "comentario": "1 fila = un fragmento de texto con su posición, de la capa de texto del PDF o del OCR.", "columnas": [{"nombre": "span_id", "tipo": "text", "obligatoria": true, "comentario": "Identificador del fragmento"}, {"nombre": "page_id", "tipo": "text", "obligatoria": false, "comentario": "Página → pages"}, {"nombre": "doc_id", "tipo": "text", "obligatoria": false, "comentario": "Documento → documents"}, {"nombre": "tag", "tipo": "text", "obligatoria": false, "comentario": "Equipo"}, {"nombre": "rev", "tipo": "integer", "obligatoria": false, "comentario": "Revisión"}, {"nombre": "region_id", "tipo": "text", "obligatoria": false, "comentario": "Zona en la que está el texto → page_regions"}, {"nombre": "text_raw", "tipo": "text", "obligatoria": false, "comentario": "Texto tal como sale de la capa del PDF; si la fuente estaba rota, con sus códigos crudos (KZZK^/KE en vez de CORROSION). Nulo en las líneas que vienen del OCR de la página (ruta C)"}, {"nombre": "text", "tipo": "text", "obligatoria": false, "comentario": "Texto limpio: igual a text_raw (ruta A), traducido con la tabla código → carácter (ruta B) o leído por OCR (ruta C). Nulo si el fragmento sigue ilegible. En símbolos (casillas, flechas) es el carácter tal cual"}, {"nombre": "decode_method", "tipo": "text", "obligatoria": false, "comentario": "NONE · FONT_MAP_FIX (ruta B: traducido con la tabla código → carácter aprendida con OCR de recortes) · OCR (línea leída por OCR en la ruta C, o fragmento de la ruta B que la tabla no pudo traducir y se leyó de su recorte)"}, {"nombre": "bbox_pt", "tipo": "jsonb", "obligatoria": false, "comentario": "Posición en la página: {\"x0\", \"y0\", \"x1\", \"y1\"} en puntos"}, {"nombre": "angle_deg", "tipo": "double precision", "obligatoria": false, "comentario": "Ángulo del texto: las cotas verticales van a 90°"}, {"nombre": "font_size", "tipo": "double precision", "obligatoria": false, "comentario": "Tamaño de letra en puntos (nulo en las líneas de OCR)"}, {"nombre": "source", "tipo": "text", "obligatoria": false, "comentario": "De dónde sale la posición: PDF_TEXT (capa de texto del PDF: rutas A y B) · OCR_TESSERACT (OCR local, ruta C) · AZURE_DI (OCR de Document Intelligence, ruta C) · CLAUDE_VISION (texto de una celda de tabla leído con visión en las rutas C y mixta; la caja es la de la celda, sacada de las líneas de la rejilla)"}, {"nombre": "ocr_confidence", "tipo": "double precision", "obligatoria": false, "comentario": "Confianza de 0 a 1: del OCR (ruta C o lectura del recorte) o de la traducción de la ruta B (la de la letra menos segura del fragmento). Nulo en la ruta A"}, {"nombre": "is_visible", "tipo": "boolean", "obligatoria": false, "comentario": "Si el texto se ve en la página renderizada. Descarta texto fantasma: presente en la capa de texto pero invisible"}, {"nombre": "token_kind", "tipo": "text", "obligatoria": false, "comentario": "DIMENSION · NOZZLE_MARK · ANGLE · ELEVATION · NPS · DN · RATING · PLACEHOLDER (HOLD, TBD, N/A) · TEXT · SYMBOL (casillas y flechas de fuentes de símbolos). Nulo si el fragmento es ilegible"}, {"nombre": "numeric_value", "tipo": "double precision", "obligatoria": false, "comentario": "Valor numérico si el texto lo contiene (3200)"}, {"nombre": "unit_hint", "tipo": "text", "obligatoria": false, "comentario": "Unidad deducida: mm · \" · ft-in · ° · # · bar · kg/cm² · kPa · kg"}, {"nombre": "original_span", "tipo": "jsonb", "obligatoria": false, "comentario": "Línea anterior al corte por celdas: {\"line_id\", \"text_raw\", \"text\", \"bbox_pt\"}. line_id es común a sus trozos; text_raw es nulo en OCR y text si es ilegible. Es contexto, no otra fila de evidencia. Nulo en filas no reprocesadas"}], "fks": [{"cols": ["page_id"], "a": "pages", "a_cols": ["page_id"], "diferida": false}, {"cols": ["doc_id"], "a": "documents", "a_cols": ["doc_id"], "diferida": false}, {"cols": ["region_id"], "a": "page_regions", "a_cols": ["region_id"], "diferida": true}], "pk": ["span_id"]}, "validated_extractions": {"capa": "silver", "comentario": "1 fila = un JSON definitivo: el que escribe la inferencia a partir de un JSON crudo de extractions. Es la versión 0. No se modifica nunca: los cambios del ingeniero crean versiones nuevas en modified_extractions.", "columnas": [{"nombre": "validated_extraction_id", "tipo": "text", "obligatoria": true, "comentario": "Identificador del JSON definitivo"}, {"nombre": "extraction_id", "tipo": "text", "obligatoria": false, "comentario": "JSON crudo del que parte → extractions"}, {"nombre": "equipment_id", "tipo": "text", "obligatoria": false, "comentario": "Equipo → equipment. Lo usará RLS para filtrar por equipo"}, {"nombre": "tag", "tipo": "text", "obligatoria": false, "comentario": "Equipo"}, {"nombre": "rev", "tipo": "integer", "obligatoria": false, "comentario": "Revisión"}, {"nombre": "profile_id", "tipo": "text", "obligatoria": false, "comentario": "Perfil del equipo → processing_profiles"}, {"nombre": "inference_version", "tipo": "text", "obligatoria": false, "comentario": "Versión del proceso de inferencia"}, {"nombre": "model", "tipo": "text", "obligatoria": false, "comentario": "Modelo del juez si revisó algún caso; nulo si todo fue determinista"}, {"nombre": "schema_version", "tipo": "text", "obligatoria": false, "comentario": "Versión del esquema del JSON (capa B, modelo)"}, {"nombre": "payload", "tipo": "jsonb", "obligatoria": false, "comentario": "El JSON definitivo (versión 0). Inmutable. El motor IFC lo lee cuando su orden dice VALIDATED"}, {"nombre": "json_sha256", "tipo": "text", "obligatoria": false, "comentario": "Hash del JSON definitivo: garantiza que lo que se compila, revisa y aprueba es exactamente esto"}, {"nombre": "n_fields", "tipo": "integer", "obligatoria": false, "comentario": "Campos del JSON definitivo"}, {"nombre": "n_fields_changed", "tipo": "integer", "obligatoria": false, "comentario": "Campos que la inferencia añadió o corrigió respecto al JSON crudo: n_fields_rules + n_fields_judge"}, {"nombre": "n_fields_rules", "tipo": "integer", "obligatoria": false, "comentario": "Campos que añadió o corrigió una regla determinista (value_origin INFERENCE)"}, {"nombre": "n_fields_judge", "tipo": "integer", "obligatoria": false, "comentario": "Campos en los que el juez eligió otro valor ya leído (value_origin JUDGE)"}, {"nombre": "n_required_missing", "tipo": "integer", "obligatoria": false, "comentario": "Campos obligatorios del perfil que siguen faltando"}, {"nombre": "overall_confidence", "tipo": "double precision", "obligatoria": false, "comentario": "Confianza global del JSON definitivo"}, {"nombre": "status", "tipo": "text", "obligatoria": false, "comentario": "VALIDATED (recién escrito) · MODIFIED (tiene al menos una versión en modified_extractions) · APPROVED · REJECTED · SUPERSEDED"}, {"nombre": "review_status", "tipo": "text", "obligatoria": false, "comentario": "Triaje: AUTO_APPROVED (nada que preguntar: listo sin humano; no cuenta como verdad firmada para aprender) · NEEDS_REVIEW (tiene preguntas abiertas en review_questions)"}, {"nombre": "n_open_questions", "tipo": "integer", "obligatoria": false, "comentario": "Preguntas sin contestar sobre este JSON y sus versiones"}, {"nombre": "created_at", "tipo": "timestamp with time zone", "obligatoria": false, "comentario": "Cuándo se escribió"}], "fks": [{"cols": ["extraction_id"], "a": "extractions", "a_cols": ["extraction_id"], "diferida": false}, {"cols": ["equipment_id"], "a": "equipment", "a_cols": ["equipment_id"], "diferida": false}, {"cols": ["profile_id"], "a": "processing_profiles", "a_cols": ["profile_id"], "diferida": false}], "pk": ["validated_extraction_id"]}}, "flujo": {"tablas": [{"id": "documents", "col": "c2", "fila": 2, "corta": "un fichero recibido y su revisión"}, {"id": "equipment", "col": "c1", "fila": 4, "corta": "un equipo (TAG), su clase y su perfil"}, {"id": "classifications", "col": "c1", "fila": 5, "corta": "historial de cada etiqueta propuesta"}, {"id": "processing_profiles", "col": "L", "fila": 4, "corta": "qué leer y comprobar por tipo de equipo"}, {"id": "extractions", "col": "c2", "fila": 6, "corta": "JSON crudo del extractor, con su cita"}, {"id": "inference_rules", "col": "L", "fila": 7, "corta": "reglas de empresa, cliente o proyecto"}, {"id": "validated_extractions", "col": "c2", "fila": 8, "corta": "JSON definitivo (versión 0)"}, {"id": "review_questions", "col": "c3", "fila": 8, "corta": "lo mínimo que hay que confirmar"}, {"id": "modified_extractions", "col": "c3", "fila": 9, "corta": "cada versión tras un cambio, auditada"}, {"id": "extracted_fields", "col": "c3", "fila": 11, "corta": "cada campo: valor, unidad, caja y confianza"}, {"id": "ifc_artifacts", "col": "c2", "fila": 11, "corta": "cada IFC compilado, también los rechazados"}, {"id": "ifc_component_map", "col": "c1", "fila": 11, "corta": "pieza ↔ GlobalId del IFC"}, {"id": "ifc_inspections", "col": "c1", "fila": 13, "corta": "G10 · cada medida frente al plano"}, {"id": "reference_comparisons", "col": "c3", "fila": 13, "corta": "G11 · frente al IFC de referencia"}, {"id": "ifc_models", "col": "c2", "fila": 15, "corta": "el IFC publicado, uno por equipo y revisión"}, {"id": "revision_diffs", "col": "c2", "fila": 17, "corta": "delta rev1 → rev2, IFC coloreado y BCF"}], "almacen": {"id": "lectura", "titulo": "Lectura del plano", "col": "R", "desde": 3, "hasta": 7, "texto": "lo que hay en cada página, con su posición", "tablas": [{"id": "pages", "corta": "una página del PDF"}, {"id": "page_regions", "corta": "una zona: vista, tabla, notas"}, {"id": "page_tiles", "corta": "un recorte a 300 dpi"}, {"id": "text_spans", "corta": "un texto con su caja"}, {"id": "detected_tables", "corta": "una tabla del plano"}, {"id": "table_cells", "corta": "una celda, con su marca y su papel"}]}, "inicio": {"id": "pdf", "col": "c2", "fila": 0, "titulo": "PDF subido", "texto": "plano GA, hoja de datos, orientación o IFC de referencia · Storage documents"}, "agentes": [{"id": "registro", "nombre": "Registro", "fase": "01", "col": "c2", "fila": 1, "clase": "determinista", "texto": "Da de alta cada fichero: TAG y revisión por el nombre, y a qué plano pertenece.", "corre": "Edge Function documents-upload", "codigo": "src/vellum/fase01_ingesta (registro)", "lee": ["pdf"], "escribe": ["documents"]}, {"id": "preprocesado", "nombre": "Preprocesado", "fase": "01", "col": "c2", "fila": 3, "clase": "determinista", "texto": "Mide cada página y la lee por su ruta: texto del PDF, texto reparado u OCR.", "corre": "worker", "codigo": "src/vellum/fase01_ingesta/preprocesado · tablas", "lee": ["documents"], "escribe": ["lectura"], "etiquetas": ["PNG → Storage pages"]}, {"id": "clasificador", "nombre": "Clasificador", "fase": "01", "col": "c2", "fila": 4, "clase": "determinista", "texto": "Decide tipo de documento, familia, clase y soporte, y asigna el perfil. Si no cuadra, a revisión.", "corre": "worker", "codigo": "src/vellum/fase01_ingesta/clasificacion", "lee": ["lectura"], "escribe": ["equipment", "classifications"], "consulta": ["processing_profiles"], "actualiza": ["documents"]}, {"id": "extractor", "nombre": "Extractor", "fase": "02", "col": "c2", "fila": 5, "clase": "determinista", "texto": "Lee tablas y textos con reglas y escribe el JSON crudo; cada dato cita su sitio en el plano.", "corre": "worker", "codigo": "src/vellum/fase02_extraccion", "lee": ["lectura"], "escribe": ["extractions"], "consulta": ["equipment", "processing_profiles"]}, {"id": "inferencia", "nombre": "Inferencia", "fase": "03", "col": "c2", "fila": 7, "clase": "determinista", "texto": "Cruza GA, hoja de datos, orientación y la otra revisión; completa con reglas A–D y pregunta lo dudoso.", "corre": "worker", "codigo": "src/vellum/fase03_inferencia", "lee": ["extractions", "lectura", "inference_rules"], "escribe": ["validated_extractions", "review_questions"], "consulta": ["equipment", "processing_profiles"], "etiquetas": ["juez IA opcional, apagado"]}, {"id": "ingeniero", "nombre": "Ingeniero", "fase": "06", "col": "R", "fila": 8, "clase": "humano", "texto": "Contesta las preguntas con un clic. Cada respuesta es una versión nueva; si vale para el proyecto, propone una regla.", "corre": "web → Edge Function review-apply", "codigo": "apps/web · supabase/functions/review-apply", "lee": ["review_questions"], "ciclo": ["modified_extractions"], "actualiza": ["review_questions", "inference_rules"]}, {"id": "desglose", "nombre": "Desglose", "fase": "04", "col": "c3", "fila": 10, "clase": "determinista", "texto": "Parte cada versión del JSON en campos sueltos, listos para buscar y para el visor.", "corre": "worker", "codigo": "src/vellum/fase04_motor_ifc/campos", "lee": ["validated_extractions", "modified_extractions"], "escribe": ["extracted_fields"]}, {"id": "motor", "nombre": "Motor IFC", "fase": "04", "col": "c2", "fila": 10, "clase": "determinista", "texto": "Modela el equipo con familias paramétricas y escribe el IFC4 con GUID estables por pieza.", "corre": "worker", "codigo": "src/vellum/fase04_motor_ifc", "lee": ["validated_extractions", "modified_extractions"], "escribe": ["ifc_artifacts", "ifc_component_map"], "consulta": ["processing_profiles"], "etiquetas": ["IFC → Storage ifc"]}, {"id": "datum", "nombre": "Datum", "fase": "06", "col": "R", "fila": 11, "clase": "asistente", "texto": "Responde con la evidencia del plano y propone cambios; solo se escriben al pulsar «Aplicar».", "corre": "API de Datum (Python) → review-apply", "codigo": "src/vellum/fase06_revision/datum · api", "lee": ["extracted_fields"], "ciclo": ["modified_extractions"], "consulta": ["documents", "ifc_models"]}, {"id": "controles", "nombre": "Controles G08–G11", "fase": "05", "col": "c2", "fila": 12, "clase": "determinista", "texto": "Esquema (G08), reglas IDS (G09), geometría medida sobre la malla (G10) y referencia (G11).", "corre": "worker", "codigo": "src/vellum/fase05_validacion_ifc/g08…g11", "lee": ["ifc_artifacts"], "escribe": ["ifc_inspections", "reference_comparisons"], "actualiza": ["ifc_artifacts"], "consulta": ["documents"]}, {"id": "publicacion", "nombre": "Publicación", "fase": "05", "col": "c2", "fila": 14, "clase": "determinista", "texto": "Publica el IFC solo si pasa los controles; si no, queda en borrador, visible y marcado.", "corre": "worker", "codigo": "src/vellum/fase05_validacion_ifc/publicacion", "lee": ["ifc_inspections", "reference_comparisons"], "escribe": ["ifc_models"], "consulta": ["ifc_artifacts"]}, {"id": "delta", "nombre": "Delta", "fase": "06", "col": "c2", "fila": 16, "clase": "determinista", "texto": "Compara la revisión nueva con la anterior: cambios por causa raíz, IFC coloreado y BCF.", "corre": "worker", "codigo": "src/vellum/fase06_revision/delta", "lee": ["ifc_models"], "escribe": ["revision_diffs"], "consulta": ["validated_extractions", "modified_extractions"], "etiquetas": ["BCF → Storage reports"]}], "lados": [{"de": "clasificador", "a": "classifications", "sale": "left", "entra": "right"}, {"de": "inferencia", "a": "review_questions", "sale": "right", "entra": "top"}, {"de": "validated_extractions", "a": "desglose", "sale": "right", "entra": "left"}, {"de": "modified_extractions", "a": "motor", "sale": "left", "entra": "right"}, {"de": "ingeniero", "a": "modified_extractions", "sale": "bottom", "entra": "right"}, {"de": "datum", "a": "modified_extractions", "sale": "top", "entra": "right"}, {"de": "motor", "a": "ifc_component_map", "sale": "left", "entra": "top"}, {"de": "controles", "a": "ifc_inspections", "sale": "left", "entra": "top"}, {"de": "controles", "a": "reference_comparisons", "sale": "right", "entra": "top"}, {"de": "ifc_inspections", "a": "publicacion", "sale": "bottom", "entra": "left"}, {"de": "reference_comparisons", "a": "publicacion", "sale": "bottom", "entra": "right"}]}, "buckets": [{"id": "documents", "texto": "PDF y ficheros recibidos", "tablas": ["documents"], "publico": false}, {"id": "pages", "texto": "PNG de páginas y recortes", "tablas": ["pages", "page_tiles"], "publico": false}, {"id": "extractions", "texto": "copias de los JSON", "tablas": ["extractions"], "publico": false}, {"id": "ifc", "texto": "IFC compilados, publicados y coloreados", "tablas": ["ifc_artifacts", "ifc_models", "revision_diffs"], "publico": false}, {"id": "reports", "texto": "informes y BCF", "tablas": ["revision_diffs"], "publico": false}], "pendiente": [{"titulo": "ops · colas del orquestador", "texto": "Órdenes de extracción y del motor IFC, intentos, traza de cada control (G08–G11), backtest de la inferencia y sesiones del asistente.", "tablas": ["extraction_jobs", "extraction_attempts", "ifc_jobs", "execution_gates", "inference_backtest", "chat_sessions", "chat_tools"]}, {"titulo": "vistas", "texto": "IFC vigente por equipo, versiones que se pueden publicar y KPIs de calidad.", "tablas": ["v_ifc_current", "v_ifc_publishable", "v_ifc_source_versions", "v_kpi_ifc_quality", "v_kpi_reference_audit", "v_kpi_revisions_summary"]}, {"titulo": "sec · quién ve qué", "texto": "Usuarios y permisos por equipo: políticas RLS con Supabase Auth.", "tablas": ["app_users", "document_acl"]}], "ingeniero": [{"paso": "1", "titulo": "Tus planos y tus equipos", "texto": "Cada fichero que subes y el equipo al que pertenece.", "tablas": [{"nombre": "documents", "para": "Cada plano, hoja de datos u orientación que entra, con su revisión y su plano de origen.", "columnas": ["file_name", "tag", "doc_type", "rev", "rev_label", "doc_family_id", "revision_of_doc_id", "is_latest", "languages", "number_format", "text_quality", "data_alert", "data_alert_detail", "ingest_status", "uploaded_by", "uploaded_at"]}, {"nombre": "equipment", "para": "El equipo (TAG) con su clasificación. Si algo no cuadra, queda en revisión y dice por qué.", "columnas": ["tag", "family", "equipment_class", "support_type", "unit_system", "design_code", "flange_standard", "profile_id", "classification_status", "review_reason", "classified_by", "classified_at"]}]}, {"paso": "2", "titulo": "Lo que se leyó del plano", "texto": "El JSON definitivo y, campo a campo, de dónde sale cada dato.", "tablas": [{"nombre": "validated_extractions", "para": "El resumen de cada JSON definitivo: cuánto se leyó, cuánto completó una regla y qué falta.", "columnas": ["tag", "rev", "status", "review_status", "n_open_questions", "overall_confidence", "n_fields", "n_fields_rules", "n_required_missing", "created_at"]}, {"nombre": "extracted_fields", "para": "Cada dato del equipo con su valor, su unidad, la caja del plano de donde sale y su confianza.", "columnas": ["tag", "rev", "source_table", "n_fields", "fields"]}]}, {"paso": "3", "titulo": "Lo que tienes que confirmar", "texto": "Como mucho tres preguntas por equipo, con opciones leídas del plano.", "tablas": [{"nombre": "review_questions", "para": "La duda que más avisos cierra. Se contesta con un clic; el IFC no espera por ella.", "columnas": ["tag", "rev", "audience", "kind", "question_text", "options", "current_option_id", "priority", "status", "answer_option_id", "answer_value", "answer_scope", "answered_by", "answered_at", "tq_ref"]}]}, {"paso": "4", "titulo": "Tus cambios", "texto": "Nada se sobrescribe: cada cambio es una versión nueva, auditada.", "tablas": [{"nombre": "modified_extractions", "para": "Quién cambió qué, cuándo y con qué instrucción; valor de antes y de después.", "columnas": ["tag", "rev", "instruction", "modified_by", "modified_at", "n_changes", "changed_fields", "changes", "base_modification_id"]}]}, {"paso": "5", "titulo": "El IFC y sus controles", "texto": "Solo se publica el IFC que pasa los controles.", "tablas": [{"nombre": "ifc_models", "para": "El IFC vigente de cada equipo y revisión, listo para abrir en cualquier visor.", "columnas": ["tag", "rev", "uri", "ifc_schema", "schema_valid", "ids_valid", "status", "compiler_version", "created_at"]}, {"nombre": "ifc_inspections", "para": "G10: cada medida del modelo comparada con lo que dice el plano, con su tolerancia.", "columnas": ["component_id", "check_code", "expected_value", "measured_value", "unit", "error_abs", "tolerance", "result"]}, {"nombre": "reference_comparisons", "para": "G11: el IFC frente al de referencia del equipo, si lo hay.", "columnas": ["reference_uri", "status", "metrics", "notes"]}]}, {"paso": "6", "titulo": "Qué cambió entre revisiones", "texto": "El delta rev1 → rev2, agrupado por causa raíz.", "tablas": [{"nombre": "revision_diffs", "para": "Los cambios entre dos revisiones, con resumen, IFC coloreado y BCF para el gestor de incidencias.", "columnas": ["tag", "rev_from", "rev_to", "has_changes", "headline", "n_root_causes", "n_changes_total", "n_pending", "n_administrative", "diff_ifc_uri", "bcf_uri", "summary_json"]}]}, {"paso": "7", "titulo": "Las reglas por tipo de equipo", "texto": "Qué se exige y qué revisa el humano en cada tipo de equipo.", "tablas": [{"nombre": "processing_profiles", "para": "Un perfil por tipo de equipo. Un tipo nuevo es una fila nueva, no código nuevo.", "columnas": ["profile_id", "description", "match_family", "match_classes", "required_fields", "review_checklist", "active"]}]}], "campos_fields": [["field_path", "Ruta del dato en el JSON (nozzles[N3].elevation)"], ["entity_type · entity_key · field_name", "Qué pieza y qué dato: NOZZLE · N3 · elevation"], ["value_num · value_text", "El valor"], ["value_state", "VALUE · HOLD · TBD · NOT_APPLICABLE · NOT_OBSERVED. Un HOLD del plano no es un dato que falte"], ["unit · datum_ref", "Unidad (mm, deg, in, barg…) y referencia de la cota (BTL, TL, EJE…)"], ["raw_text", "Texto literal leído en el plano (4\"-300# RF)"], ["value_origin · basis · grade · rule_id", "Quién lo puso: leído, regla (grado A–D, con su regla) o ingeniero"], ["confidence", "Confianza calibrada, de 0 a 1"], ["validation_status · validation_note", "OK · WARNING · CONFLICT · ERROR, y por qué"], ["source_doc_id · source_page_id · source_bbox_pt", "Documento, página y caja del plano: lo que el visor resalta"], ["question_id", "Pregunta abierta que decide este campo"]]};
+(function () {
+  const $ = (s, r = document) => r.querySelector(s);
+  const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+  const T = D.tablas;
+  const nombres = Object.keys(T);
+  const capaNombre = {bronze: 'BRONZE', silver: 'SILVER', gold: 'GOLD', ref: 'REF'};
+  const enIngeniero = new Set(D.ingeniero.flatMap(p => p.tablas.map(t => t.nombre)));
+  const citadaPor = {};
+  nombres.forEach(n => T[n].fks.forEach(fk => { (citadaPor[fk.a] ||= []).push({de: n, cols: fk.cols}); }));
+
+  // ── formato de comentarios: valores en mayúsculas y nombres de tabla o columna como código
+  const SIGLAS = new Set(['TAG', 'IFC', 'IFC4', 'JSON', 'PDF', 'OCR', 'HDM', 'VESOR', 'LLM', 'ASME', 'API', 'RLS', 'SQL',
+    'MCP', 'UUID', 'PNG', 'GA', 'TL', 'BCF', 'IDS', 'ISO', 'DN', 'NPS', 'HOLD', 'TBD', 'ID', 'BTL', 'EN', 'ES', 'DE', 'NL',
+    'TL-TL', 'SHA', 'KPI', 'PASS', 'FAIL']);
+  const cols = new Set(nombres.flatMap(n => T[n].columnas.map(c => c.nombre)));
+  function fmt(texto) {
+    const enumera = texto.includes(' · ');
+    let out = '', last = 0;
+    const rx = /→\s*([a-z_]+)|[A-Za-z_][A-Za-z0-9_]*/g;
+    let m;
+    while ((m = rx.exec(texto))) {
+      out += esc(texto.slice(last, m.index));
+      last = rx.lastIndex;
+      const w = m[0];
+      if (m[1] !== undefined) {
+        out += T[m[1]] ? `<a class="ref-l" href="#" data-t="${m[1]}">→ ${m[1]}</a>` : esc(w);
+      } else if (T[w]) {
+        out += `<a class="ref-l" href="#" data-t="${w}">${w}</a>`;
+      } else if (/^[A-Z][A-Z0-9]*(_[A-Z0-9]+)+$/.test(w) || (enumera && /^[A-Z][A-Z0-9]{2,}$/.test(w) && !SIGLAS.has(w))) {
+        out += `<code>${w}</code>`;
+      } else if (/^[a-z]+(_[a-z0-9]+)+$/.test(w) && cols.has(w)) {
+        out += `<code>${w}</code>`;
+      } else out += esc(w);
+    }
+    return out + esc(texto.slice(last));
+  }
+  function tipo(t) {
+    if (/\[\]$/.test(t)) return ['lista', 't-cx'];
+    if (t === 'jsonb') return ['JSON', 't-cx'];
+    if (/timestamp|date/.test(t)) return ['fecha', 't-ts'];
+    if (t === 'boolean') return ['sí / no', 't-bool'];
+    if (/int|double|numeric|real/.test(t)) return ['número', 't-num'];
+    return ['texto', 't-str'];
+  }
+  const tipoChip = t => { const [l, c] = tipo(t); return `<span class="t ${c}" title="${esc(t)}">${l}</span>`; };
+
+  // ── cajetín
+  const nCols = nombres.reduce((s, n) => s + T[n].columnas.length, 0);
+  const nFks = nombres.reduce((s, n) => s + T[n].fks.length, 0);
+  $('#cajetin').innerHTML = [
+    ['Motor', `Postgres ${D.postgres}`], ['Esquema', 'public'],
+    ['Tablas', nombres.length], ['Columnas', nCols],
+    ['Claves foráneas', nFks], ['Buckets', D.buckets.length],
+    ['Migraciones', D.migraciones.length], ['Generado', D.generado],
+  ].map(([k, v]) => `<div class="caj-cell"><small>${k}</small><b>${esc(v)}</b></div>`).join('');
+
+  // ── flujo: nodos
+  const F = D.flujo;
+  const flujo = $('#flujo');
+  const COLS = {L: 0, c1: 1, c2: 2, c3: 3, R: 4}, ANCHO_COL = 250, HUECO_COL = 44, PAD = 26, HUECO_FILA = 44;
+  const anchoLienzo = PAD * 2 + 5 * ANCHO_COL + 4 * HUECO_COL;
+  flujo.style.width = anchoLienzo + 'px';
+  const xCol = c => PAD + COLS[c] * (ANCHO_COL + HUECO_COL);
+  const nodos = {};   // id -> {el, col, fila, ancho}
+  function poner(id, html, col, fila, ancho, clase) {
+    const el = document.createElement('div');
+    el.className = 'nodo ' + clase;
+    el.dataset.id = id;
+    el.innerHTML = html;
+    el.style.left = (xCol(col) + (ANCHO_COL - ancho) / 2) + 'px';
+    el.style.width = ancho + 'px';
+    el.tabIndex = 0;
+    flujo.appendChild(el);
+    nodos[id] = {el, col, fila, ancho};
+  }
+  [['L', 'catálogos'], ['c2', 'camino principal'], ['R', 'lectura del plano · revisión']].forEach(([c, t]) => {
+    const e = document.createElement('div');
+    e.className = 'col-et'; e.textContent = t;
+    e.style.left = xCol(c) + 'px'; e.style.width = ANCHO_COL + 'px';
+    flujo.appendChild(e);
+  });
+  poner(F.inicio.id, `<b>${esc(F.inicio.titulo)}</b><span>${esc(F.inicio.texto)}</span>`, F.inicio.col, F.inicio.fila, 230, 'ini');
+  F.tablas.forEach(t => {
+    const tb = T[t.id];
+    poner(t.id, `<span class="n">${tb.columnas.length}</span><b>${t.id}</b><span class="corta">${esc(t.corta)}</span>` +
+      (enIngeniero.has(t.id) ? '<span class="eng">para el ingeniero ↓</span>' : ''), t.col, t.fila, 222, 'tb ' + tb.capa);
+  });
+  const A = F.almacen;
+  poner(A.id, `<div class="alm-h"><b>${esc(A.titulo)}</b><span>${esc(A.texto)}</span></div>` +
+    A.tablas.map(t => `<div class="alm-fila" data-t="${t.id}"><span class="n">${T[t.id].columnas.length}</span><b>${t.id}</b><span>${esc(t.corta)}</span></div>`).join(''),
+    A.col, A.desde, 236, 'alm');
+  const claseNombre = {determinista: 'código', humano: 'humano', asistente: 'asistente IA'};
+  F.agentes.forEach(a => {
+    const chips = [
+      ...(a.consulta || []).map(n => `<span class="chip-a"><i>consulta</i> ${n}</span>`),
+      ...(a.actualiza || []).map(n => `<span class="chip-a"><i>actualiza</i> ${n}</span>`),
+      ...(a.etiquetas || []).map(e => `<span class="chip-a">${esc(e)}</span>`),
+    ];
+    poner(a.id, `<div class="cab"><span class="fase">${a.fase}</span>${claseNombre[a.clase]}</div><h4>${esc(a.nombre)}</h4>
+      <p>${esc(a.texto)}</p>${chips.length ? `<div class="chips">${chips.join('')}</div>` : ''}<div class="corre">${esc(a.corre)}</div>`,
+      a.col, a.fila, 250, 'ag ' + a.clase);
+  });
+
+  // ── flujo: aristas
+  const aristas = [];
+  F.agentes.forEach(a => {
+    (a.lee || []).forEach(n => aristas.push({de: n, a: a.id, tipo: 'lee'}));
+    (a.escribe || []).forEach(n => aristas.push({de: a.id, a: n, tipo: 'escribe'}));
+    (a.ciclo || []).forEach(n => aristas.push({de: a.id, a: n, tipo: 'ciclo',
+      texto: n === 'modified_extractions' ? 'nueva versión' : 'propone regla'}));
+  });
+  const lados = {};
+  F.lados.forEach(l => { lados[l.de + '>' + l.a] = [l.sale, l.entra]; });
+
+  const svg = $('#lineas');
+  const NS = 'http://www.w3.org/2000/svg';
+  const DIR = {right: [1, 0], left: [-1, 0], top: [0, -1], bottom: [0, 1]};
+  function colocar() {
+    // altura de cada fila = la caja más alta de esa fila (el almacén ocupa varias y no cuenta)
+    const filas = Math.max(...Object.values(nodos).map(n => n.fila)) + 1;
+    const alto = Array(filas).fill(0);
+    Object.entries(nodos).forEach(([id, n]) => { if (id !== A.id) alto[n.fila] = Math.max(alto[n.fila], n.el.offsetHeight); });
+    const top = [PAD + 24];
+    for (let i = 1; i < filas; i++) top[i] = top[i - 1] + alto[i - 1] + (alto[i - 1] ? HUECO_FILA : 0);
+    Object.entries(nodos).forEach(([id, n]) => { n.el.style.top = top[n.fila] + 'px'; });
+    nodos[A.id].el.style.minHeight = (top[A.hasta] + alto[A.hasta] - top[A.desde]) + 'px';
+    const altoTotal = top[filas - 1] + alto[filas - 1] + PAD;
+    flujo.style.height = altoTotal + 'px';
+    svg.setAttribute('width', anchoLienzo); svg.setAttribute('height', altoTotal);
+  }
+  const caja = id => { const e = nodos[id].el; return {x: e.offsetLeft, y: e.offsetTop, w: e.offsetWidth, h: e.offsetHeight}; };
+  function elegirLados(r, S, Tt) {
+    if (lados[r.de + '>' + r.a]) return lados[r.de + '>' + r.a];
+    if (r.de === A.id) return ['left', 'right'];
+    if (r.a === A.id) return ['right', 'left'];
+    const cs = S.x + S.w / 2, ct = Tt.x + Tt.w / 2;
+    if (Tt.y >= S.y + S.h - 2) return Math.abs(cs - ct) < 60 ? ['bottom', 'top'] : [ct > cs ? 'right' : 'left', 'top'];
+    if (S.y >= Tt.y + Tt.h - 2) return Math.abs(cs - ct) < 60 ? ['top', 'bottom'] : [ct > cs ? 'right' : 'left', 'bottom'];
+    return ct > cs ? ['right', 'left'] : ['left', 'right'];
+  }
+  function punto(B, lado, f) {
+    if (lado === 'right') return [B.x + B.w, B.y + B.h * f];
+    if (lado === 'left') return [B.x, B.y + B.h * f];
+    if (lado === 'top') return [B.x + B.w * f, B.y];
+    return [B.x + B.w * f, B.y + B.h];
+  }
+  function dibujar() {
+    colocar();
+    svg.querySelectorAll('path.l, text.lt').forEach(e => e.remove());
+    const plan = aristas.map(r => {
+      const S = caja(r.de), Tt = caja(r.a);
+      const [ls, lt] = elegirLados(r, S, Tt);
+      return {r, S, Tt, ls, lt};
+    });
+    // reparto de anclajes por lado, ordenados por la posición del otro extremo para no cruzar
+    const grupos = {};
+    plan.forEach(p => {
+      (grupos[p.r.de + '|' + p.ls] ||= []).push({p, extremo: 'S', otro: p.Tt});
+      (grupos[p.r.a + '|' + p.lt] ||= []).push({p, extremo: 'T', otro: p.S});
+    });
+    Object.entries(grupos).forEach(([k, lista]) => {
+      const lado = k.split('|')[1], vertical = lado === 'left' || lado === 'right';
+      lista.sort((u, v) => vertical ? (u.otro.y + u.otro.h / 2) - (v.otro.y + v.otro.h / 2)
+                                    : (u.otro.x + u.otro.w / 2) - (v.otro.x + v.otro.w / 2));
+      lista.forEach((it, i) => { it.p['f' + it.extremo] = (i + 1) / (lista.length + 1); });
+    });
+    plan.forEach(p => {
+      const {r, S, Tt, ls, lt} = p;
+      let [sx, sy] = punto(S, ls, p.fS), [ex, ey] = punto(Tt, lt, p.fT);
+      // el almacén es alto: la flecha entra o sale a la altura del agente
+      if (r.de === A.id) sy = Math.min(Math.max(ey, S.y + 40), S.y + S.h - 20);
+      if (r.a === A.id) ey = Math.min(Math.max(sy, Tt.y + 40), Tt.y + Tt.h - 20);
+      const dist = Math.hypot(ex - sx, ey - sy), k = Math.max(28, Math.min(140, dist / 2.4));
+      const [dsx, dsy] = DIR[ls], [dex, dey] = DIR[lt];
+      const d = `M${sx},${sy} C${sx + dsx * k},${sy + dsy * k} ${ex + dex * k},${ey + dey * k} ${ex},${ey}`;
+      const path = document.createElementNS(NS, 'path');
+      path.setAttribute('d', d);
+      path.setAttribute('class', 'l ' + r.tipo);
+      path.setAttribute('marker-end', {lee: 'url(#m-lee)', escribe: 'url(#m-esc)', ciclo: 'url(#m-cic)'}[r.tipo]);
+      path.dataset.de = r.de; path.dataset.a = r.a;
+      const tt = document.createElementNS(NS, 'title');
+      tt.textContent = `${r.de} ${r.tipo === 'lee' ? '→ lo lee' : '→ escribe en'} ${r.a}`;
+      path.appendChild(tt);
+      svg.appendChild(path);
+      if (r.texto) {
+        const len = path.getTotalLength(), m = path.getPointAtLength(len * .5);
+        const t = document.createElementNS(NS, 'text');
+        t.setAttribute('class', 'lt'); t.setAttribute('x', m.x); t.setAttribute('y', m.y - 6);
+        t.setAttribute('text-anchor', 'middle'); t.textContent = r.texto;
+        t.dataset.de = r.de; t.dataset.a = r.a;
+        svg.appendChild(t);
+      }
+    });
+  }
+
+  // ── foco al pasar el ratón
+  function foco(id) {
+    if (!id) { flujo.classList.remove('foco'); flujo.querySelectorAll('.rel,.on').forEach(e => e.classList.remove('rel', 'on')); return; }
+    flujo.classList.add('foco');
+    const rel = new Set([id]);
+    svg.querySelectorAll('path.l, text.lt').forEach(p => {
+      const on = p.dataset.de === id || p.dataset.a === id;
+      p.classList.toggle('on', on);
+      if (on) { rel.add(p.dataset.de); rel.add(p.dataset.a); }
+    });
+    flujo.querySelectorAll('.nodo').forEach(n => n.classList.toggle('rel', rel.has(n.dataset.id)));
+  }
+  flujo.addEventListener('mouseover', e => { const n = e.target.closest('.nodo'); if (n) foco(n.dataset.id); });
+  flujo.addEventListener('mouseleave', () => foco(null));
+  flujo.addEventListener('focusin', e => { const n = e.target.closest('.nodo'); if (n) foco(n.dataset.id); });
+  flujo.addEventListener('focusout', () => foco(null));
+
+  // ── buckets
+  $('#buckets').innerHTML = D.buckets.map(b => `<div class="bucket">
+      <b>${b.id}</b><span class="lock">${b.publico ? 'público' : 'privado'}</span><p>${esc(b.texto)}</p>
+      <div class="tabs">${b.tablas.map(t => `<button class="rl" data-t="${t}">${t}</button>`).join('')}</div></div>`).join('');
+
+  // ── para el ingeniero
+  const filaCol = (c, pk) => `<tr><td class="col"><code>${c.nombre}</code>${pk ? '<span class="pk">PK</span>' : ''}${c.obligatoria && !pk ? '<span class="req" title="obligatoria">●</span>' : ''}</td>
+    <td class="ty">${tipoChip(c.tipo)}</td><td>${fmt(c.comentario)}</td></tr>`;
+  $('#pasos').innerHTML = D.ingeniero.map(p => `<div class="paso"><div class="paso-n">${p.paso}</div><div>
+      <h3>${p.titulo}</h3><p>${esc(p.texto)}</p>
+      <div class="cards">${p.tablas.map(t => {
+        const tb = T[t.nombre];
+        const elegidas = t.columnas.map(n => tb.columnas.find(c => c.nombre === n));
+        const resto = tb.columnas.filter(c => !t.columnas.includes(c.nombre));
+        const filas = elegidas.map(c => {
+          const desglosada = t.nombre === 'extracted_fields' && c.nombre === 'fields';
+          let h = filaCol(desglosada ? {...c, comentario: 'Un elemento por campo de la versión. Lo que importa de cada uno:'} : c,
+                          tb.pk.includes(c.nombre));
+          if (desglosada)
+            h += D.campos_fields.map(([k, d]) => `<tr class="sub"><td class="col">${k.split(' · ').map(x => `<code>${x}</code>`).join(' · ')}</td><td></td><td>${fmt(d)}</td></tr>`).join('');
+          return h;
+        }).join('');
+        return `<article class="card ${tb.capa}" id="t-${t.nombre}">
+          <div class="card-h"><h4>${t.nombre}</h4><span class="badge">${capaNombre[tb.capa] || ''}</span><p>${esc(t.para)}</p></div>
+          <div class="tabla-scroll"><table><thead><tr><th>Columna</th><th>Tipo</th><th>Qué te dice</th></tr></thead><tbody>${filas}</tbody></table></div>
+          ${resto.length ? `<details class="tecnicas"><summary>${resto.length} columnas técnicas más</summary><div>${resto.map(c => `<code>${c.nombre}</code>`).join('')}</div></details>` : ''}
+        </article>`;
+      }).join('')}</div></div></div>`).join('');
+
+  // ── pendiente y pie
+  $('#pend').innerHTML = D.pendiente.map(p => `<article><h4>${esc(p.titulo)}</h4><p>${esc(p.texto)}</p>
+    <div>${p.tablas.map(t => `<code>${t}</code>`).join('')}</div></article>`).join('');
+  $('#pie').innerHTML = `Generado desde la base de datos el ${D.generado} con <code>python scripts/esquema_html.py</code>.
+    Migraciones aplicadas: ${D.migraciones.map(v => `<code>${v}</code>`).join(' ')}. No edites este archivo a mano.`;
+
+  // ── panel lateral con todas las columnas
+  const panel = $('#panel'), velo = $('#velo');
+  const enAlmacen = new Set(F.almacen.tablas.map(t => t.id));
+  const agentesDe = (n, claves) => F.agentes.filter(a => claves.some(k => (a[k] || []).includes(n) ||
+    (enAlmacen.has(n) && (a[k] || []).includes(F.almacen.id))));
+  const botonAgente = a => `<button class="rl" data-ag="${a.id}">${a.fase} · ${esc(a.nombre)}</button>`;
+  function abrirAgente(id) {
+    const a = F.agentes.find(x => x.id === id);
+    if (!a) return;
+    const color = {determinista: 'var(--ink)', humano: 'var(--hum)', asistente: 'var(--asis)'}[a.clase];
+    const lista = ns => ns.map(n => n === F.almacen.id ? F.almacen.tablas.map(t => `<button class="rl" data-t="${t.id}">${t.id}</button>`).join('')
+      : T[n] ? `<button class="rl" data-t="${n}">${n}</button>` : `<span class="tag">${esc(n === 'pdf' ? 'PDF subido' : n)}</span>`).join('');
+    $('#panel-h').style.setProperty('--c', color);
+    $('#panel-h').innerHTML = `<button class="panel-x" aria-label="Cerrar">✕</button>
+      <span class="kicker">agente · fase ${a.fase} · ${claseNombre[a.clase]}</span><h4>${esc(a.nombre)}</h4><p>${esc(a.texto)}</p>`;
+    $('#panel-b').innerHTML =
+      (a.lee?.length ? `<h5>Lee</h5><div class="rels">${lista(a.lee)}</div>` : '') +
+      (a.escribe?.length ? `<h5>Escribe</h5><div class="rels">${lista(a.escribe)}</div>` : '') +
+      (a.ciclo?.length ? `<h5>Escribe (ciclo de revisión)</h5><div class="rels">${lista(a.ciclo)}</div>` : '') +
+      (a.actualiza?.length ? `<h5>Actualiza</h5><div class="rels">${lista(a.actualiza)}</div>` : '') +
+      (a.consulta?.length ? `<h5>Consulta</h5><div class="rels">${lista(a.consulta)}</div>` : '') +
+      (a.etiquetas?.length ? `<h5>Además</h5><div class="rels">${a.etiquetas.map(e => `<span class="tag">${esc(e)}</span>`).join('')}</div>` : '') +
+      `<h5>Dónde corre</h5><p>${esc(a.corre)}</p><h5>Código</h5><p><code>${esc(a.codigo)}</code></p>`;
+    panel.classList.add('abierto'); velo.classList.add('on'); panel.setAttribute('aria-hidden', 'false');
+    $('#panel-b').scrollTop = 0;
+  }
+  function abrir(n) {
+    const tb = T[n];
+    if (!tb) return;
+    const color = {bronze: 'var(--bronze)', silver: 'var(--silver)', gold: 'var(--gold)', ref: 'var(--ref)'}[tb.capa];
+    $('#panel-h').style.setProperty('--c', color);
+    $('#panel-h').innerHTML = `<button class="panel-x" aria-label="Cerrar">✕</button>
+      <span class="kicker">tabla · ${capaNombre[tb.capa] || ''}</span><h4>${n}</h4><p>${fmt(tb.comentario)}</p>`;
+    const sale = tb.fks.map(fk => `<button class="rl" data-t="${fk.a}">${fk.cols.join(', ')} → ${fk.a}</button>`).join('');
+    const entra = (citadaPor[n] || []).map(r => `<button class="rl" data-t="${r.de}">${r.de}.${r.cols.join(', ')}</button>`).join('');
+    const escriben = agentesDe(n, ['escribe', 'ciclo', 'actualiza']), leen = agentesDe(n, ['lee', 'consulta']);
+    $('#panel-b').innerHTML =
+      (escriben.length ? `<h5>La escriben</h5><div class="rels">${escriben.map(botonAgente).join('')}</div>` : '') +
+      (leen.length ? `<h5>La leen</h5><div class="rels">${leen.map(botonAgente).join('')}</div>` : '') +
+      (sale ? `<h5>Apunta a</h5><div class="rels">${sale}</div>` : '') +
+      (entra ? `<h5>La citan</h5><div class="rels">${entra}</div>` : '') +
+      (enIngeniero.has(n) ? `<h5>Para el ingeniero</h5><div class="rels"><a class="ref-l" href="#t-${n}" data-cerrar>ver su ficha ↓</a></div>` : '') +
+      `<h5>${tb.columnas.length} columnas</h5>` +
+      tb.columnas.map(c => `<div class="pc"><div class="top"><code>${c.nombre}</code>${tipoChip(c.tipo)}
+        ${tb.pk.includes(c.nombre) ? '<span class="pk">PK</span>' : ''}${c.obligatoria && !tb.pk.includes(c.nombre) ? '<span class="req">● obligatoria</span>' : ''}</div>
+        <p>${fmt(c.comentario)}</p></div>`).join('');
+    panel.classList.add('abierto'); velo.classList.add('on'); panel.setAttribute('aria-hidden', 'false');
+    $('#panel-b').scrollTop = 0;
+  }
+  function cerrar() { panel.classList.remove('abierto'); velo.classList.remove('on'); panel.setAttribute('aria-hidden', 'true'); }
+  function pulsar(el) {
+    if (el.dataset.ag) return abrirAgente(el.dataset.ag);
+    if (el.dataset.t) return abrir(el.dataset.t);
+    if (el.classList.contains('ag')) return abrirAgente(el.dataset.id);
+    if (el.classList.contains('tb')) return abrir(el.dataset.id);
+  }
+  document.addEventListener('click', e => {
+    if (e.target.closest('.panel-x') || e.target === velo) return cerrar();
+    const c = e.target.closest('.alm-fila, .ag, .tb, button.rl, a.ref-l');
+    if (!c) return;
+    if (c.matches('a.ref-l[data-cerrar]')) return cerrar();
+    if (c.matches('a.ref-l') && !c.dataset.t) return;
+    e.preventDefault();
+    pulsar(c);
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') cerrar();
+    if (e.key === 'Enter' && e.target.closest?.('.ag, .tb')) pulsar(e.target.closest('.ag, .tb'));
+  });
+
+  // las fichas se crean con JS: si la URL trae un ancla, se salta a ella cuando ya existen (y otra vez cuando las
+  // fuentes terminan de cargar, porque el texto cambia de alto)
+  const irAncla = () => {
+    if (location.hash.length > 1)
+      document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView({behavior: 'instant'});
+  };
+  dibujar();
+  irAncla();
+  let tmr;
+  addEventListener('resize', () => { clearTimeout(tmr); tmr = setTimeout(dibujar, 120); });
+  document.fonts?.ready.then(() => { dibujar(); irAncla(); });
+})();
+</script>
+</body>
+</html>
