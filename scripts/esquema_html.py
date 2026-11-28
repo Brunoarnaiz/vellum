@@ -20,10 +20,13 @@ PLANTILLA = Path(__file__).with_name("esquema_html.plantilla.html")
 SALIDA = RAIZ / "docs" / "base-de-datos.html"
 
 # ----------------------------------------------------------------------------------------------- presentación
-# El flujo, de arriba abajo. Columnas: L (catálogos), c1, c2 (el camino principal), c3, R (quien revisa). Filas: el
+# El flujo, de arriba abajo. Columnas: L (acceso y catálogos), c1, c2 (el camino principal), c3, R (quien revisa). Filas: el
 # orden en que pasa un plano. Las alturas las mide el navegador; aquí solo va la posición relativa.
 TABLAS_FLUJO = {
     # tabla: (columna, fila, frase corta)
+    "app_users": ("L", 0, "un usuario de Supabase Auth: ADMIN o USER"),
+    "plan_members": ("L", 1, "un plano compartido con alguien"),
+    "plan_acl": ("c1", 1, "quién ve un plano y todas sus revisiones"),
     "documents": ("c2", 2, "un fichero recibido y su revisión"),
     "processing_profiles": ("L", 5, "qué leer y comprobar por tipo de equipo"),
     "classifications": ("c1", 6, "cada etiqueta propuesta, con su fuente"),
@@ -75,7 +78,7 @@ AGENTES = [
     {"id": "registro", "nombre": "Registro", "fase": "01", "col": "c2", "fila": 1, "clase": "determinista",
      "texto": "Da de alta cada fichero: TAG y revisión por el nombre, y a qué plano pertenece.",
      "corre": "Edge Function documents-upload", "codigo": "src/vellum/fase01_ingesta (registro)",
-     "lee": ["pdf"], "escribe": ["documents"]},
+     "lee": ["pdf"], "escribe": ["documents", "plan_acl"]},
     {"id": "preprocesado", "nombre": "Preprocesado", "fase": "01", "col": "c2", "fila": 3, "clase": "determinista",
      "texto": "Mide cada página y la lee por la primera puerta que funcione:",
      "rutas": [("A", "PyMuPDF", "texto del PDF"),
@@ -138,6 +141,13 @@ AGENTES = [
      "consulta": ["ifc_artifacts"]},
 ]
 
+# Tablas que no escribe ningún agente del flujo, y quién las escribe
+SIN_AGENTE = {
+    "processing_profiles": "la carga inicial (datos_iniciales) o un administrador",
+    "app_users": "Supabase Auth, al dar de alta un usuario",
+    "plan_members": "el dueño del plano o un ADMIN, al compartirlo",
+}
+
 # Lo que se lee sin un agente en medio: las vistas y el dashboard. (de, a)
 ENLACES = [
     ("ifc_inspections", "v_kpi"), ("reference_comparisons", "v_kpi"),
@@ -181,8 +191,6 @@ PENDIENTE = [
     {"titulo": "vistas", "texto": "IFC vigente por equipo, versiones que se pueden publicar y KPIs de calidad.",
      "tablas": ["v_ifc_current", "v_ifc_publishable", "v_ifc_source_versions", "v_kpi_ifc_quality",
                 "v_kpi_reference_audit", "v_kpi_revisions_summary"]},
-    {"titulo": "sec · quién ve qué", "texto": "Usuarios y permisos por equipo: políticas RLS con Supabase Auth.",
-     "tablas": ["app_users", "document_acl"]},
 ]
 
 # Lo que le interesa al ingeniero de la empresa, en el orden en que lo usa. Columnas elegidas; el resto se pliega.
@@ -292,10 +300,11 @@ def leer_esquema() -> dict:
             tablas[por_oid[relid]]["columnas"].append(
                 {"nombre": col, "tipo": tipo, "obligatoria": notnull, "comentario": comentario or ""})
 
-        for relid, tipo, cols, frelid, fcols, deferrable in conn.execute(
+        # una clave puede apuntar fuera de public (auth.users): entonces se guarda su nombre completo
+        for relid, tipo, cols, frelid, fnombre, fcols, deferrable in conn.execute(
             "select con.conrelid, con.contype, "
             "array(select a.attname from unnest(con.conkey) k join pg_attribute a on a.attrelid = con.conrelid and a.attnum = k), "
-            "con.confrelid, "
+            "con.confrelid, con.confrelid::regclass::text, "
             "array(select a.attname from unnest(con.confkey) k join pg_attribute a on a.attrelid = con.confrelid and a.attnum = k), "
             "con.condeferrable "
             "from pg_constraint con where con.connamespace = 'public'::regnamespace and con.contype in ('p', 'f')"
@@ -304,7 +313,7 @@ def leer_esquema() -> dict:
             if tipo == "p":
                 t["pk"] = list(cols)
             else:
-                t["fks"].append({"cols": list(cols), "a": por_oid[frelid], "a_cols": list(fcols),
+                t["fks"].append({"cols": list(cols), "a": por_oid.get(frelid, fnombre), "a_cols": list(fcols),
                                  "diferida": deferrable})
 
         migraciones = [v for (v,) in conn.execute(
@@ -347,7 +356,7 @@ def comprobar(db: dict) -> None:
                         if n not in db["tablas"]]
         escritas |= set(a.get("escribe", [])) | set(a.get("ciclo", [])) | set(a.get("actualiza", []))
     for n in TABLAS_FLUJO:
-        if n not in escritas and n not in ("processing_profiles",):
+        if n not in escritas and n not in SIN_AGENTE:
             errores.append(f"ningún agente escribe {n}")
     for (de, a) in list(LADOS) + ENLACES:
         if de not in nodos or a not in nodos:
@@ -384,6 +393,7 @@ def main() -> None:
             "fin": FIN,
             "agentes": AGENTES,
             "enlaces": [{"de": de, "a": a} for de, a in ENLACES],
+            "sin_agente": SIN_AGENTE,
             "lados": [{"de": de, "a": a, "sale": v[0], "entra": v[1], "fs": v[2] if len(v) > 2 else None,
                        "ft": v[3] if len(v) > 3 else None} for (de, a), v in LADOS.items()],
         },

@@ -16,6 +16,7 @@
   --gold:#a8790a; --gold-tint:#fbf1d4;
   --ref:#5d4f8f; --ref-tint:#ece9f6;
   --ops:#0b7a68; --ops-tint:#dbf0ea;
+  --sec:#7a2e3e; --sec-tint:#f6e3e6;
   --trace:#b4442f; --hum:#0b6b5c; --asis:#6e3d8f;
   --display:"Barlow Condensed","Arial Narrow",sans-serif;
   --sans:"IBM Plex Sans","Segoe UI",Ubuntu,sans-serif;
@@ -60,7 +61,7 @@ a{color:inherit}
 .legend{display:flex;gap:6px 14px;flex-wrap:wrap;margin-left:auto;font:500 12px var(--mono);color:var(--ink-2)}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .sw{width:12px;height:12px;border-radius:3px;flex:none}
-.sw.bronze{background:var(--bronze)}.sw.silver{background:var(--silver)}.sw.gold{background:var(--gold)}.sw.ref{background:var(--ref)}
+.sw.bronze{background:var(--bronze)}.sw.silver{background:var(--silver)}.sw.gold{background:var(--gold)}.sw.ref{background:var(--ref)}.sw.sec{background:var(--sec)}
 
 /* ── Secciones ── */
 section{margin:56px 0}
@@ -92,6 +93,7 @@ section{margin:56px 0}
 .tb.silver{background:linear-gradient(90deg,var(--silver-tint),var(--sheet) 62%)}.tb.silver::before{background:var(--silver)}
 .tb.gold{background:linear-gradient(90deg,var(--gold-tint),var(--sheet) 62%)}.tb.gold::before{background:var(--gold)}
 .tb.ref{background:linear-gradient(90deg,var(--ref-tint),var(--sheet) 62%)}.tb.ref::before{background:var(--ref)}
+.tb.sec{background:linear-gradient(90deg,var(--sec-tint),var(--sheet) 62%)}.tb.sec::before{background:var(--sec)}
 .tb b{display:block;font:600 13.5px var(--mono);letter-spacing:-.01em;padding-right:22px;word-break:break-word}
 .tb .corta{display:block;font-size:12.5px;line-height:1.35;color:var(--ink-2);margin-top:2px}
 .tb .n{position:absolute;right:8px;top:8px;font:500 10.5px var(--mono);color:var(--muted)}
@@ -170,12 +172,13 @@ text.lt.gris{fill:var(--ink-2)}
 .card.silver .card-h{background:linear-gradient(90deg,var(--silver-tint),var(--sheet) 70%)}
 .card.gold .card-h{background:linear-gradient(90deg,var(--gold-tint),var(--sheet) 70%)}
 .card.ref .card-h{background:linear-gradient(90deg,var(--ref-tint),var(--sheet) 70%)}
+.card.sec .card-h{background:linear-gradient(90deg,var(--sec-tint),var(--sheet) 70%)}
 .card.bronze .card-h::before{background:var(--bronze)}.card.silver .card-h::before{background:var(--silver)}
-.card.gold .card-h::before{background:var(--gold)}.card.ref .card-h::before{background:var(--ref)}
+.card.gold .card-h::before{background:var(--gold)}.card.ref .card-h::before{background:var(--ref)}.card.sec .card-h::before{background:var(--sec)}
 .card-h h4{margin:0;font:600 20px var(--mono)}
 .badge{font:700 10.5px var(--display);letter-spacing:.2em;padding:3px 9px;border-radius:4px;color:#fff;align-self:start}
 .card.bronze .badge{background:var(--bronze)}.card.silver .badge{background:var(--silver)}
-.card.gold .badge{background:var(--gold)}.card.ref .badge{background:var(--ref)}
+.card.gold .badge{background:var(--gold)}.card.ref .badge{background:var(--ref)}.card.sec .badge{background:var(--sec)}
 .card-h p{grid-column:1/-1;margin:0;color:var(--ink-2);font-size:14.5px}
 .tabla-scroll{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:14px}
@@ -269,6 +272,7 @@ footer{margin:60px 0 40px;padding-top:14px;border-top:1.5px solid var(--ink);fon
       <span><i class="sw bronze"></i>Bronze · entrada</span>
       <span><i class="sw silver"></i>Silver · lectura y JSON</span>
       <span><i class="sw gold"></i>Gold · publicado</span>
+      <span><i class="sw sec"></i>Sec · acceso</span>
     </div>
   </div>
 </div>
@@ -278,7 +282,7 @@ footer{margin:60px 0 40px;padding-top:14px;border-top:1.5px solid var(--ink);fon
     <div class="sec-h"><h2>El flujo</h2><span class="kicker">quién lee y quién escribe cada tabla</span></div>
     <p class="lead">De arriba abajo, el camino de un plano. Las cajas oscuras son los agentes (los procesos que hacen
       el trabajo), entre la tabla de la que leen y la tabla en la que escriben. Lo primero es la lectura del plano: la
-      escribe el preprocesado y de ahí bajan los agentes que la usan. A la izquierda, los catálogos; a la derecha, quien
+      escribe el preprocesado y de ahí bajan los agentes que la usan. A la izquierda, quién ve qué (acceso) y los catálogos; a la derecha, quien
       revisa. Con borde discontinuo, lo que aún no está en la base. Pasa el ratón por una caja para seguir sus flechas;
       púlsala para ver qué hace o todas sus columnas.</p>
     <div class="mapa-hoja">
@@ -340,7 +344,7 @@ const D = /*__DATOS__*/null;
   const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
   const T = D.tablas;
   const nombres = Object.keys(T);
-  const capaNombre = {bronze: 'BRONZE', silver: 'SILVER', gold: 'GOLD', ref: 'REF'};
+  const capaNombre = {bronze: 'BRONZE', silver: 'SILVER', gold: 'GOLD', ref: 'REF', sec: 'SEC'};
   const enIngeniero = new Set(D.ingeniero.flatMap(p => p.tablas.map(t => t.nombre)));
   const citadaPor = {};
   nombres.forEach(n => T[n].fks.forEach(fk => { (citadaPor[fk.a] ||= []).push({de: n, cols: fk.cols}); }));
@@ -410,7 +414,7 @@ const D = /*__DATOS__*/null;
     flujo.appendChild(el);
     nodos[id] = {el, col, fila, ancho};
   }
-  [['L', 'catálogos'], ['c2', 'camino principal'], ['R', 'revisión']].forEach(([c, t]) => {
+  [['L', 'acceso · catálogos'], ['c2', 'camino principal'], ['R', 'revisión']].forEach(([c, t]) => {
     const e = document.createElement('div');
     e.className = 'col-et'; e.textContent = t;
     e.style.left = xCol(c) + 'px'; e.style.width = ANCHO_COL + 'px';
@@ -619,7 +623,7 @@ const D = /*__DATOS__*/null;
   function abrir(n) {
     const tb = T[n];
     if (!tb) return;
-    const color = {bronze: 'var(--bronze)', silver: 'var(--silver)', gold: 'var(--gold)', ref: 'var(--ref)'}[tb.capa];
+    const color = {bronze: 'var(--bronze)', silver: 'var(--silver)', gold: 'var(--gold)', ref: 'var(--ref)', sec: 'var(--sec)'}[tb.capa];
     $('#panel-h').style.setProperty('--c', color);
     $('#panel-h').innerHTML = `<button class="panel-x" aria-label="Cerrar">✕</button>
       <span class="kicker">tabla · ${capaNombre[tb.capa] || ''}</span><h4>${n}</h4><p>${fmt(tb.comentario)}</p>`;
@@ -628,6 +632,7 @@ const D = /*__DATOS__*/null;
     const escriben = agentesDe(n, ['escribe', 'ciclo', 'actualiza']), leen = agentesDe(n, ['lee', 'consulta']);
     $('#panel-b').innerHTML =
       (escriben.length ? `<h5>La escriben</h5><div class="rels">${escriben.map(botonAgente).join('')}</div>` : '') +
+      (F.sin_agente[n] ? `<h5>${escriben.length ? 'También la escribe' : 'La escribe'}</h5><p>${esc(F.sin_agente[n])}</p>` : '') +
       (leen.length ? `<h5>La leen</h5><div class="rels">${leen.map(botonAgente).join('')}</div>` : '') +
       (sale ? `<h5>Apunta a</h5><div class="rels">${sale}</div>` : '') +
       (entra ? `<h5>La citan</h5><div class="rels">${entra}</div>` : '') +
