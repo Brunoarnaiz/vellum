@@ -1,0 +1,1 @@
+-- Datos sintéticos para desarrollo. Nunca datos de planos reales.
