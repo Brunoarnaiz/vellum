@@ -1,0 +1,507 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ga2model.local/contracts/readings/1.0",
+  "title": "GA2MODEL · capa A · JSON de lecturas · 1.0",
+  "description": "Lo que dice el plano, sin convertir y con evidencia: el JSON crudo que el extractor determinista deja en silver.extractions.payload. La inferencia (fase 03) lo lee y escribe el JSON definitivo (capa B, equipment_model.schema.json) en silver.validated_extractions. Ver docs/contratos/CONTRATO_UNIFICADO.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "job_id",
+    "tag",
+    "rev",
+    "profile_id",
+    "extractor",
+    "documents",
+    "readings"
+  ],
+  "properties": {
+    "schema": {
+      "const": "ga2model.readings/1.0"
+    },
+    "job_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "ops.extraction_jobs.job_id (o el id de la revisión del verificador o de la persona)"
+    },
+    "tag": {
+      "type": "string",
+      "minLength": 1
+    },
+    "rev": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "profile_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "extractor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "version"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "DETERMINISTIC",
+            "HUMAN"
+          ],
+          "description": "DETERMINISTIC: el extractor (único tipo hoy, = ops.extraction_jobs.extractor_kind). HUMAN: lecturas tecleadas por una persona (ejemplos dorados). Otro tipo de extractor sería una versión menor que añade un valor"
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Reglas del extractor (det-rules-v1) = extraction_jobs.extractor_version"
+        },
+        "model": {
+          "type": "null",
+          "description": "Reservado: el extractor no usa modelo"
+        },
+        "preproc_version": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Versión del preprocesado de silver leída (v1)"
+        }
+      }
+    },
+    "class_seen": {
+      "type": "string",
+      "description": "Clase de equipo que el extractor ve en el plano (señal de mala clasificación si no coincide con bronze.equipment)"
+    },
+    "documents": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "doc_id",
+          "doc_type"
+        ],
+        "properties": {
+          "doc_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "bronze.documents.doc_id"
+          },
+          "doc_type": {
+            "enum": [
+              "GA",
+              "DATASHEET",
+              "ORIENTATION",
+              "STRUCTURE",
+              "VENDOR_PACKAGE",
+              "OTHER"
+            ]
+          },
+          "rev": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "data_alert": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "bronze.documents.data_alert (0105): alguna página no entró por la ruta A"
+          }
+        }
+      }
+    },
+    "readings": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/reading"
+      }
+    }
+  },
+  "$defs": {
+    "datum": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "enum": [
+            "BTL",
+            "TTL",
+            "TL_IZQ",
+            "TL_DER",
+            "BASE_FALDON",
+            "BASE_PATAS",
+            "BASE_SILLAS",
+            "FONDO_TANQUE",
+            "EL_PLANTA",
+            "EJE",
+            "OD_CARCASA",
+            "NORTE_HORARIO",
+            "NORTE_ANTIHORARIO",
+            "ARRIBA_HORARIO_DESDE_IZQ",
+            "ARRIBA_HORARIO_DESDE_DER",
+            "DATUM_PLANO"
+          ]
+        },
+        {
+          "type": "string",
+          "pattern": "^DESDE:[A-Z0-9][A-Z0-9_-]*$"
+        }
+      ]
+    },
+    "reading": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rid",
+        "entity",
+        "key",
+        "field",
+        "raw",
+        "state",
+        "method",
+        "doc_id",
+        "conf",
+        "data_alert"
+      ],
+      "properties": {
+        "rid": {
+          "type": "string",
+          "pattern": "^r:[A-Za-z0-9_-]+$",
+          "description": "Identificador de la lectura. La capa B lo cita en src"
+        },
+        "entity": {
+          "enum": [
+            "EQUIPMENT",
+            "DRAWING",
+            "SHELL",
+            "HEAD",
+            "SUPPORT",
+            "NOZZLE",
+            "PLATFORM",
+            "LADDER",
+            "INTERNAL",
+            "BASEPLATE",
+            "CASING",
+            "DRIVER",
+            "BODY",
+            "DESIGN_DATA",
+            "WEIGHT",
+            "MATERIAL"
+          ]
+        },
+        "key": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Elemento (N3, TOP, SKIRT…). Las marcas de grupo (L1-6) se expanden en una lectura por boquilla"
+        },
+        "field": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "raw": {
+          "type": "string",
+          "description": "Texto literal leído (4\"-300# RF)"
+        },
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Tal como se leyó, sin convertir"
+        },
+        "text": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "unit": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "La del plano: mm, in, #, kg/cm2(g), deg…"
+        },
+        "state": {
+          "enum": [
+            "VALUE",
+            "HOLD",
+            "TBD",
+            "NOT_APPLICABLE",
+            "NOT_OBSERVED"
+          ],
+          "description": "VALUE: hay valor. HOLD/TBD: el plano lo deja pendiente (cuenta como presente). NOT_APPLICABLE: el equipo no lo tiene. NOT_OBSERVED: se buscó en esta evidencia y no está (cuenta como ausente)"
+        },
+        "datum": {
+          "$ref": "#/$defs/datum"
+        },
+        "method": {
+          "enum": [
+            "PDF_TEXT",
+            "DECODED_TEXT",
+            "OCR",
+            "VISION",
+            "HUMAN",
+            "FILENAME"
+          ]
+        },
+        "doc_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "page_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "preproc_version": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Generación de silver de la cita (silver.pages.preproc_version)"
+        },
+        "bbox": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 4,
+              "maxItems": 4
+            }
+          ],
+          "description": "[x0, y0, x1, y1] en puntos de la página: lo que resalta el visor"
+        },
+        "ref": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Id en silver: span_id · cell_id (silver.table_cells) · region_id · tile_id. Sin conversión ni hash"
+        },
+        "ref_type": {
+          "enum": [
+            "SPAN",
+            "TABLE_CELL",
+            "REGION",
+            "TILE",
+            null
+          ]
+        },
+        "row": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "Solo TABLE_CELL: silver.table_cells.row_idx"
+        },
+        "col": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "Solo TABLE_CELL: silver.table_cells.col_idx"
+        },
+        "conf": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Confianza del productor, sin calibrar (confidence_raw)"
+        },
+        "data_alert": {
+          "type": "boolean",
+          "description": "Dato no garantizado (0105): la evidencia no viene de la ruta A (texto reparado, OCR, visión). Se hereda hasta el canónico"
+        },
+        "note": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Motivo legible (por qué corrige, qué se buscó en NOT_OBSERVED…)"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "VALUE"
+              }
+            }
+          },
+          "then": {
+            "anyOf": [
+              {
+                "required": [
+                  "value"
+                ],
+                "properties": {
+                  "value": {
+                    "type": "number"
+                  }
+                }
+              },
+              {
+                "required": [
+                  "text"
+                ],
+                "properties": {
+                  "text": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "enum": [
+                  "HOLD",
+                  "TBD",
+                  "NOT_APPLICABLE",
+                  "NOT_OBSERVED"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "ref"
+            ],
+            "properties": {
+              "ref": {
+                "type": "string"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "ref_type",
+              "page_id"
+            ],
+            "properties": {
+              "ref_type": {
+                "type": "string"
+              },
+              "page_id": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "ref_type"
+            ],
+            "properties": {
+              "ref_type": {
+                "const": "TABLE_CELL"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "ref",
+              "row",
+              "col"
+            ],
+            "properties": {
+              "row": {
+                "type": "integer"
+              },
+              "col": {
+                "type": "integer"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "row": {
+                "type": "null"
+              },
+              "col": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "enum": [
+                  "DECODED_TEXT",
+                  "OCR",
+                  "VISION"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "data_alert": {
+                "const": true
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "extractor": {
+            "properties": {
+              "kind": {
+                "const": "DETERMINISTIC"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "readings": {
+            "items": {
+              "properties": {
+                "method": {
+                  "not": {
+                    "const": "VISION"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
