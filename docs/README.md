@@ -3,7 +3,7 @@
 | Documento | Qué cuenta |
 |---|---|
 | `arquitectura.md` | Cómo encajan Supabase, el worker Python y la web |
-| `base-de-datos.md` | Tablas, esquemas y flujo de datos |
+| [`base-de-datos.html`](base-de-datos.html) | El flujo: qué agente lee y escribe cada tabla, y las tablas que usa el ingeniero. Se genera desde la base con `python scripts/esquema_html.py`; no se edita a mano |
 | `integraciones.md` | Integración con CRM y correo |
 | `fases/` | Una página por fase, de la 01 a la 06 |
 | `decisiones/` | Decisiones de diseño, una por archivo |
