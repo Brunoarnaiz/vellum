@@ -1,0 +1,216 @@
+<?xml version='1.0' encoding='utf-8'?>
+<ids xmlns="http://standards.buildingsmart.org/IDS" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://standards.buildingsmart.org/IDS http://standards.buildingsmart.org/IDS/1.0/ids.xsd">
+    <info>
+        <title>GA2MODEL — requisitos de información del IFC de equipos</title>
+        <version>1.0</version>
+        <description>IndesIAHack 2026, reto TC03 (Técnicas Reunidas)</description>
+        <author>ga2model@indesia.org</author>
+        <date>2026-11-25</date>
+        <purpose>Comprobar que el IFC generado lleva identidad, trazabilidad y puertos</purpose>
+    </info>
+    <specifications>
+        <specification name="Equipo con TAG y nombre" ifcVersion="IFC4 IFC4X3_ADD2">
+            <applicability minOccurs="0" maxOccurs="unbounded">
+                <entity>
+                    <name>
+                        <simpleValue>IFCTANK</simpleValue>
+                    </name>
+                </entity>
+            </applicability>
+            <requirements>
+                <attribute cardinality="required">
+                    <name>
+                        <simpleValue>Name</simpleValue>
+                    </name>
+                </attribute>
+                <attribute cardinality="required">
+                    <name>
+                        <simpleValue>Tag</simpleValue>
+                    </name>
+                </attribute>
+                <property dataType="IFCLABEL" cardinality="required">
+                    <propertySet>
+                        <simpleValue>GA2M_Equipment</simpleValue>
+                    </propertySet>
+                    <baseName>
+                        <simpleValue>Tag</simpleValue>
+                    </baseName>
+                </property>
+                <property dataType="IFCLABEL" cardinality="required">
+                    <propertySet>
+                        <simpleValue>GA2M_Equipment</simpleValue>
+                    </propertySet>
+                    <baseName>
+                        <simpleValue>Revision</simpleValue>
+                    </baseName>
+                </property>
+                <property dataType="IFCLABEL" cardinality="required">
+                    <propertySet>
+                        <simpleValue>GA2M_Traceability</simpleValue>
+                    </propertySet>
+                    <baseName>
+                        <simpleValue>SourceDocuments</simpleValue>
+                    </baseName>
+                </property>
+            </requirements>
+        </specification>
+        <specification name="Datos de diseño del recipiente" ifcVersion="IFC4 IFC4X3_ADD2">
+            <applicability minOccurs="0" maxOccurs="unbounded">
+                <entity>
+                    <name>
+                        <simpleValue>IFCTANK</simpleValue>
+                    </name>
+                </entity>
+            </applicability>
+            <requirements>
+                <property dataType="IFCPRESSUREMEASURE" cardinality="optional">
+                    <propertySet>
+                        <simpleValue>GA2M_DesignData</simpleValue>
+                    </propertySet>
+                    <baseName>
+                        <simpleValue>DesignPressure</simpleValue>
+                    </baseName>
+                </property>
+                <property dataType="IFCTHERMODYNAMICTEMPERATUREMEASURE" cardinality="optional">
+                    <propertySet>
+                        <simpleValue>GA2M_DesignData</simpleValue>
+                    </propertySet>
+                    <baseName>
+                        <simpleValue>DesignTemperature</simpleValue>
+                    </baseName>
+                </property>
+            </requirements>
+        </specification>
+        <specification name="Boquilla con marca, tamaño, clase y trazabilidad" ifcVersion="IFC4 IFC4X3_ADD2">
+            <applicability minOccurs="0" maxOccurs="unbounded">
+                <entity>
+                    <name>
+                        <simpleValue>IFCPIPEFITTING</simpleValue>
+                    </name>
+                    <predefinedType>
+                        <simpleValue>USERDEFINED</simpleValue>
+                    </predefinedType>
+                </entity>
+            </applicability>
+            <requirements>
+                <attribute cardinality="required">
+                    <name>
+                        <simpleValue>ObjectType</simpleValue>
+                    </name>
+                    <value>
+                        <simpleValue>NOZZLE</simpleValue>
+                    </value>
+                </attribute>
+                <property dataType="IFCLABEL" cardinality="required">
+                    <propertySet>
+                        <simpleValue>GA2M_Nozzle</simpleValue>
+                    </propertySet>
+                    <baseName>
+                        <simpleValue>Mark</simpleValue>
+                    </baseName>
+                </property>
+                <property dataType="IFCREAL" cardinality="required">
+                    <propertySet>
+                        <simpleValue>GA2M_Nozzle</simpleValue>
+                    </propertySet>
+                    <baseName>
+                        <simpleValue>NPS</simpleValue>
+                    </baseName>
+                </property>
+                <property dataType="IFCINTEGER" cardinality="required">
+                    <propertySet>
+                        <simpleValue>GA2M_Nozzle</simpleValue>
+                    </propertySet>
+                    <baseName>
+                        <simpleValue>Rating</simpleValue>
+                    </baseName>
+                </property>
+                <property dataType="IFCNORMALISEDRATIOMEASURE" cardinality="optional">
+                    <propertySet>
+                        <simpleValue>GA2M_Traceability</simpleValue>
+                    </propertySet>
+                    <baseName>
+                        <simpleValue>ConfidenceMin</simpleValue>
+                    </baseName>
+                </property>
+                <property dataType="IFCLABEL" cardinality="required">
+                    <propertySet>
+                        <simpleValue>GA2M_Traceability</simpleValue>
+                    </propertySet>
+                    <baseName>
+                        <simpleValue>ValidationStatus</simpleValue>
+                    </baseName>
+                </property>
+            </requirements>
+        </specification>
+        <specification name="Puerto de proceso por boquilla" ifcVersion="IFC4 IFC4X3_ADD2">
+            <applicability minOccurs="0" maxOccurs="unbounded">
+                <entity>
+                    <name>
+                        <simpleValue>IFCDISTRIBUTIONPORT</simpleValue>
+                    </name>
+                </entity>
+            </applicability>
+            <requirements>
+                <attribute cardinality="required">
+                    <name>
+                        <simpleValue>Name</simpleValue>
+                    </name>
+                </attribute>
+                <attribute cardinality="required">
+                    <name>
+                        <simpleValue>FlowDirection</simpleValue>
+                    </name>
+                </attribute>
+                <attribute cardinality="required">
+                    <name>
+                        <simpleValue>PredefinedType</simpleValue>
+                    </name>
+                    <value>
+                        <simpleValue>PIPE</simpleValue>
+                    </value>
+                </attribute>
+                <property dataType="IFCLABEL" cardinality="required">
+                    <propertySet>
+                        <simpleValue>GA2M_Port</simpleValue>
+                    </propertySet>
+                    <baseName>
+                        <simpleValue>Mark</simpleValue>
+                    </baseName>
+                </property>
+                <property dataType="IFCLABEL" cardinality="required">
+                    <propertySet>
+                        <simpleValue>GA2M_Port</simpleValue>
+                    </propertySet>
+                    <baseName>
+                        <simpleValue>NozzleGlobalId</simpleValue>
+                    </baseName>
+                </property>
+            </requirements>
+        </specification>
+        <specification name="Piezas del recipiente trazadas" ifcVersion="IFC4 IFC4X3_ADD2">
+            <applicability minOccurs="0" maxOccurs="unbounded">
+                <entity>
+                    <name>
+                        <simpleValue>IFCBUILDINGELEMENTPART</simpleValue>
+                    </name>
+                </entity>
+            </applicability>
+            <requirements>
+                <attribute cardinality="required">
+                    <name>
+                        <simpleValue>ObjectType</simpleValue>
+                    </name>
+                </attribute>
+                <property dataType="IFCLABEL" cardinality="required">
+                    <propertySet>
+                        <simpleValue>GA2M_Traceability</simpleValue>
+                    </propertySet>
+                    <baseName>
+                        <simpleValue>ValidationStatus</simpleValue>
+                    </baseName>
+                </property>
+            </requirements>
+        </specification>
+    </specifications>
+</ids>
