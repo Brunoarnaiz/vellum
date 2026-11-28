@@ -1,9 +1,9 @@
 -- =====================================================================================
 -- Vellum · tablas de datos
 -- =====================================================================================
--- Las 23 tablas que guardan información, todas en public. La capa de cada una (Bronze, Silver, Gold, Ref) va al
+-- Las 22 tablas que guardan información, todas en public. La capa de cada una (Bronze, Silver, Gold, Ref) va al
 -- principio de su comentario:
---   Ref      catálogos comunes: perfiles de procesado, reglas de inferencia y tablas de norma
+--   Ref      catálogos comunes: perfiles de procesado y reglas de inferencia
 --   Bronze   documentos recibidos, equipos y propuestas de clasificación
 --   Silver   lo leído de los planos, las versiones del JSON, las preguntas y el historial del motor IFC
 --   Gold     lo publicado tras los controles: IFC definitivos, inspecciones, comparaciones y deltas
@@ -32,7 +32,7 @@ alter default privileges in schema public revoke all on sequences from anon, aut
 alter default privileges in schema public revoke execute on functions from anon, authenticated;
 
 -- =====================================================================================
--- Ref · catálogos comunes: perfiles de procesado, reglas de inferencia y tablas de norma
+-- Ref · catálogos comunes: perfiles de procesado y reglas de inferencia
 -- =====================================================================================
 
 create table if not exists public.processing_profiles (
@@ -130,35 +130,8 @@ comment on column public.inference_rules.suspended_reason is 'Por qué se suspen
 comment on column public.inference_rules.valid_from is 'Desde cuándo aplica (re-evaluar equipos afectados al cambiar o retirarla)';
 comment on column public.inference_rules.updated_at is 'Último cambio';
 
--- ---------------------------------------------------------------- std_tables
-create table if not exists public.std_tables (
-  std_key     text not null,
-  standard    text not null,
-  edition     text,
-  table_name  text,
-  row_key     text not null,
-  values_json jsonb not null,
-  license     text,
-  source      text,
-  updated_at  timestamptz default now(),
-  constraint pk_std_tables primary key (std_key)
-);
-create index if not exists ix_std_tables_standard on public.std_tables (standard, table_name, row_key);
-
-comment on table public.std_tables is 'Ref · 1 fila = una fila de tabla de norma usada para modelar o comprobar (espejo de core/normas para SQL y MCP).';
-comment on column public.std_tables.std_key is 'Norma|edición|tabla|clave, p. ej. ASME B16.5|2017|WN|300|12';
-comment on column public.std_tables.standard is 'ASME B16.5, ASME B36.10M, ISO 261…';
-comment on column public.std_tables.edition is 'Edición usada';
-comment on column public.std_tables.table_name is 'Tabla o apartado';
-comment on column public.std_tables.row_key is 'Clave de la fila (clase y NPS, diámetro métrico…)';
-comment on column public.std_tables.values_json is 'Valores en JSON y en mm/kg/bar';
-comment on column public.std_tables.license is 'Libre, licencia de empresa o pendiente: nunca texto de la norma';
-comment on column public.std_tables.source is 'De dónde se tomó el dato';
-comment on column public.std_tables.updated_at is 'Último cambio';
-
 alter table public.processing_profiles enable row level security;
 alter table public.inference_rules enable row level security;
-alter table public.std_tables enable row level security;
 
 -- =====================================================================================
 -- Fase 01 · Ingesta: documentos, equipos y lo que se lee de cada página
