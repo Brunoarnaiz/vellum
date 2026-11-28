@@ -111,7 +111,8 @@ def test_flujo_completo(run, almacen, tmp_path, capsys):
     out = capsys.readouterr().out
     assert "T-1" in out and "OVERRIDDEN" in out
     assert run("reset", "--all", "--yes") == 0
-    assert all(almacen.contar(t) == 0 for t in ("documents", "equipment", "pages", "text_spans", "classifications"))
+    assert all(almacen.contar(t) == 0 for t in ("documents", "equipment", "pages", "text_spans", "classifications",
+                                                "plan_acl"))
     assert almacen.listar("pages") == [] and almacen.listar("documents") != []      # los originales se quedan
 
 

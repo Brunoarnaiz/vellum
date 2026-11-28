@@ -1,7 +1,7 @@
 """Línea de comandos de la fase 01 (``python -m vellum ingesta …``).
 
     upload       CARPETA [--prefix datos_reto] [--force] [--dry-run]   ficheros locales → bucket documents
-    register     [--prefix CARPETA] [--dry-run]                         bucket documents → documents (+ equipos nuevos)
+    register     [--prefix CARPETA] [--owner CORREO] [--dry-run]        bucket documents → documents, equipos y acceso
     preprocess   [--tag TAG ...] [--limit N] [--reprocess] [--not-route-a] [--ocr MOTOR] [--vision haiku|none]
                  [--no-tiles] [--workers N] [--batch N] [--dry-run]
     classify     [--tag TAG ...] [--all] [--llm] [--model haiku|sonnet] [--dry-run]
@@ -9,7 +9,10 @@
     run          [--prefix CARPETA] [--tag TAG ...] …                   registro → preprocesado → clasificación
     planos       [--tag TAG ...] [--only-revised]
     link         --doc DOC (--to DOC | --unlink) [--rev N] [--dry-run]
-    add-revision --of DOC FICHERO [--user U] [--dry-run]
+    add-revision --of DOC FICHERO [--owner CORREO] [--user U] [--dry-run]
+    access       [--tag TAG ...] | --plan DOC [--set EXAMPLE|PRIVATE] [--owner CORREO] [--share CORREO[:WRITE] ...]
+                 [--unshare CORREO ...]                                 acceso por plano (tablas sec)
+    users        [--list] | --email CORREO --role ADMIN|USER [--active|--inactive]
     azure-check  [PDF] [--page N]   (prueba la clave de Document Intelligence con una página)
     status
     reset        (--all | --doc DOC_ID ...) --yes
@@ -37,6 +40,7 @@ from vellum.core.almacen import Almacen, AlmacenError, conectar
 from vellum.core.almacen.base import json_default
 
 from . import config
+from .acceso import AccessError
 from .registro import build_registration
 from .revisiones import load_documents, write_lineage
 
@@ -97,7 +101,8 @@ def cmd_register(db: Almacen, args) -> int:
     existing = load_documents(db)
     known = {e["storage_path"] for e in existing}
     files = [(key, db.bajar(config.BUCKET_DOCUMENTS, key) if key not in known else None, size) for key, size in listed]
-    reg = build_registration(files, existing, db.usuario)
+    owner_id = _owner_id(db, args.owner)
+    reg = build_registration(files, existing, args.owner or db.usuario)
     print(f"{len(listed)} ficheros · {reg.new} nuevos ({reg.duplicates} duplicados) · {reg.already} ya registrados · "
           f"{reg.lineage_updates} cambios de linaje (plano, original, vigente) en los existentes")
     by_type = Counter((r.get("doc_type_hint"), r.get("ingest_status")) for r in reg.documents if "file_name" in r)
@@ -106,7 +111,7 @@ def cmd_register(db: Almacen, args) -> int:
     if args.dry_run or not reg.documents:
         print("Simulación: no se ha escrito nada." if args.dry_run else "Nada que registrar.")
         return 0
-    write_lineage(db, reg.documents, with_rev=False)
+    write_lineage(db, reg.documents, with_rev=False, owner_id=owner_id)
     print(f"✓ Registrados {reg.new} documentos en documents ({db.descripcion})")
     return 0
 
@@ -473,12 +478,13 @@ def cmd_planos(db: Almacen, args) -> int:
 
 def cmd_link(db: Almacen, args) -> int:
     """Enlace a mano: este documento es revisión del plano de aquel (o es un plano propio, con --unlink)."""
-    from .revisiones import RevisionError, family_of, plan_link
+    from .revisiones import RevisionError, family_of, find, plan_link
     if bool(args.to) == bool(args.unlink):
         print("Indica --to DOCUMENTO (su plano) o --unlink (plano propio)", file=sys.stderr)
         return 2
     rows = load_documents(db)
     try:
+        before = find(rows, args.doc)["doc_family_id"]
         doc, changes = plan_link(rows, args.doc, None if args.unlink else args.to, args.rev)
     except RevisionError as e:
         print(f"✗ {e}", file=sys.stderr)
@@ -493,7 +499,12 @@ def cmd_link(db: Almacen, args) -> int:
     if args.dry_run:
         print(f"Simulación: cambiarían {len(changes)} documentos; no se ha escrito nada.")
         return 0
-    write_lineage(db, changes)
+    if doc["doc_family_id"] != before and not args.unlink:
+        old, new = (db.leer("plan_acl", ["visibility"], igual={"doc_family_id": f}) for f in (before, doc["doc_family_id"]))
+        if old and new and old[0]["visibility"] != new[0]["visibility"]:
+            print(f"   ⚠ El documento pasa de un plano {old[0]['visibility']} a uno {new[0]['visibility']}: "
+                  "ahora lo ve quien ve su plano nuevo")
+    write_lineage(db, changes, inherit={doc["doc_family_id"]: before})
     print(f"✓ Enlace fijado a mano ({len(changes)} documentos actualizados)")
     return 0
 
@@ -502,7 +513,9 @@ def cmd_add_revision(db: Almacen, args) -> int:
     """Lo mismo que el botón «añadir revisión» del dashboard."""
     from .revisiones import RevisionError, add_revision, family_of
     try:
-        new = add_revision(db, args.of, Path(args.file), user=args.user, dry_run=args.dry_run)
+        user_id = _owner_id(db, args.owner)
+        new = add_revision(db, args.of, Path(args.file), user=args.user or args.owner, dry_run=args.dry_run,
+                           user_id=user_id)
     except RevisionError as e:
         print(f"✗ {e}", file=sys.stderr)
         return 1
@@ -564,11 +577,105 @@ def cmd_azure_check(db: Almacen | None, args) -> int:
     return 0
 
 
+# ---------------------------------------------------------------- acceso por plano (tablas sec)
+
+def _owner_id(db: Almacen, email: str | None) -> str | None:
+    """user_id de app_users por correo (AccessError si no existe), o None sin correo."""
+    from .acceso import user_by_email
+    return user_by_email(db, email)["user_id"] if email else None
+
+
+def _emails(db: Almacen) -> dict:
+    return {u["user_id"]: u["email"] for u in db.leer("app_users", ["user_id", "email"])}
+
+
+def _resolve_plan(db: Almacen, ref: str) -> tuple[str, list[dict]]:
+    """Plano por doc_family_id, doc_id o nombre de fichero de cualquiera de sus documentos."""
+    from .revisiones import family_of, find
+    rows = load_documents(db)
+    if any(r["doc_family_id"] == ref for r in rows):
+        fam = ref
+    else:
+        fam = find(rows, ref)["doc_family_id"]
+    return fam, family_of(rows, {"doc_family_id": fam})
+
+
+def cmd_access(db: Almacen, args) -> int:
+    """Lista el acceso de los planos o cambia el de uno: visibilidad, dueño y con quién se comparte."""
+    from .acceso import change_plan, plan_access, user_by_email
+    from .revisiones import RevisionError
+    emails = _emails(db)
+    if not args.plan:
+        docs = load_documents(db)
+        wanted = {t.upper() for t in args.tag or []}
+        members: dict[str, list[str]] = {}
+        for m in db.leer("plan_members"):
+            members.setdefault(m["doc_family_id"], []).append(f"{emails.get(m['user_id'], m['user_id'])}:{m['access']}")
+        for a in db.leer("plan_acl", orden=["doc_family_id"]):
+            fam = [d for d in docs if d["doc_family_id"] == a["doc_family_id"] and d.get("ingest_status") != "DUPLICATE"]
+            tag = next((d["tag"] for d in fam if d.get("tag")), None)
+            if wanted and (tag or "").upper() not in wanted:
+                continue
+            names = ", ".join(sorted(d["file_name"] for d in fam)) or "(sin documentos)"
+            owner = emails.get(a["owner_id"], a["owner_id"]) if a["owner_id"] else "-"
+            shared = f" · compartido con {', '.join(sorted(members[a['doc_family_id']]))}" \
+                if a["doc_family_id"] in members else ""
+            print(f"   {a['visibility']:8} {tag or '(sin TAG)':12} dueño {owner}{shared}\n"
+                  f"            {names}  [{a['doc_family_id']}]")
+        return 0
+    try:
+        fam, family = _resolve_plan(db, args.plan)
+        owner = user_by_email(db, args.owner)["user_id"] if args.owner else None
+        share = []
+        for item in args.share or []:
+            email, _, access = item.partition(":")
+            share.append((user_by_email(db, email)["user_id"], (access or "READ").upper()))
+        unshare = [user_by_email(db, e)["user_id"] for e in args.unshare or []]
+        if args.set or owner or share or unshare:
+            if args.dry_run:
+                print("Simulación: no se ha cambiado nada.")
+            else:
+                change_plan(db, fam, by=db.usuario, visibility=args.set, owner_id=owner, share=share, unshare=unshare)
+        acl, members = plan_access(db, fam)
+    except RevisionError as e:
+        print(f"✗ {e}", file=sys.stderr)
+        return 1
+    print(f"   plano {fam} · {acl['visibility']} · dueño {emails.get(acl['owner_id'], acl['owner_id']) or '-'}"
+          f" · cambiado por {acl['set_by'] or '-'}")
+    for m in members:
+        print(f"      compartido con {emails.get(m['user_id'], m['user_id'])} ({m['access']})")
+    for r in family:
+        print(f"      {r['file_name']}  [{r['doc_id']}]")
+    return 0
+
+
+def cmd_users(db: Almacen, args) -> int:
+    """Perfiles de usuario (app_users). Los usuarios se dan de alta en Supabase Auth; aquí solo cambia su rol."""
+    from .acceso import set_role, user_by_email
+    if args.email:
+        if not args.role and args.active is None:
+            print("Indica --role ADMIN|USER o --active/--inactive", file=sys.stderr)
+            return 2
+        user = user_by_email(db, args.email)
+        if not args.dry_run:
+            set_role(db, user["user_id"], (args.role or user["role"]).upper(), args.active, granted_by=db.usuario)
+        print(f"{'Simulación: ' if args.dry_run else '✓ '}{user['email']} → {(args.role or user['role']).upper()}"
+              + ("" if args.active is None else (" activo" if args.active else " inactivo")))
+        return 0
+    rows = db.leer("app_users", orden=["email"])
+    if not rows:
+        print("No hay usuarios: se crean solos al darse de alta en Supabase Auth.")
+    for u in rows:
+        print(f"   {u['role']:5} {'activo  ' if u['active'] is not False else 'inactivo'} {u['email'] or '-'}  "
+              f"[{u['user_id']}]")
+    return 0
+
+
 # ---------------------------------------------------------------- status y reset
 
 def cmd_status(db: Almacen, args) -> int:
     print(f"Almacén {db.descripcion}")
-    for t in ["documents", "equipment", "classifications"] + [t for t, _ in SILVER]:
+    for t in ["documents", "equipment", "classifications", "plan_acl", "plan_members"] + [t for t, _ in SILVER]:
         print(f"   {t:24} {db.contar(t):>8}")
     docs = db.leer("documents", ["file_name", "tag", "doc_type", "file_ext", "ingest_status", "data_alert",
                                  "data_alert_detail"], orden=["file_name"])
@@ -579,6 +686,9 @@ def cmd_status(db: Almacen, args) -> int:
         print(f"   ⚠ {len(alerts)} documentos con alerta de datos no garantizados (siguen el proceso):")
         for d in alerts:
             print(f"      {d['file_name']}: {(d['data_alert_detail'] or '').removeprefix('Datos no garantizados: ')}")
+    acl = Counter(a["visibility"] for a in db.leer("plan_acl", ["visibility"]))
+    if acl:
+        print("   planos: " + " · ".join(f"{v} {n}" for v, n in sorted(acl.items())))
     eq = db.leer("equipment", ["tag", "equipment_class", "support_type", "profile_id", "classification_status",
                                "labels_confidence"], orden=["tag"])
     if eq:
@@ -597,7 +707,9 @@ def cmd_status(db: Almacen, args) -> int:
 def cmd_reset(db: Almacen, args) -> int:
     if not args.yes:
         print("Borra filas de documents, de las tablas silver (y sus imágenes del bucket pages) y de classifications; "
-              "con --all, también equipment. Los ficheros del bucket documents se quedan. Repite con --yes.")
+              "con --all, también equipment y el acceso por plano (plan_acl, plan_members). Con --doc, el acceso del "
+              "plano se queda (al volver a registrarlo recupera el mismo). Los ficheros del bucket documents y los "
+              "perfiles de usuario se quedan. Repite con --yes.")
         return 2
     if args.all:
         ids = None
@@ -608,7 +720,8 @@ def cmd_reset(db: Almacen, args) -> int:
             return 2
     with db.transaccion():
         if ids is None:
-            for t in ["classifications", *CHILDREN_DELETE_ORDER, "pages", "documents", "equipment"]:
+            for t in ["classifications", *CHILDREN_DELETE_ORDER, "pages", "documents", "plan_members", "plan_acl",
+                      "equipment"]:
                 print(f"   borrado {t}: {db.borrar(t, todo=True)}")
         else:
             page_ids = [p["page_id"] for p in db.leer("pages", ["page_id"], en={"doc_id": ids})]
@@ -645,6 +758,8 @@ def build_parser() -> argparse.ArgumentParser:
     up.add_argument("--dry-run", action="store_true")
     r = sub.add_parser("register", help="bucket documents → documents (y equipos nuevos)")
     r.add_argument("--prefix", help="carpeta del bucket (por defecto, todo)")
+    r.add_argument("--owner", metavar="CORREO", help="dueño de los planos nuevos subidos (no los de datos_reto, que "
+                                                      "son de ejemplo); sin él solo los ven los ADMIN")
     r.add_argument("--dry-run", action="store_true")
     p = sub.add_parser("preprocess", help="PDF registrados → seis tablas silver e imágenes en el bucket pages")
     p.add_argument("--tag", nargs="*")
@@ -699,12 +814,30 @@ def build_parser() -> argparse.ArgumentParser:
     ar = sub.add_parser("add-revision", help="añade un PDF como la siguiente revisión de un plano (botón del dashboard)")
     ar.add_argument("--of", required=True, help="doc_id o nombre de cualquier documento del plano")
     ar.add_argument("file", help="fichero local de la revisión")
-    ar.add_argument("--user", help="quién la sube (por defecto VELLUM_USUARIO o el usuario del sistema)")
+    ar.add_argument("--owner", metavar="CORREO", help="usuario que la sube: tiene que poder escribir en el plano "
+                                                       "(dueño, ADMIN o compartido con WRITE)")
+    ar.add_argument("--user", help="nombre en uploaded_by (por defecto, el correo de --owner o VELLUM_USUARIO)")
     ar.add_argument("--dry-run", action="store_true")
     az = sub.add_parser("azure-check", help="prueba la clave de Document Intelligence con una página (no escribe nada)")
     az.add_argument("pdf", nargs="?", help="PDF local")
     az.add_argument("--page", type=int, default=1)
     az.add_argument("--rows", type=int, default=6, help="filas de cada tabla que se enseñan")
+    ac = sub.add_parser("access", help="acceso por plano: lista, visibilidad, dueño y con quién se comparte")
+    ac.add_argument("--tag", nargs="*", help="al listar, solo los planos de esos equipos")
+    ac.add_argument("--plan", help="doc_family_id, doc_id o nombre de cualquier documento del plano")
+    ac.add_argument("--set", choices=["EXAMPLE", "PRIVATE"], help="EXAMPLE = lo ve todo el mundo; PRIVATE = su dueño, "
+                                                                  "los ADMIN y los miembros")
+    ac.add_argument("--owner", metavar="CORREO", help="nuevo dueño del plano")
+    ac.add_argument("--share", nargs="*", metavar="CORREO[:WRITE]", help="comparte el plano (READ por defecto)")
+    ac.add_argument("--unshare", nargs="*", metavar="CORREO")
+    ac.add_argument("--dry-run", action="store_true")
+    us = sub.add_parser("users", help="perfiles de usuario: lista o cambia el rol (ADMIN, USER)")
+    us.add_argument("--list", action="store_true")
+    us.add_argument("--email")
+    us.add_argument("--role", choices=["ADMIN", "USER"])
+    us.add_argument("--active", dest="active", action="store_const", const=True, default=None)
+    us.add_argument("--inactive", dest="active", action="store_const", const=False)
+    us.add_argument("--dry-run", action="store_true")
     sub.add_parser("status", help="filas por tabla y equipos")
     z = sub.add_parser("reset", help="borra la carga (para repetirla)")
     z.add_argument("--all", action="store_true")
@@ -715,7 +848,8 @@ def build_parser() -> argparse.ArgumentParser:
 
 COMMANDS = {"upload": cmd_upload, "register": cmd_register, "preprocess": cmd_preprocess, "classify": cmd_classify,
             "review": cmd_review, "run": cmd_run, "status": cmd_status, "reset": cmd_reset, "planos": cmd_planos,
-            "link": cmd_link, "add-revision": cmd_add_revision, "azure-check": cmd_azure_check}
+            "link": cmd_link, "add-revision": cmd_add_revision, "azure-check": cmd_azure_check, "access": cmd_access,
+            "users": cmd_users}
 
 
 def main(argv: list[str] | None = None, db: Almacen | None = None) -> int:
@@ -729,7 +863,7 @@ def main(argv: list[str] | None = None, db: Almacen | None = None) -> int:
             return cmd_azure_check(None, args)
         db = db or conectar(args.almacen)
         return COMMANDS[args.command](db, args)
-    except AlmacenError as e:
+    except (AlmacenError, AccessError) as e:
         print(f"ERROR: {e}", file=sys.stderr)
         return 1
     finally:

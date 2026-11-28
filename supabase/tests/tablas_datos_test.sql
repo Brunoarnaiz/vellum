@@ -87,9 +87,9 @@ select is(
   (select count(*)::int
      from esperadas e join pg_class c on c.relname = e.tabla and c.relnamespace = 'public'::regnamespace
     where has_table_privilege('anon', c.oid, 'SELECT, INSERT, UPDATE, DELETE')
-       or has_table_privilege('authenticated', c.oid, 'SELECT, INSERT, UPDATE, DELETE')),
+       or has_table_privilege('authenticated', c.oid, 'INSERT, UPDATE, DELETE')),
   0,
-  'anon y authenticated no tienen ningún permiso sobre las tablas'
+  'anon no tiene ningún permiso y authenticated solo lee (las filas que dejan ver las políticas de sec)'
 );
 
 select is(
@@ -172,7 +172,7 @@ select results_eq(
 
 select ok(
   (select relrowsecurity from pg_class where oid = 'storage.objects'::regclass),
-  'storage.objects tiene RLS: sin políticas, solo entra la clave secreta'
+  'storage.objects tiene RLS: entra la clave secreta y, para leer, quien ve el plano (políticas de sec)'
 );
 
 select * from finish();

@@ -186,15 +186,24 @@ def plan_revision(rows: list[dict], of_ref: str, file_name: str, sha256: str, si
     return new, [c for c in changes if c["doc_id"] != new["doc_id"]], family_of(everything, new)
 
 
-def add_revision(db, of_ref: str, local_file: Path, user: str | None = None, dry_run: bool = False) -> dict:
+def add_revision(db, of_ref: str, local_file: Path, user: str | None = None, dry_run: bool = False,
+                 user_id: str | None = None) -> dict:
     """Lo que hace el botón «añadir revisión» de un plano: sube el fichero, lo registra como la siguiente revisión de
-    ese plano y actualiza cuál es la vigente. Devuelve la fila nueva de documents."""
+    ese plano y actualiza cuál es la vigente. Devuelve la fila nueva de documents.
+    user_id: usuario de Supabase Auth que la sube; tiene que poder escribir en el plano (acceso.can_write). Sin él,
+    la sube el operador del worker, que puede con todos."""
+    from .acceso import can_write
     from .registro import page_count_of, sha256_of
 
     local_file = Path(local_file)
     if not local_file.is_file():
         raise RevisionError(f"No existe el fichero {local_file}")
     rows = load_documents(db)
+    if user_id is not None:
+        parent = find(rows, of_ref)
+        if not can_write(db, parent["doc_family_id"], user_id):
+            raise RevisionError(f"Ese usuario no puede añadir revisiones al plano de {parent['file_name']}: hace falta "
+                                "ser su dueño, ADMIN o tenerlo compartido con permiso WRITE")
     user = user or db.usuario
     ext = local_file.suffix.lower()
     new, changed, _ = plan_revision(rows, of_ref, local_file.name, sha256_of(local_file), local_file.stat().st_size,
@@ -226,9 +235,15 @@ def ensure_equipment(db, documents: list[dict], now: datetime | None = None) -> 
     return len(rows)
 
 
-def write_lineage(db, documents: list[dict], with_rev: bool = True) -> None:
+def write_lineage(db, documents: list[dict], with_rev: bool = True, owner_id: str | None = None,
+                  inherit: dict[str, str] | None = None) -> None:
     """Inserta las filas nuevas y actualiza el linaje de las que ya existían (y su revisión, salvo with_rev=False:
-    el registro no cambia números de revisión), todo junto."""
+    el registro no cambia números de revisión), todo junto: con el equipo y la fila de acceso de cada plano nuevo
+    (documents.doc_family_id apunta a plan_acl). owner_id: dueño de los planos nuevos que no son de datos_reto;
+    inherit: plano nuevo → plano del que sale (acceso.ensure_plan_acl)."""
+    from .acceso import ensure_plan_acl
+
     with db.transaccion():
         ensure_equipment(db, documents)
+        ensure_plan_acl(db, documents, owner_id=owner_id, inherit=inherit)
         db.guardar("documents", documents, "doc_id", LINEAGE_COLS + (["rev"] if with_rev else []))
