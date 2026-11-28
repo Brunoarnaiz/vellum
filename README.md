@@ -8,8 +8,14 @@ a la página, la caja y las palabras del plano de donde sale, con su unidad y su
 Es la continuación de GA2MODEL (IndesIAHack 2026, reto TC03), ahora sobre **Supabase** (Postgres, Storage y Edge
 Functions) en lugar de Databricks.
 
-> Repo en preparación. La estructura de carpetas, el README completo y la migración del código llegan en los
-> siguientes commits.
+> Repo en preparación. El código se migra fase a fase desde hack-tc03; el README completo llega al final.
+>
+> | Fase | Estado |
+> |---|---|
+> | 01 · Ingesta | Migrada: [`docs/fases/01-ingesta.md`](docs/fases/01-ingesta.md) (`python -m vellum ingesta …`) |
+> | 02 · Extracción | Migrada: [`docs/fases/02-extraccion.md`](docs/fases/02-extraccion.md) (`python -m vellum extraccion …`) |
+> | 03 · Inferencia | Migrada: [`docs/fases/03-inferencia.md`](docs/fases/03-inferencia.md) (`python -m vellum inferencia …`) |
+> | 04 a 06, Jobs y orquestador | Pendientes |
 
 ## Configuración
 

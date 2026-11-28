@@ -24,10 +24,12 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-# core/almacen: Postgres y Storage de Supabase
-almacen = ["psycopg[binary]>=3.2", "supabase>=2"]
-# fase 01: lectura de PDF y OCR (Tesseract se instala en el sistema)
-ingesta = ["PyMuPDF==2.2", "opencv-python-headless", "openpyxl"]
+# core/almacen: Postgres (psycopg) y la API REST de Storage de Supabase (requests)
+almacen = ["psycopg[binary]>=3.2", "requests>=2.32"]
+# fase 01: lectura de PDF y OCR (Tesseract se instala en el sistema; Azure DI va por requests)
+ingesta = ["PyMuPDF==2.2", "requests>=2.32", "opencv-python-headless", "openpyxl"]
+# IA opcional de la fase 01 (tablas con visión y clasificación con LLM): solo si se pide con su flag
+ia = ["anthropic"]
 # fase 05: G09 (IDS); fase 06: diff IFC↔IFC
 validacion = ["ifctester==0.9.0"]
 delta = ["ifcdiff==0.9.0", "deepdiff"]
@@ -39,7 +41,7 @@ dev = ["pytest>=8", "httpx"]
 where = ["src"]
 
 [tool.setuptools.package-data]
-vellum = ["**/*.yaml", "**/*.ids"]
+vellum = ["**/*.yaml", "**/*.ids", "**/*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

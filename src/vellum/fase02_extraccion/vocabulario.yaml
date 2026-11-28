@@ -1,0 +1,96 @@
+# Vocabulario del extractor determinista. Un plano nuevo (otro idioma, otra plantilla) se cubre AÑADIENDO términos
+# aquí, no escribiendo código. Cada entrada es una lista de expresiones regulares (sin distinguir mayúsculas).
+# Cambiar este fichero = subir `version`: entra en extractor_version y en el input_fingerprint de las órdenes, así
+# que los planos se reprocesan solos.
+version: vocab-4
+
+# Cabeceras de tablas de boquillas (tablas sin líneas): una palabra de la cabecera → papel de la columna.
+# Las de tablas con rejilla las asigna la fase 01 (silver.detected_tables.column_roles).
+header_roles:
+  MARK: ['nozzle', 'item', 'mark', 'marca', 'tubuladura', 'conexi[oó]n', 'connection', 'pos\.?', 'stutzen', 'kennz\w*']
+  QTY: ['quantity', 'qty\.?', 'quant\.?', 'cant\.?', 'cantidad', 'anzahl', 'piece', 'pcs\.?']
+  SIZE: ['size', 'nominal', 'tama[ñn]o', 'dn', 'nps', 'nennweite', 'dimensi[oó]n']
+  TYPE: ['type', 'tipo', 'typ', 'flange', 'brida', 'flansch']
+  FACING: ['face', 'facing', 'cara', 'dichtfl[äa]che']
+  RATING: ['rating', 'class', 'clase', 'pn', 'druckstufe', 'nenndruck']
+  SCHEDULE: ['schedule', 'sch\.?', 'thickness', 'espesor', 'wandst[äa]rke']
+  PROJECTION: ['projection', 'proyec\w*', 'standout', 'length', 'longitud', 'l[äa]nge', 'radius']
+  SERVICE: ['description', 'service', 'servicio', 'descripci[oó]n', 'designation', 'denominaci[oó]n', 'bezeichnung', 'verwendung']
+  ELEVATION: ['elev\w*', 'height', 'altura', 'h[öo]he', 'cota']
+  ORIENTATION: ['orient\w*', 'degrees', 'angle', '[áa]ngulo', 'winkel', 'lage']
+
+# Notaciones de cota en el dibujo. «EL.+1500», «ELEV. 1500», «COTA +1500».
+elevation_prefixes: ['EL', 'ELEV', 'COTA', 'N\.?P\.?T']
+# «+30700 TO T.L.»: conectores entre la cota y la línea de tangencia (datum BTL)
+to_tangent_line: ['TO', 'FROM', 'DESDE', 'HASTA', 'A', 'BIS', 'VON']
+tangent_line: ['T\.?\s?L\.?', 'L\.?\s?T\.?', 'TANGENT LINE', 'L[ÍI]NEA DE TANGENCIA', 'TANGENTENLINIE']
+
+# Rótulos de la cota TL-TL (longitud entre líneas de tangencia): el número va junto al rótulo
+tangent_length_labels: ['T\.?\s?T\.?\s?L\.?\s*(TO|A|-|–)\s*B\.?\s?T\.?\s?L\.?', 'B\.?\s?T\.?\s?L\.?\s*(TO|A|-|–)\s*T\.?\s?T\.?\s?L\.?',
+                        'T\.?\s?L\.?\s*(TO|-|–|/)\s*T\.?\s?L\.?', 'ENTRE\s+L\.?\s?T\.?', 'L\.?\s?T\.?\s*(-|–|A)\s*L\.?\s?T\.?',
+                        'TANGENT TO TANGENT', 'TAN(GENT)?\.?\s*-\s*TAN(GENT)?\.?',
+                        # tanques: altura del cilindro (va a SHELL.height)
+                        'CYL(INDER|\.)?\s*HEIGHT', 'SHELL HEIGHT', 'ALTURA\s+(DE(L)?\s+)?(CILINDRO|VIROLA|ENVOLVENTE)',
+                        'ZYLINDERH[ÖO]HE', 'MANTELH[ÖO]HE']
+# Rótulos de la base del soporte (cota de la cara inferior del anillo base / de las patas)
+support_base_labels: ['B\.?\s?O\.?\s?B\.?\s?R\.?', 'BOTTOM OF BASE RING', 'BASE OF SKIRT', 'BOTTOM OF SKIRT', 'U\.?\s?K\.?\s*ZARGE',
+                      'FONDO (DEL )?ANILLO', 'BASE (DEL )?FALD[OÓ]N', 'BOTTOM OF BASE PLATE', 'BASE DE PATAS', 'B\.?\s?O\.?\s?P\.?']
+
+# Datos que el plano deja pendientes
+hold: ['TO BE DEFINED', '\bHOLD\b', '\bT\.?B\.?D\.?\b', 'A DEFINIR', 'POR DEFINIR', 'LATER', 'SP[ÄA]TER', 'OFFEN']
+
+# Tipos de fondo (el texto del plano → valor de la lectura HEAD.type)
+head_types:
+  ELLIPSOIDAL_2_1: ['(SEMI[- ]?)?EL+IP(T|S)I(C|O)', 'ELIPSOIDAL', 'ELLIPSOIDAL', '\b2\s*:\s*1\b', 'ELLIPSOIDBODEN']
+  HEMISPHERICAL: ['HEMISPH', 'SEMIESF', 'HEMIESF', 'HALBKUGEL']
+  KLOPPER: ['KL[ÖO]PPER']
+  KORBBOGEN: ['KORBBOGEN']
+  TORISPHERICAL: ['TORISPH', 'TORIESF', 'F\s*&\s*D']
+  CONE_ROOF: ['CONE ROOF', 'TECHO C[OÓ]NICO', 'CONICAL ROOF', 'KEGELDACH']
+  DOME_ROOF: ['DOME ROOF', 'C[UÚ]PULA', 'DOMO', 'KUPPELDACH']
+  CONICAL: ['CONIC', 'KEGEL']
+
+# Tipos de soporte (lectura SUPPORT.type)
+supports:
+  SKIRT: ['\bSKIRT\b', 'FALD[OÓ]N', 'STANDZARGE', 'ZARGE']
+  SADDLE: ['\bSADDLES?\b', '\bCUNAS?\b', 'SILLETA', '\bSILLAS?\b', 'S[ÄA]TTEL']
+  LEGS: ['\bLEGS?\b', '\bPATAS\b', 'F[ÜU]SSE', 'STANDBEINE']
+  FLAT_BOTTOM: ['ANCHOR(ED)? BOTTOM', 'FLAT BOTTOM', 'FONDO PLANO', 'FLACHBODEN']
+
+# Etiquetas de datos de diseño y pesos (etiqueta al principio del texto; el valor va a su derecha en la misma fila)
+design_labels:
+  design_pressure: ['DESIGN PRESSURE', 'PRESI[OÓ]N DE DISE[ÑN]O', 'AUSLEGUNGSDRUCK', 'BERECHNUNGSDRUCK']
+  operating_pressure: ['OPERATING PRESSURE', 'PRESI[OÓ]N DE (TRABAJO|OPERACI[OÓ]N)', 'BETRIEBSDRUCK']
+  test_pressure: ['HYDRO(STATIC)?\.? ?TEST PRESSURE', 'TEST PRESSURE', 'PRESI[OÓ]N DE PRUEBA', 'PRES\.? ?PRUEBA', 'PR[ÜU]FDRUCK']
+  design_temperature: ['DESIGN TEMPERATURE', 'TEMPERATURA DE DISE[ÑN]O', 'AUSLEGUNGSTEMPERATUR', 'BERECHNUNGSTEMPERATUR']
+  operating_temperature: ['OPERATING TEMPERATURE', 'TEMPERATURA DE (TRABAJO|OPERACI[OÓ]N)', 'BETRIEBSTEMPERATUR']
+  min_design_temperature: ['MDMT', 'MIN\.? ?DESIGN TEMP', 'TEMP\.? MIN\.? DE DISE']
+  corrosion_allowance: ['CORROSION ALLOWANCE', 'SOBRE ?ESPESOR', 'C\.A\.', 'KORROSIONSZUSCHLAG']
+  mawp: ['M\.?A\.?W\.?P\.?']
+# Valor de un dato de diseño (vocab-4):
+# - llamada a nota: «(8)», «(6, 10)» tras la etiqueta remiten a una nota del plano, no son el valor
+# - rango «-170 / +60», «-10/100», «-8 mbar / +20 mbar»: en los campos de range_takes_max el valor es el máximo
+#   (lo que dimensiona); el mínimo, si hace falta, tiene su propia etiqueta (MDMT)
+note_call: '\(\s*\d{1,2}(?:\s*,\s+\d{1,2})*\s*\)'
+range_separators: ['/', '÷', '\.\.', '\bTO\b', '\bBIS\b', '\bHASTA\b']
+range_takes_max: [design_pressure, design_temperature, operating_temperature]
+weight_labels:
+  empty: ['EMPTY WEIGHT', 'PESO VAC[IÍ]O', 'FABRICATED WEIGHT', 'PESO FABRICADO', 'ERECTION WEIGHT', 'LEERGEWICHT']
+  operating: ['OPERATING WEIGHT', 'PESO (EN )?OPERACI[OÓ]N', 'BETRIEBSGEWICHT']
+  test: ['HYDRAULIC TEST WEIGHT', 'TEST WEIGHT', 'PESO (EN )?PRUEBA', 'PR[ÜU]FGEWICHT']
+  lifting: ['SHIPPING WEIGHT', 'PESO (DE )?TRANSPORTE', 'LIFTING WEIGHT', 'PESO DE IZADO', 'TRANSPORTGEWICHT']
+
+# Normas de diseño (lectura DESIGN_DATA.code)
+design_codes: ['ASME\s*(SEC\.?|SECTION)?\s*VIII[^,;]*', 'EN\s*13445[^,;]*', 'AD[- ]?2000[^,;]*', 'API\s*650[^,;]*', 'CODAP[^,;]*', 'PD\s*5500[^,;]*']
+
+# Diámetro interior: rótulos que lo preceden («D.I./I.D. ø 4150», «INT.ø 4150»)
+inner_diameter: ['\bI\.D\.', '\bD\.I\.', '\bINS\.\s*[ØøO⌀]', '\bINT\.\s*[ØøO⌀]', '\bINSIDE DIAM\w*', '\bDI[AÁ]M\w* INT\w*', '\bINNEN-?\s*[ØøO⌀]', '\bDI\s*[=:]',
+                 '\bI\.?D\.?\s*[ØøO⌀]', '\bINT\.(?=\s*\d)', '[ØøO⌀]\s*INT\.?', '\bI\.?D\.?\s*=',
+                 '\bINSIDE(?=\s*[ØøO⌀])', '\bINNEN(?=\s*[ØøO⌀])']
+# Rótulo DETRÁS del número: «Ø20000 inside tank», «Ø20000 Tank innen». La expresión va después de «Ø NNNN».
+inner_diameter_after: ['INSIDE', 'INNEN', 'I\.?D\.?(?!\w)', 'INTERIOR', 'INT\.?(?!\w)', 'TANK\s+INSIDE', 'TANK\s+INNEN']
+
+# Clase de equipo vista en el plano (class_seen)
+class_keywords:
+  COLUMN: ['\b(COLUMN|COLUMNA|TOWER|TORRE|FRACTIONATOR|STRIPPER|ABSORBER|KOLONNE)\b']
+  TANK: ['API\s*650', 'STORAGE TANK', '\bTANK\b', 'TANQUE', '\bTANK\b']
