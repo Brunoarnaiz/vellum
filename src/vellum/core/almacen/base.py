@@ -48,14 +48,15 @@ class Almacen(ABC):
         """Cuántas filas cumplen los filtros."""
 
     @abstractmethod
-    def guardar(self, tabla: str, filas: list[dict], clave: str, actualizar: list[str] | str | None = None) -> None:
-        """Inserta las filas nuevas (por ``clave``). En las que ya existen cambia solo las columnas de ``actualizar``:
+    def guardar(self, tabla: str, filas: list[dict], clave: str | list[str],
+                actualizar: list[str] | str | None = None) -> None:
+        """Inserta las filas nuevas (por ``clave``, una columna o una lista si es compuesta). En las que ya existen cambia solo las columnas de ``actualizar``:
         ``None`` las deja como están, ``"*"`` cambia todas las que traen las filas. Una fila solo cambia las columnas
         que trae (las que no trae no se ponen a NULL). Una columna que la tabla no tiene es un error (nunca se
         descarta en silencio)."""
 
     @abstractmethod
-    def actualizar(self, tabla: str, filas: list[dict], clave: str) -> None:
+    def actualizar(self, tabla: str, filas: list[dict], clave: str | list[str]) -> None:
         """Cambia, en las filas que ya existen, las columnas que trae cada fila. No inserta nada."""
 
     @abstractmethod
@@ -129,11 +130,18 @@ def comprobar_columnas(tabla: str, filas: list[dict], conocidas: list[str]) -> l
     return [c for c in conocidas if c in vistas]
 
 
-def sin_repetir(filas: list[dict], clave: str) -> list[dict]:
+def claves(clave: str | list[str] | tuple[str, ...]) -> list[str]:
+    """La clave como lista de columnas: una sola o compuesta (plan_members: plano + usuario)."""
+    return [clave] if isinstance(clave, str) else list(clave)
+
+
+def sin_repetir(filas: list[dict], clave: str | list[str]) -> list[dict]:
     """Una fila por clave (gana la última), en el orden de su primera aparición."""
+    cols = claves(clave)
     por_clave: dict = {}
     for f in filas:
-        if f.get(clave) is None:
-            raise AlmacenError(f"Fila sin clave ({clave}): {dict(list(f.items())[:4])}")
-        por_clave[f[clave]] = f
+        k = tuple(f.get(c) for c in cols)
+        if any(v is None for v in k):
+            raise AlmacenError(f"Fila sin clave ({', '.join(cols)}): {dict(list(f.items())[:4])}")
+        por_clave[k] = f
     return list(por_clave.values())

@@ -17,7 +17,7 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
 
-from .base import BUCKETS, Almacen, AlmacenError, comprobar_columnas, sin_repetir
+from .base import BUCKETS, Almacen, AlmacenError, claves, comprobar_columnas, sin_repetir
 from .base import json_default as _json_default
 from .esquema import Tabla, leer_esquema, leer_semillas
 
@@ -108,15 +108,17 @@ class AlmacenLocal(Almacen):
             return
         conocidas = self.columnas(tabla)
         traidas = comprobar_columnas(tabla, filas, conocidas)
-        cambiar = [c for c in traidas if c != clave] if actualizar == "*" else list(actualizar or [])
+        ks = claves(clave)
+        cambiar = [c for c in traidas if c not in ks] if actualizar == "*" else list(actualizar or [])
         with self.transaccion():
             datos = self._tabla(tabla)
-            idx = {f.get(clave): i for i, f in enumerate(datos)}
-            for f in sin_repetir(filas, clave):
+            idx = {tuple(f.get(c) for c in ks): i for i, f in enumerate(datos)}
+            for f in sin_repetir(filas, ks):
                 f = _normal(f)
-                i = idx.get(f[clave])
+                k = tuple(f[c] for c in ks)
+                i = idx.get(k)
                 if i is None:
-                    idx[f[clave]] = len(datos)
+                    idx[k] = len(datos)
                     datos.append({c: f.get(c) for c in conocidas})
                 else:
                     datos[i].update({c: f.get(c) for c in cambiar if c in f})
@@ -126,13 +128,15 @@ class AlmacenLocal(Almacen):
         if not filas:
             return
         comprobar_columnas(tabla, filas, self.columnas(tabla))
+        ks = claves(clave)
         with self.transaccion():
             datos = self._tabla(tabla)
-            idx = {f.get(clave): i for i, f in enumerate(datos)}
+            idx = {tuple(f.get(c) for c in ks): i for i, f in enumerate(datos)}
             for f in filas:
-                i = idx.get(f.get(clave))
+                f = _normal(f)
+                i = idx.get(tuple(f.get(c) for c in ks))
                 if i is not None:
-                    datos[i].update({c: v for c, v in _normal(f).items() if c != clave})
+                    datos[i].update({c: v for c, v in f.items() if c not in ks})
             self._sucias.add(tabla)
 
     def borrar(self, tabla, *, igual=None, en=None, todo=False):

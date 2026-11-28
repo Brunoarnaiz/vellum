@@ -21,7 +21,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from urllib.parse import quote
 
-from .base import BUCKETS, Almacen, AlmacenError, comprobar_columnas, json_default, sin_repetir
+from .base import BUCKETS, Almacen, AlmacenError, claves, comprobar_columnas, json_default, sin_repetir
 
 _RETRY = {429, 500, 502, 503, 504}
 _PLACEHOLDER = ".emptyFolderPlaceholder"     # lo deja el panel de Supabase al crear una carpeta
@@ -51,6 +51,10 @@ class AlmacenSupabase(Almacen):
             # prepare_threshold=None: sin sentencias preparadas, que el pooler en modo transacción no admite.
             self._conn = psycopg.connect(self._database_url, autocommit=True, prepare_threshold=None,
                                          row_factory=dict_row, application_name="vellum")
+            # Los uuid (usuarios de Supabase Auth) se leen como texto, igual que el resto de identificadores y que
+            # en el almacén local.
+            from psycopg.types.string import TextLoader
+            self._conn.adapters.register_loader("uuid", TextLoader)
         return self._conn
 
     def cerrar(self) -> None:
@@ -79,20 +83,23 @@ class AlmacenSupabase(Almacen):
 
     def _where(self, tabla: str, igual: dict | None, en: dict | None):
         from psycopg import sql
-        cols = self.columnas(tabla)
+        tipos = {c: t for c, _, t in self._columnas_tipo(tabla)}
         partes, params = [], []
-        for c, v in (igual or {}).items():
-            if c not in cols:
+
+        def col(c: str):
+            if c not in tipos:
                 raise AlmacenError(f"{tabla}: no existe la columna {c}")
+            # los uuid se comparan como texto (en el almacén son str)
+            return sql.SQL("{}::text").format(sql.Identifier(c)) if tipos[c] == "uuid" else sql.Identifier(c)
+
+        for c, v in (igual or {}).items():
             if v is None:
-                partes.append(sql.SQL("{} IS NULL").format(sql.Identifier(c)))
+                partes.append(sql.SQL("{} IS NULL").format(col(c)))
             else:
-                partes.append(sql.SQL("{} = %s").format(sql.Identifier(c)))
+                partes.append(sql.SQL("{} = %s").format(col(c)))
                 params.append(v)
         for c, vs in (en or {}).items():
-            if c not in cols:
-                raise AlmacenError(f"{tabla}: no existe la columna {c}")
-            partes.append(sql.SQL("{} = ANY(%s)").format(sql.Identifier(c)))
+            partes.append(sql.SQL("{} = ANY(%s)").format(col(c)))
             params.append(list(vs))
         if not partes:
             return sql.SQL(""), params
@@ -125,7 +132,8 @@ class AlmacenSupabase(Almacen):
         es_json = [tipos[c][1] in ("jsonb", "json") for c in cols]
         with cur.copy(sql.SQL("COPY {} ({}) FROM STDIN").format(
                 tmp, sql.SQL(", ").join(map(sql.Identifier, cols)))) as cp:
-            cp.set_types([tipos[c][0] for c in cols])
+            # uuid va como texto (en el almacén los uuid son str): lo interpreta Postgres al copiar
+            cp.set_types([25 if tipos[c][1] == "uuid" else tipos[c][0] for c in cols])
             for f in filas:
                 cp.write_row([Jsonb(f.get(c), dumps=_dumps) if j and f.get(c) is not None else _python(f.get(c))
                               for c, j in zip(cols, es_json)])
@@ -137,14 +145,15 @@ class AlmacenSupabase(Almacen):
             return
         conocidas = self.columnas(tabla)
         comprobar_columnas(tabla, filas, conocidas)
+        ks = claves(clave)
         # Una carga por cada juego de columnas: una fila que no trae una columna no la pisa con NULL.
         grupos: dict[tuple, list[dict]] = {}
-        for f in sin_repetir(filas, clave):
+        for f in sin_repetir(filas, ks):
             grupos.setdefault(tuple(c for c in conocidas if c in f), []).append(f)
         with self._db().transaction(), self._db().cursor() as cur:
             for cols, grupo in grupos.items():
-                cambiar = [c for c in cols if c != clave] if actualizar == "*" else \
-                    [c for c in (actualizar or []) if c in cols and c != clave]
+                cambiar = [c for c in cols if c not in ks] if actualizar == "*" else \
+                    [c for c in (actualizar or []) if c in cols and c not in ks]
                 lista = sql.SQL(", ").join(map(sql.Identifier, cols))
                 if cambiar:
                     accion = sql.SQL("DO UPDATE SET ") + sql.SQL(", ").join(
@@ -153,7 +162,8 @@ class AlmacenSupabase(Almacen):
                     accion = sql.SQL("DO NOTHING")
                 tmp = self._cargar_temporal(cur, tabla, list(cols), grupo)
                 cur.execute(sql.SQL("INSERT INTO {} ({}) SELECT {} FROM {} ON CONFLICT ({}) ").format(
-                    sql.Identifier("public", tabla), lista, lista, tmp, sql.Identifier(clave)) + accion)
+                    sql.Identifier("public", tabla), lista, lista, tmp,
+                    sql.SQL(", ").join(map(sql.Identifier, ks))) + accion)
                 cur.execute(sql.SQL("DROP TABLE {}").format(tmp))
 
     def actualizar(self, tabla, filas, clave):
@@ -161,19 +171,21 @@ class AlmacenSupabase(Almacen):
         if not filas:
             return
         conocidas = self.columnas(tabla)
+        ks = claves(clave)
         grupos: dict[tuple, list[dict]] = {}
         for f in filas:
             grupos.setdefault(tuple(comprobar_columnas(tabla, [f], conocidas)), []).append(f)
         with self._db().transaction(), self._db().cursor() as cur:
             for cols, grupo in grupos.items():
-                cambiar = [c for c in cols if c != clave]
-                if clave not in cols or not cambiar:
-                    raise AlmacenError(f"{tabla}: para actualizar hace falta la clave {clave} y alguna columna más")
-                tmp = self._cargar_temporal(cur, tabla, list(cols), sin_repetir(grupo, clave))
-                cur.execute(sql.SQL("UPDATE {} AS t SET {} FROM {} AS s WHERE t.{} = s.{}").format(
+                cambiar = [c for c in cols if c not in ks]
+                if any(k not in cols for k in ks) or not cambiar:
+                    raise AlmacenError(f"{tabla}: para actualizar hace falta la clave ({', '.join(ks)}) y alguna "
+                                       "columna más")
+                tmp = self._cargar_temporal(cur, tabla, list(cols), sin_repetir(grupo, ks))
+                cur.execute(sql.SQL("UPDATE {} AS t SET {} FROM {} AS s WHERE {}").format(
                     sql.Identifier("public", tabla),
                     sql.SQL(", ").join(sql.SQL("{0} = s.{0}").format(sql.Identifier(c)) for c in cambiar),
-                    tmp, sql.Identifier(clave), sql.Identifier(clave)))
+                    tmp, sql.SQL(" AND ").join(sql.SQL("t.{0} = s.{0}").format(sql.Identifier(k)) for k in ks)))
                 cur.execute(sql.SQL("DROP TABLE {}").format(tmp))
 
     def borrar(self, tabla, *, igual=None, en=None, todo=False):

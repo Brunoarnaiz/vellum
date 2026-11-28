@@ -7,6 +7,7 @@ con su perfil de processing_profiles.
 
     registro       alta e identidad de cada fichero: hash, duplicados, planos y revisiones por el nombre
     revisiones     planos y revisiones: vigente, a cuál sustituye, enlace a mano y «añadir revisión»
+    acceso         acceso por plano (plan_acl, plan_members, app_users): el de cada plano nuevo y quién escribe
     nombres        lo que dice el nombre del fichero (TAG, tipo, revisión) y los identificadores estables
     preprocesado/  lectura del PDF: rutas A/B/C, OCR, regiones e imágenes (process_document)
     tablas/        detección de tablas por rejilla y sus celdas
