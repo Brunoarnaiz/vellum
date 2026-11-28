@@ -8,6 +8,7 @@ entrada producen el mismo fichero.
 El espacio de nombres se mantiene el de GA2MODEL a propósito: los IFC que compila Vellum conservan los GlobalId de los
 que compilaba hack-tc03, y el delta entre revisiones empareja también con los antiguos.
 
+Es contrato compartido: lo usan el escritor IFC (fase 04), G08 (fase 05) y el delta entre revisiones (fase 06).
 Viene de hack-tc03: ``ga2model/ifc/guids.py``.
 """
 from __future__ import annotations

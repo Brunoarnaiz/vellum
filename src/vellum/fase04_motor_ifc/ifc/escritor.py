@@ -17,7 +17,7 @@ Estructura::
 * Psets: ``Pset_TankTypeCommon`` (estándar), ``GA2M_Equipment``, ``GA2M_DesignData``, ``GA2M_Geometry``,
   ``GA2M_Nozzle`` y ``GA2M_Traceability`` en cada elemento. Los nombres ``GA2M_*`` se mantienen: los exige el IDS
   de G09 y los lee el visor.
-* GlobalId deterministas por TAG + componente (``guids``).
+* GlobalId deterministas por TAG + componente (``vellum.core.contrato.guids``).
 * ``revision_delta`` (opcional) es el delta semántico de la fase 06 (``RevisionDelta``): se usa por sus atributos
   (``all_changes``, ``changes``, ``rev_a``, ``rev_b``, ``n_root_causes``, ``pending``, ``administrative``), sin
   importarlo, y con ``highlight_diff`` colorea el IFC de diferencias.
@@ -51,7 +51,7 @@ from vellum.core.normas.tuberia import nps_to_dn
 from ..geometria import Assembly, build_assembly, frame
 from .correspondencias import (DIFF_COLORS, EQUIPMENT_CLASS, PART_CLASS, _diff_index, _faults_for, _fields_for,
                                _material_name)
-from .guids import element_guid, stabilize, stable_guid
+from vellum.core.contrato.guids import element_guid, stabilize, stable_guid
 from .propiedades import _Propiedades
 from .representacion import _Representacion
 

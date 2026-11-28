@@ -14,7 +14,7 @@ from vellum.core.contrato import esquema as S
 from vellum.core.contrato.esquema import Status
 from vellum.core.contrato.faults import Fault
 
-from .guids import stable_guid
+from vellum.core.contrato.guids import stable_guid
 
 
 class _Propiedades:
