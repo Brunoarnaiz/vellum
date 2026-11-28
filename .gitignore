@@ -41,3 +41,6 @@ tmp/
 .vscode/
 .idea/
 .DS_Store
+
+# Worktrees y estado local de Claude Code
+.claude/
