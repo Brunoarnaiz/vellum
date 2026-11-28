@@ -14,8 +14,8 @@
 --     con la lista de mensajes en vez de ARRAY<STRING>.
 --
 -- La fuente de verdad del catálogo es el código (vellum.fase06_revision.datum) y sus guías en Markdown: la tabla se
--- rellena con «python -m vellum datum publicar», que también sirve para quitar una herramienta (enabled = false) sin
--- desplegar.
+-- rellena con «python -m vellum datum publicar», que añade lo nuevo, actualiza lo que cambió y desactiva lo que ya no
+-- está en el código. Una herramienta se quita sin desplegar poniendo enabled = false: publicar no lo deshace.
 --
 -- Acceso: escribe solo la API de Datum con la clave secreta. Con sesión, la web lee el catálogo activo y sus propias
 -- conversaciones; anon no ve nada.
