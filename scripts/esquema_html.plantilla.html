@@ -16,6 +16,7 @@
   --gold:#a8790a; --gold-tint:#fbf1d4;
   --ref:#5d4f8f; --ref-tint:#ece9f6;
   --ops:#0b7a68; --ops-tint:#dbf0ea;
+  --sec:#7a2e3e; --sec-tint:#f6e3e6;
   --trace:#b4442f; --hum:#0b6b5c; --asis:#6e3d8f;
   --display:"Barlow Condensed","Arial Narrow",sans-serif;
   --sans:"IBM Plex Sans","Segoe UI",Ubuntu,sans-serif;
@@ -60,7 +61,7 @@ a{color:inherit}
 .legend{display:flex;gap:6px 14px;flex-wrap:wrap;margin-left:auto;font:500 12px var(--mono);color:var(--ink-2)}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .sw{width:12px;height:12px;border-radius:3px;flex:none}
-.sw.bronze{background:var(--bronze)}.sw.silver{background:var(--silver)}.sw.gold{background:var(--gold)}.sw.ref{background:var(--ref)}
+.sw.bronze{background:var(--bronze)}.sw.silver{background:var(--silver)}.sw.gold{background:var(--gold)}.sw.ref{background:var(--ref)}.sw.sec{background:var(--sec)}
 
 /* ── Secciones ── */
 section{margin:56px 0}
@@ -92,6 +93,7 @@ section{margin:56px 0}
 .tb.silver{background:linear-gradient(90deg,var(--silver-tint),var(--sheet) 62%)}.tb.silver::before{background:var(--silver)}
 .tb.gold{background:linear-gradient(90deg,var(--gold-tint),var(--sheet) 62%)}.tb.gold::before{background:var(--gold)}
 .tb.ref{background:linear-gradient(90deg,var(--ref-tint),var(--sheet) 62%)}.tb.ref::before{background:var(--ref)}
+.tb.sec{background:linear-gradient(90deg,var(--sec-tint),var(--sheet) 62%)}.tb.sec::before{background:var(--sec)}
 .tb b{display:block;font:600 13.5px var(--mono);letter-spacing:-.01em;padding-right:22px;word-break:break-word}
 .tb .corta{display:block;font-size:12.5px;line-height:1.35;color:var(--ink-2);margin-top:2px}
 .tb .n{position:absolute;right:8px;top:8px;font:500 10.5px var(--mono);color:var(--muted)}
@@ -109,18 +111,30 @@ section{margin:56px 0}
 .ag .chip-a{font:500 10.5px var(--mono);padding:0 6px;border-radius:3px;border:1px solid rgba(255,255,255,.4);white-space:nowrap}
 .ag .chip-a i{font-style:normal;opacity:.65}
 .ag .corre{margin-top:7px;font:500 10.5px var(--mono);opacity:.6}
+.ag .rutas{display:grid;gap:3px;margin-top:6px}
+.ag .ruta{display:grid;grid-template-columns:20px 1fr;gap:7px;align-items:baseline;font-size:12px;line-height:1.3}
+.ag .ruta i{font:700 11px/16px var(--mono);font-style:normal;text-align:center;background:#fff;color:var(--ink);border-radius:3px}
+.ag .ruta b{font-weight:600}
+.ag .ruta span{opacity:.7}
 
 .alm{background:repeating-linear-gradient(135deg,#f6f8fb,#f6f8fb 8px,#eef2f7 8px,#eef2f7 16px);border:1.5px solid var(--silver);
-  padding:10px 10px 12px;display:flex;flex-direction:column;gap:8px}
-.alm-h{padding:0 4px 4px;border-bottom:1.5px solid var(--silver)}
+  padding:10px 12px 12px}
+.alm-h{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding:0 4px 6px;margin-bottom:8px;border-bottom:1.5px solid var(--silver)}
 .alm-h b{font:700 19px/1.05 var(--display);text-transform:uppercase;color:var(--silver)}
-.alm-h span{display:block;font:500 11.5px var(--mono);color:var(--ink-2)}
+.alm-h span{font:500 11.5px var(--mono);color:var(--ink-2)}
+.alm-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .alm-fila{position:relative;background:#fff;border:1.5px solid var(--ink);padding:6px 9px 6px 13px;cursor:pointer;transition:box-shadow .18s,transform .18s}
 .alm-fila::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--silver)}
 .alm-fila b{display:block;font:600 12.5px var(--mono)}
 .alm-fila span{display:block;font-size:12px;color:var(--ink-2);line-height:1.3}
 .alm-fila .n{position:absolute;right:7px;top:6px;font:500 10px var(--mono);color:var(--muted)}
 
+.tb.pdte{background:repeating-linear-gradient(135deg,#fff,#fff 7px,#f3f4f2 7px,#f3f4f2 14px);border-style:dashed;cursor:default}
+.tb.pdte::before{background:var(--muted)}
+.tb.pdte b,.tb.pdte .corta{color:var(--muted)}
+.tb .eng.pd{border-style:dashed;color:var(--muted);border-color:var(--muted)}
+.tb.pdte:hover{box-shadow:3px 3px 0 rgba(21,28,38,.07);transform:none}
+.ley-pd{display:inline-block;width:18px;height:12px;border:1.5px dashed var(--muted)}
 .ini{border:1.5px dashed var(--ink);border-radius:999px;padding:9px 18px;text-align:center;background:var(--paper)}
 .ini b{display:block;font:700 18px var(--display);text-transform:uppercase}
 .ini span{font-size:12px;color:var(--ink-2)}
@@ -132,6 +146,7 @@ path.l.ciclo{stroke:var(--trace);stroke-width:1.8;stroke-dasharray:6 4}
 .flujo.foco path.l{opacity:.07}
 .flujo.foco path.l.on{opacity:1;stroke-width:2.6}
 text.lt{font:600 11px var(--mono);fill:var(--trace);paint-order:stroke;stroke:#fff;stroke-width:5px}
+text.lt.gris{fill:var(--ink-2)}
 .flujo.foco text.lt:not(.on){opacity:.1}
 
 .storage{border-top:1.5px solid var(--ink);padding:14px 18px 16px}
@@ -157,12 +172,13 @@ text.lt{font:600 11px var(--mono);fill:var(--trace);paint-order:stroke;stroke:#f
 .card.silver .card-h{background:linear-gradient(90deg,var(--silver-tint),var(--sheet) 70%)}
 .card.gold .card-h{background:linear-gradient(90deg,var(--gold-tint),var(--sheet) 70%)}
 .card.ref .card-h{background:linear-gradient(90deg,var(--ref-tint),var(--sheet) 70%)}
+.card.sec .card-h{background:linear-gradient(90deg,var(--sec-tint),var(--sheet) 70%)}
 .card.bronze .card-h::before{background:var(--bronze)}.card.silver .card-h::before{background:var(--silver)}
-.card.gold .card-h::before{background:var(--gold)}.card.ref .card-h::before{background:var(--ref)}
+.card.gold .card-h::before{background:var(--gold)}.card.ref .card-h::before{background:var(--ref)}.card.sec .card-h::before{background:var(--sec)}
 .card-h h4{margin:0;font:600 20px var(--mono)}
 .badge{font:700 10.5px var(--display);letter-spacing:.2em;padding:3px 9px;border-radius:4px;color:#fff;align-self:start}
 .card.bronze .badge{background:var(--bronze)}.card.silver .badge{background:var(--silver)}
-.card.gold .badge{background:var(--gold)}.card.ref .badge{background:var(--ref)}
+.card.gold .badge{background:var(--gold)}.card.ref .badge{background:var(--ref)}.card.sec .badge{background:var(--sec)}
 .card-h p{grid-column:1/-1;margin:0;color:var(--ink-2);font-size:14.5px}
 .tabla-scroll{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:14px}
@@ -256,6 +272,7 @@ footer{margin:60px 0 40px;padding-top:14px;border-top:1.5px solid var(--ink);fon
       <span><i class="sw bronze"></i>Bronze · entrada</span>
       <span><i class="sw silver"></i>Silver · lectura y JSON</span>
       <span><i class="sw gold"></i>Gold · publicado</span>
+      <span><i class="sw sec"></i>Sec · acceso</span>
     </div>
   </div>
 </div>
@@ -264,15 +281,17 @@ footer{margin:60px 0 40px;padding-top:14px;border-top:1.5px solid var(--ink);fon
   <section id="mapa">
     <div class="sec-h"><h2>El flujo</h2><span class="kicker">quién lee y quién escribe cada tabla</span></div>
     <p class="lead">De arriba abajo, el camino de un plano. Las cajas oscuras son los agentes (los procesos que hacen
-      el trabajo), entre la tabla de la que leen y la tabla en la que escriben. A la derecha, la lectura del plano: la
-      escribe el preprocesado y la leen cuatro agentes. A la izquierda, los catálogos; abajo a la derecha, quien revisa. Pasa el ratón
-      por una caja para seguir sus flechas; púlsala para ver qué hace o todas sus columnas.</p>
+      el trabajo), entre la tabla de la que leen y la tabla en la que escriben. Lo primero es la lectura del plano: la
+      escribe el preprocesado y de ahí bajan los agentes que la usan. A la izquierda, quién ve qué (acceso) y los catálogos; a la derecha, quien
+      revisa. Con borde discontinuo, lo que aún no está en la base. Pasa el ratón por una caja para seguir sus flechas;
+      púlsala para ver qué hace o todas sus columnas.</p>
     <div class="mapa-hoja">
       <div class="mapa-ley">
         <span><i class="ley-ag determinista"></i>agente · código</span>
         <span><i class="ley-ag humano"></i>humano</span>
         <span><i class="ley-ag asistente"></i>asistente IA</span>
         <span><i class="ley-tb"></i>tabla (color de capa)</span>
+        <span><i class="ley-pd"></i>pendiente</span>
         <span><svg width="34" height="10"><path d="M2 5H28" stroke="#9aa1ab" stroke-width="1.6" fill="none" marker-end="url(#m-lee)"/></svg>lee</span>
         <span><svg width="34" height="10"><path d="M2 5H28" stroke="#151c26" stroke-width="1.7" fill="none" marker-end="url(#m-esc)"/></svg>escribe</span>
         <span><svg width="34" height="10"><path d="M2 5H28" stroke="#b4442f" stroke-width="1.8" stroke-dasharray="6 4" fill="none" marker-end="url(#m-cic)"/></svg>ciclo de revisión</span>
@@ -325,7 +344,7 @@ const D = /*__DATOS__*/null;
   const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
   const T = D.tablas;
   const nombres = Object.keys(T);
-  const capaNombre = {bronze: 'BRONZE', silver: 'SILVER', gold: 'GOLD', ref: 'REF'};
+  const capaNombre = {bronze: 'BRONZE', silver: 'SILVER', gold: 'GOLD', ref: 'REF', sec: 'SEC'};
   const enIngeniero = new Set(D.ingeniero.flatMap(p => p.tablas.map(t => t.nombre)));
   const citadaPor = {};
   nombres.forEach(n => T[n].fks.forEach(fk => { (citadaPor[fk.a] ||= []).push({de: n, cols: fk.cols}); }));
@@ -389,13 +408,13 @@ const D = /*__DATOS__*/null;
     el.className = 'nodo ' + clase;
     el.dataset.id = id;
     el.innerHTML = html;
-    el.style.left = (xCol(col) + (ANCHO_COL - ancho) / 2) + 'px';
+    el.style.left = (ancho > ANCHO_COL ? xCol(col) : xCol(col) + (ANCHO_COL - ancho) / 2) + 'px';
     el.style.width = ancho + 'px';
     el.tabIndex = 0;
     flujo.appendChild(el);
     nodos[id] = {el, col, fila, ancho};
   }
-  [['L', 'catálogos'], ['c2', 'camino principal'], ['R', 'lectura del plano · revisión']].forEach(([c, t]) => {
+  [['L', 'acceso · catálogos'], ['c2', 'camino principal'], ['R', 'revisión']].forEach(([c, t]) => {
     const e = document.createElement('div');
     e.className = 'col-et'; e.textContent = t;
     e.style.left = xCol(c) + 'px'; e.style.width = ANCHO_COL + 'px';
@@ -407,10 +426,16 @@ const D = /*__DATOS__*/null;
     poner(t.id, `<span class="n">${tb.columnas.length}</span><b>${t.id}</b><span class="corta">${esc(t.corta)}</span>` +
       (enIngeniero.has(t.id) ? '<span class="eng">para el ingeniero ↓</span>' : ''), t.col, t.fila, 222, 'tb ' + tb.capa);
   });
+  F.pendientes.forEach(t => {
+    poner(t.id, `<b>${esc(t.titulo)}</b><span class="corta">${esc(t.corta)}</span><span class="eng pd">pendiente · ${esc(t.grupo)}</span>`,
+      t.col, t.fila, 222, 'tb pdte');
+    nodos[t.id].el.title = 'Aún no está en la base: ver «Pendiente», abajo';
+  });
+  poner(F.fin.id, `<b>${esc(F.fin.titulo)}</b><span>${esc(F.fin.texto)}</span>`, F.fin.col, F.fin.fila, 230, 'ini');
   const A = F.almacen;
-  poner(A.id, `<div class="alm-h"><b>${esc(A.titulo)}</b><span>${esc(A.texto)}</span></div>` +
-    A.tablas.map(t => `<div class="alm-fila" data-t="${t.id}"><span class="n">${T[t.id].columnas.length}</span><b>${t.id}</b><span>${esc(t.corta)}</span></div>`).join(''),
-    A.col, A.desde, 236, 'alm');
+  poner(A.id, `<div class="alm-h"><b>${esc(A.titulo)}</b><span>${esc(A.texto)}</span></div><div class="alm-grid">` +
+    A.tablas.map(t => `<div class="alm-fila" data-t="${t.id}"><span class="n">${T[t.id].columnas.length}</span><b>${t.id}</b><span>${esc(t.corta)}</span></div>`).join('') +
+    '</div>', A.col, A.fila, A.ancho * ANCHO_COL + (A.ancho - 1) * HUECO_COL, 'alm');
   const claseNombre = {determinista: 'código', humano: 'humano', asistente: 'asistente IA'};
   F.agentes.forEach(a => {
     const chips = [
@@ -418,43 +443,44 @@ const D = /*__DATOS__*/null;
       ...(a.actualiza || []).map(n => `<span class="chip-a"><i>actualiza</i> ${n}</span>`),
       ...(a.etiquetas || []).map(e => `<span class="chip-a">${esc(e)}</span>`),
     ];
+    const rutas = a.rutas ? `<div class="rutas">${a.rutas.map(([l, n, d]) =>
+      `<div class="ruta"><i>${esc(l)}</i><span><b>${esc(n)}</b> · ${esc(d)}</span></div>`).join('')}</div>` : '';
     poner(a.id, `<div class="cab"><span class="fase">${a.fase}</span>${claseNombre[a.clase]}</div><h4>${esc(a.nombre)}</h4>
-      <p>${esc(a.texto)}</p>${chips.length ? `<div class="chips">${chips.join('')}</div>` : ''}<div class="corre">${esc(a.corre)}</div>`,
+      <p>${esc(a.texto)}</p>${rutas}${chips.length ? `<div class="chips">${chips.join('')}</div>` : ''}<div class="corre">${esc(a.corre)}</div>`,
       a.col, a.fila, 250, 'ag ' + a.clase);
   });
 
   // ── flujo: aristas
   const aristas = [];
   F.agentes.forEach(a => {
-    (a.lee || []).forEach(n => aristas.push({de: n, a: a.id, tipo: 'lee'}));
-    (a.escribe || []).forEach(n => aristas.push({de: a.id, a: n, tipo: 'escribe'}));
-    (a.ciclo || []).forEach(n => aristas.push({de: a.id, a: n, tipo: 'ciclo',
-      texto: n === 'modified_extractions' ? 'nueva versión' : 'propone regla'}));
+    const rot = a.rotulos || {};
+    (a.lee || []).forEach(n => aristas.push({de: n, a: a.id, tipo: 'lee', texto: rot[n]}));
+    (a.escribe || []).forEach(n => aristas.push({de: a.id, a: n, tipo: 'escribe', texto: rot[n]}));
+    (a.ciclo || []).forEach(n => aristas.push({de: a.id, a: n, tipo: 'ciclo', texto: rot[n]}));
   });
+  F.enlaces.forEach(e => aristas.push({de: e.de, a: e.a, tipo: 'lee'}));
   const lados = {};
-  F.lados.forEach(l => { lados[l.de + '>' + l.a] = [l.sale, l.entra]; });
+  F.lados.forEach(l => { lados[l.de + '>' + l.a] = l; });
 
   const svg = $('#lineas');
   const NS = 'http://www.w3.org/2000/svg';
   const DIR = {right: [1, 0], left: [-1, 0], top: [0, -1], bottom: [0, 1]};
   function colocar() {
-    // altura de cada fila = la caja más alta de esa fila (el almacén ocupa varias y no cuenta)
+    // altura de cada fila = la caja más alta de esa fila
     const filas = Math.max(...Object.values(nodos).map(n => n.fila)) + 1;
     const alto = Array(filas).fill(0);
-    Object.entries(nodos).forEach(([id, n]) => { if (id !== A.id) alto[n.fila] = Math.max(alto[n.fila], n.el.offsetHeight); });
+    Object.values(nodos).forEach(n => { alto[n.fila] = Math.max(alto[n.fila], n.el.offsetHeight); });
     const top = [PAD + 24];
     for (let i = 1; i < filas; i++) top[i] = top[i - 1] + alto[i - 1] + (alto[i - 1] ? HUECO_FILA : 0);
     Object.entries(nodos).forEach(([id, n]) => { n.el.style.top = top[n.fila] + 'px'; });
-    nodos[A.id].el.style.minHeight = (top[A.hasta] + alto[A.hasta] - top[A.desde]) + 'px';
     const altoTotal = top[filas - 1] + alto[filas - 1] + PAD;
     flujo.style.height = altoTotal + 'px';
     svg.setAttribute('width', anchoLienzo); svg.setAttribute('height', altoTotal);
   }
   const caja = id => { const e = nodos[id].el; return {x: e.offsetLeft, y: e.offsetTop, w: e.offsetWidth, h: e.offsetHeight}; };
   function elegirLados(r, S, Tt) {
-    if (lados[r.de + '>' + r.a]) return lados[r.de + '>' + r.a];
-    if (r.de === A.id) return ['left', 'right'];
-    if (r.a === A.id) return ['right', 'left'];
+    const l = lados[r.de + '>' + r.a];
+    if (l) return [l.sale, l.entra];
     const cs = S.x + S.w / 2, ct = Tt.x + Tt.w / 2;
     if (Tt.y >= S.y + S.h - 2) return Math.abs(cs - ct) < 60 ? ['bottom', 'top'] : [ct > cs ? 'right' : 'left', 'top'];
     if (S.y >= Tt.y + Tt.h - 2) return Math.abs(cs - ct) < 60 ? ['top', 'bottom'] : [ct > cs ? 'right' : 'left', 'bottom'];
@@ -482,16 +508,16 @@ const D = /*__DATOS__*/null;
     });
     Object.entries(grupos).forEach(([k, lista]) => {
       const lado = k.split('|')[1], vertical = lado === 'left' || lado === 'right';
-      lista.sort((u, v) => vertical ? (u.otro.y + u.otro.h / 2) - (v.otro.y + v.otro.h / 2)
-                                    : (u.otro.x + u.otro.w / 2) - (v.otro.x + v.otro.w / 2));
+      // a la misma altura, la flecha que va más lejos sale por fuera (más arriba o más a la izquierda)
+      const cy = b => b.y + b.h / 2, cx = b => b.x + b.w / 2;
+      lista.sort((u, v) => vertical ? (cy(u.otro) - cy(v.otro)) || (lado === "right" ? cx(v.otro) - cx(u.otro) : cx(u.otro) - cx(v.otro))
+                                    : (cx(u.otro) - cx(v.otro)) || (cy(u.otro) - cy(v.otro)));
       lista.forEach((it, i) => { it.p['f' + it.extremo] = (i + 1) / (lista.length + 1); });
     });
     plan.forEach(p => {
       const {r, S, Tt, ls, lt} = p;
-      let [sx, sy] = punto(S, ls, p.fS), [ex, ey] = punto(Tt, lt, p.fT);
-      // el almacén es alto: la flecha entra o sale a la altura del agente
-      if (r.de === A.id) sy = Math.min(Math.max(ey, S.y + 40), S.y + S.h - 20);
-      if (r.a === A.id) ey = Math.min(Math.max(sy, Tt.y + 40), Tt.y + Tt.h - 20);
+      const l = lados[r.de + '>' + r.a];
+      const [sx, sy] = punto(S, ls, l?.fs ?? p.fS), [ex, ey] = punto(Tt, lt, l?.ft ?? p.fT);
       const dist = Math.hypot(ex - sx, ey - sy), k = Math.max(28, Math.min(140, dist / 2.4));
       const [dsx, dsy] = DIR[ls], [dex, dey] = DIR[lt];
       const d = `M${sx},${sy} C${sx + dsx * k},${sy + dsy * k} ${ex + dex * k},${ey + dey * k} ${ex},${ey}`;
@@ -507,7 +533,7 @@ const D = /*__DATOS__*/null;
       if (r.texto) {
         const len = path.getTotalLength(), m = path.getPointAtLength(len * .5);
         const t = document.createElementNS(NS, 'text');
-        t.setAttribute('class', 'lt'); t.setAttribute('x', m.x); t.setAttribute('y', m.y - 6);
+        t.setAttribute('class', r.tipo === 'ciclo' ? 'lt' : 'lt gris'); t.setAttribute('x', m.x); t.setAttribute('y', m.y - 6);
         t.setAttribute('text-anchor', 'middle'); t.textContent = r.texto;
         t.dataset.de = r.de; t.dataset.a = r.a;
         svg.appendChild(t);
@@ -578,7 +604,8 @@ const D = /*__DATOS__*/null;
     if (!a) return;
     const color = {determinista: 'var(--ink)', humano: 'var(--hum)', asistente: 'var(--asis)'}[a.clase];
     const lista = ns => ns.map(n => n === F.almacen.id ? F.almacen.tablas.map(t => `<button class="rl" data-t="${t.id}">${t.id}</button>`).join('')
-      : T[n] ? `<button class="rl" data-t="${n}">${n}</button>` : `<span class="tag">${esc(n === 'pdf' ? 'PDF subido' : n)}</span>`).join('');
+      : T[n] ? `<button class="rl" data-t="${n}">${n}</button>`
+      : `<span class="tag">${esc(n === 'pdf' ? 'PDF subido' : (F.pendientes.find(x => x.id === n)?.titulo ?? n) + ' (pendiente)')}</span>`).join('');
     $('#panel-h').style.setProperty('--c', color);
     $('#panel-h').innerHTML = `<button class="panel-x" aria-label="Cerrar">✕</button>
       <span class="kicker">agente · fase ${a.fase} · ${claseNombre[a.clase]}</span><h4>${esc(a.nombre)}</h4><p>${esc(a.texto)}</p>`;
@@ -596,7 +623,7 @@ const D = /*__DATOS__*/null;
   function abrir(n) {
     const tb = T[n];
     if (!tb) return;
-    const color = {bronze: 'var(--bronze)', silver: 'var(--silver)', gold: 'var(--gold)', ref: 'var(--ref)'}[tb.capa];
+    const color = {bronze: 'var(--bronze)', silver: 'var(--silver)', gold: 'var(--gold)', ref: 'var(--ref)', sec: 'var(--sec)'}[tb.capa];
     $('#panel-h').style.setProperty('--c', color);
     $('#panel-h').innerHTML = `<button class="panel-x" aria-label="Cerrar">✕</button>
       <span class="kicker">tabla · ${capaNombre[tb.capa] || ''}</span><h4>${n}</h4><p>${fmt(tb.comentario)}</p>`;
@@ -605,6 +632,7 @@ const D = /*__DATOS__*/null;
     const escriben = agentesDe(n, ['escribe', 'ciclo', 'actualiza']), leen = agentesDe(n, ['lee', 'consulta']);
     $('#panel-b').innerHTML =
       (escriben.length ? `<h5>La escriben</h5><div class="rels">${escriben.map(botonAgente).join('')}</div>` : '') +
+      (F.sin_agente[n] ? `<h5>${escriben.length ? 'También la escribe' : 'La escribe'}</h5><p>${esc(F.sin_agente[n])}</p>` : '') +
       (leen.length ? `<h5>La leen</h5><div class="rels">${leen.map(botonAgente).join('')}</div>` : '') +
       (sale ? `<h5>Apunta a</h5><div class="rels">${sale}</div>` : '') +
       (entra ? `<h5>La citan</h5><div class="rels">${entra}</div>` : '') +

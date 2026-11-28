@@ -20,32 +20,35 @@ PLANTILLA = Path(__file__).with_name("esquema_html.plantilla.html")
 SALIDA = RAIZ / "docs" / "base-de-datos.html"
 
 # ----------------------------------------------------------------------------------------------- presentación
-# El flujo, de arriba abajo. Columnas: L (catálogos y quien revisa), c1, c2 (el camino principal), c3, R (la lectura
-# del plano, un almacén que leen varios agentes). Filas: el orden en que pasa un plano. Las alturas las mide el
-# navegador; aquí solo va la posición relativa.
+# El flujo, de arriba abajo. Columnas: L (acceso y catálogos), c1, c2 (el camino principal), c3, R (quien revisa). Filas: el
+# orden en que pasa un plano. Las alturas las mide el navegador; aquí solo va la posición relativa.
 TABLAS_FLUJO = {
     # tabla: (columna, fila, frase corta)
+    "app_users": ("L", 0, "un usuario de Supabase Auth: ADMIN o USER"),
+    "plan_members": ("L", 1, "un plano compartido con alguien"),
+    "plan_acl": ("c1", 1, "quién ve un plano y todas sus revisiones"),
     "documents": ("c2", 2, "un fichero recibido y su revisión"),
-    "equipment": ("c1", 4, "un equipo (TAG), su clase y su perfil"),
-    "classifications": ("c1", 5, "historial de cada etiqueta propuesta"),
-    "processing_profiles": ("L", 4, "qué leer y comprobar por tipo de equipo"),
-    "extractions": ("c2", 6, "JSON crudo del extractor, con su cita"),
-    "inference_rules": ("L", 7, "reglas de empresa, cliente o proyecto"),
-    "validated_extractions": ("c2", 8, "JSON definitivo (versión 0)"),
-    "review_questions": ("c3", 8, "lo mínimo que hay que confirmar"),
-    "modified_extractions": ("c3", 9, "cada versión tras un cambio, auditada"),
-    "extracted_fields": ("c3", 11, "cada campo: valor, unidad, caja y confianza"),
-    "ifc_artifacts": ("c2", 11, "cada IFC compilado, también los rechazados"),
-    "ifc_component_map": ("c1", 11, "pieza ↔ GlobalId del IFC"),
-    "ifc_inspections": ("c1", 13, "G10 · cada medida frente al plano"),
-    "reference_comparisons": ("c3", 13, "G11 · frente al IFC de referencia"),
-    "ifc_models": ("c2", 15, "el IFC publicado, uno por equipo y revisión"),
-    "revision_diffs": ("c2", 17, "delta rev1 → rev2, IFC coloreado y BCF"),
+    "processing_profiles": ("L", 5, "qué leer y comprobar por tipo de equipo"),
+    "classifications": ("c1", 6, "cada etiqueta propuesta, con su fuente"),
+    "equipment": ("c1", 8, "un equipo (TAG): su clase y su perfil definitivos"),
+    "extractions": ("c2", 9, "JSON crudo del extractor, con su cita"),
+    "inference_rules": ("L", 10, "reglas de empresa, cliente o proyecto"),
+    "validated_extractions": ("c2", 11, "JSON definitivo (versión 0)"),
+    "review_questions": ("c3", 11, "lo mínimo que hay que confirmar"),
+    "modified_extractions": ("c3", 12, "cada versión tras un cambio, auditada"),
+    "ifc_artifacts": ("c2", 14, "cada IFC compilado, también los rechazados"),
+    "ifc_component_map": ("L", 14, "pieza ↔ GlobalId del IFC"),
+    "extracted_fields": ("c3", 14, "cada campo: valor, unidad, caja y confianza"),
+    "revision_diffs": ("c1", 16, "delta rev1 → rev2, IFC coloreado y BCF"),
+    "ifc_inspections": ("c3", 16, "G10 · cada medida frente al plano"),
+    "reference_comparisons": ("R", 16, "G11 · frente al IFC de referencia"),
+    "ifc_models": ("c2", 18, "el IFC publicado, uno por equipo y revisión"),
 }
 
-# Las seis tablas de la lectura del plano van juntas: las escribe el preprocesado y las leen cuatro agentes
+# Las seis tablas de la lectura del plano van juntas, en una banda bajo el preprocesado que las escribe: es lo primero
+# que se hace con un plano, y de ahí bajan las flechas a los agentes que la leen. ancho: en columnas.
 ALMACEN = {
-    "id": "lectura", "titulo": "Lectura del plano", "col": "R", "desde": 3, "hasta": 7,
+    "id": "lectura", "titulo": "Lectura del plano", "col": "c2", "fila": 4, "ancho": 3,
     "texto": "lo que hay en cada página, con su posición",
     "tablas": [
         ("pages", "una página del PDF"),
@@ -57,81 +60,117 @@ ALMACEN = {
     ],
 }
 
+# Lo que había en el flujo original y aún no está en la base (ops y vistas): se dibuja con borde discontinuo
+PENDIENTES_FLUJO = {
+    # id: (columna, fila, nombre que se ve, frase corta, de qué grupo de PENDIENTE es)
+    "execution_gates": ("c2", 16, "execution_gates", "cada control G08–G11 con su resultado", "ops"),
+    "v_kpi": ("c3", 17, "v_kpi_*", "KPIs de calidad, referencia y revisiones", "vista"),
+}
+
 INICIO = {"id": "pdf", "col": "c2", "fila": 0, "titulo": "PDF subido",
           "texto": "plano GA, hoja de datos, orientación o IFC de referencia · Storage documents"}
+FIN = {"id": "dashboard", "col": "c2", "fila": 19, "titulo": "Dashboard",
+       "texto": "visor 3D · KPIs · revisiones · chat"}
 
 # Los agentes: qué leen (flecha gris), qué escriben (flecha negra), qué consultan o actualizan (etiqueta) y el ciclo
-# de revisión (flecha discontinua). clase: determinista · humano · asistente
+# de revisión (flecha discontinua). clase: determinista · humano · asistente. rotulos: texto sobre una flecha.
 AGENTES = [
     {"id": "registro", "nombre": "Registro", "fase": "01", "col": "c2", "fila": 1, "clase": "determinista",
      "texto": "Da de alta cada fichero: TAG y revisión por el nombre, y a qué plano pertenece.",
      "corre": "Edge Function documents-upload", "codigo": "src/vellum/fase01_ingesta (registro)",
-     "lee": ["pdf"], "escribe": ["documents"]},
+     "lee": ["pdf"], "escribe": ["documents", "plan_acl"]},
     {"id": "preprocesado", "nombre": "Preprocesado", "fase": "01", "col": "c2", "fila": 3, "clase": "determinista",
-     "texto": "Mide cada página y la lee por su ruta: texto del PDF, texto reparado u OCR.",
+     "texto": "Mide cada página y la lee por la primera puerta que funcione:",
+     "rutas": [("A", "PyMuPDF", "texto del PDF"),
+               ("B", "texto reparado", "fuentes rotas"),
+               ("C", "OCR / modelo de visión", "escaneado o imagen")],
      "corre": "worker", "codigo": "src/vellum/fase01_ingesta/preprocesado · tablas",
      "lee": ["documents"], "escribe": ["lectura"], "etiquetas": ["PNG → Storage pages"]},
-    {"id": "clasificador", "nombre": "Clasificador", "fase": "01", "col": "c2", "fila": 4, "clase": "determinista",
-     "texto": "Decide tipo de documento, familia, clase y soporte, y asigna el perfil. Si no cuadra, a revisión.",
+    {"id": "clasificador", "nombre": "Clasificador", "fase": "01", "col": "c2", "fila": 5, "clase": "determinista",
+     "texto": "Propone con reglas (nombre, TAG, carpeta y texto) tipo de documento, familia, clase y soporte, y el perfil que les toca.",
      "corre": "worker", "codigo": "src/vellum/fase01_ingesta/clasificacion",
-     "lee": ["lectura"], "escribe": ["equipment", "classifications"],
-     "consulta": ["processing_profiles"], "actualiza": ["documents"]},
-    {"id": "extractor", "nombre": "Extractor", "fase": "02", "col": "c2", "fila": 5, "clase": "determinista",
+     "lee": ["lectura", "processing_profiles"], "escribe": ["classifications"], "actualiza": ["documents"]},
+    {"id": "revisor", "nombre": "Revisión Haiku", "fase": "01", "col": "c1", "fila": 7, "clase": "asistente",
+     "texto": "Claude Haiku revisa las propuestas con la vista general del GA y vota; las etiquetas definitivas van al equipo.",
+     "corre": "worker → API de Claude", "codigo": "src/vellum/fase01_ingesta/clasificacion",
+     "lee": ["classifications"], "escribe": ["equipment"], "actualiza": ["classifications"],
+     "etiquetas": ["si no cuadra → NEEDS_REVIEW"]},
+    {"id": "extractor", "nombre": "Extractor", "fase": "02", "col": "c2", "fila": 8, "clase": "determinista",
      "texto": "Lee tablas y textos con reglas y escribe el JSON crudo; cada dato cita su sitio en el plano.",
      "corre": "worker", "codigo": "src/vellum/fase02_extraccion",
-     "lee": ["lectura"], "escribe": ["extractions"], "consulta": ["equipment", "processing_profiles"]},
-    {"id": "inferencia", "nombre": "Inferencia", "fase": "03", "col": "c2", "fila": 7, "clase": "determinista",
+     "lee": ["lectura", "classifications", "equipment"], "escribe": ["extractions"],
+     "consulta": ["processing_profiles"]},
+    {"id": "inferencia", "nombre": "Inferencia", "fase": "03", "col": "c2", "fila": 10, "clase": "determinista",
      "texto": "Cruza GA, hoja de datos, orientación y la otra revisión; completa con reglas A–D y pregunta lo dudoso.",
      "corre": "worker", "codigo": "src/vellum/fase03_inferencia",
-     "lee": ["extractions", "lectura", "inference_rules"], "escribe": ["validated_extractions", "review_questions"],
-     "consulta": ["equipment", "processing_profiles"], "etiquetas": ["juez IA opcional, apagado"]},
-    {"id": "ingeniero", "nombre": "Ingeniero", "fase": "06", "col": "R", "fila": 8, "clase": "humano",
+     "lee": ["extractions", "lectura", "equipment", "inference_rules"],
+     "escribe": ["validated_extractions", "review_questions"],
+     "consulta": ["processing_profiles"], "etiquetas": ["juez IA opcional, apagado"]},
+    {"id": "ingeniero", "nombre": "Ingeniero", "fase": "06", "col": "R", "fila": 11, "clase": "humano",
      "texto": "Contesta las preguntas con un clic. Cada respuesta es una versión nueva; si vale para el proyecto, propone una regla.",
      "corre": "web → Edge Function review-apply", "codigo": "apps/web · supabase/functions/review-apply",
      "lee": ["review_questions"], "ciclo": ["modified_extractions"], "actualiza": ["review_questions", "inference_rules"]},
-    {"id": "desglose", "nombre": "Desglose", "fase": "04", "col": "c3", "fila": 10, "clase": "determinista",
+    {"id": "desglose", "nombre": "Desglose", "fase": "04", "col": "c3", "fila": 13, "clase": "determinista",
      "texto": "Parte cada versión del JSON en campos sueltos, listos para buscar y para el visor.",
      "corre": "worker", "codigo": "src/vellum/fase04_motor_ifc/campos",
      "lee": ["validated_extractions", "modified_extractions"], "escribe": ["extracted_fields"]},
-    {"id": "motor", "nombre": "Motor IFC", "fase": "04", "col": "c2", "fila": 10, "clase": "determinista",
+    {"id": "motor", "nombre": "Motor IFC", "fase": "04", "col": "c2", "fila": 13, "clase": "determinista",
      "texto": "Modela el equipo con familias paramétricas y escribe el IFC4 con GUID estables por pieza.",
      "corre": "worker", "codigo": "src/vellum/fase04_motor_ifc",
      "lee": ["validated_extractions", "modified_extractions"], "escribe": ["ifc_artifacts", "ifc_component_map"],
      "consulta": ["processing_profiles"], "etiquetas": ["IFC → Storage ifc"]},
-    {"id": "datum", "nombre": "Datum", "fase": "06", "col": "R", "fila": 11, "clase": "asistente",
+    {"id": "datum", "nombre": "Datum", "fase": "06", "col": "R", "fila": 14, "clase": "asistente",
      "texto": "Responde con la evidencia del plano y propone cambios; solo se escriben al pulsar «Aplicar».",
      "corre": "API de Datum (Python) → review-apply", "codigo": "src/vellum/fase06_revision/datum · api",
      "lee": ["extracted_fields"], "ciclo": ["modified_extractions"],
      "consulta": ["documents", "ifc_models"]},
-    {"id": "controles", "nombre": "Controles G08–G11", "fase": "05", "col": "c2", "fila": 12, "clase": "determinista",
+    {"id": "delta", "nombre": "Delta", "fase": "06", "col": "c1", "fila": 15, "clase": "determinista",
+     "texto": "En paralelo a los controles: compara el IFC nuevo con el de la revisión anterior pieza a pieza (GlobalId).",
+     "corre": "worker", "codigo": "src/vellum/fase06_revision/delta",
+     "lee": ["ifc_artifacts"], "escribe": ["revision_diffs"], "rotulos": {"ifc_artifacts": "si hay rev anterior"},
+     "consulta": ["validated_extractions", "modified_extractions"], "etiquetas": ["BCF → Storage reports"]},
+    {"id": "controles", "nombre": "Controles G08–G11", "fase": "05", "col": "c2", "fila": 15, "clase": "determinista",
      "texto": "Esquema (G08), reglas IDS (G09), geometría medida sobre la malla (G10) y referencia (G11).",
      "corre": "worker", "codigo": "src/vellum/fase05_validacion_ifc/g08…g11",
-     "lee": ["ifc_artifacts"], "escribe": ["ifc_inspections", "reference_comparisons"],
+     "lee": ["ifc_artifacts"], "escribe": ["execution_gates", "ifc_inspections", "reference_comparisons"],
      "actualiza": ["ifc_artifacts"], "consulta": ["documents"]},
-    {"id": "publicacion", "nombre": "Publicación", "fase": "05", "col": "c2", "fila": 14, "clase": "determinista",
-     "texto": "Publica el IFC solo si pasa los controles; si no, queda en borrador, visible y marcado.",
+    {"id": "publicacion", "nombre": "Publicación", "fase": "05", "col": "c2", "fila": 17, "clase": "determinista",
+     "texto": "¿Todos los controles en PASS? Publica el IFC. Si no, queda REJECTED y se corrige con una versión nueva.",
      "corre": "worker", "codigo": "src/vellum/fase05_validacion_ifc/publicacion",
-     "lee": ["ifc_inspections", "reference_comparisons"], "escribe": ["ifc_models"], "consulta": ["ifc_artifacts"]},
-    {"id": "delta", "nombre": "Delta", "fase": "06", "col": "c2", "fila": 16, "clase": "determinista",
-     "texto": "Compara la revisión nueva con la anterior: cambios por causa raíz, IFC coloreado y BCF.",
-     "corre": "worker", "codigo": "src/vellum/fase06_revision/delta",
-     "lee": ["ifc_models"], "escribe": ["revision_diffs"],
-     "consulta": ["validated_extractions", "modified_extractions"], "etiquetas": ["BCF → Storage reports"]},
+     "lee": ["execution_gates"], "escribe": ["ifc_models"], "rotulos": {"ifc_models": "solo si todo PASS"},
+     "consulta": ["ifc_artifacts"]},
 ]
 
-# Flechas que necesitan salir o entrar por un lado concreto para no cruzar cajas: (de, a): (lado de salida, de entrada)
+# Tablas que no escribe ningún agente del flujo, y quién las escribe
+SIN_AGENTE = {
+    "processing_profiles": "la carga inicial (datos_iniciales) o un administrador",
+    "app_users": "Supabase Auth, al dar de alta un usuario",
+    "plan_members": "el dueño del plano o un ADMIN, al compartirlo",
+}
+
+# Lo que se lee sin un agente en medio: las vistas y el dashboard. (de, a)
+ENLACES = [
+    ("ifc_inspections", "v_kpi"), ("reference_comparisons", "v_kpi"),
+    ("ifc_models", "dashboard"), ("v_kpi", "dashboard"), ("revision_diffs", "dashboard"),
+]
+
+# Flechas que necesitan salir o entrar por un lado concreto para no cruzar cajas:
+# (de, a): (lado de salida, lado de entrada[, punto de salida, punto de entrada]) con el punto de 0 a 1 a lo largo
+# del lado. La banda de la lectura es ancha: cada flecha sale por debajo, encima de su destino.
 LADOS = {
-    ("clasificador", "classifications"): ("left", "right"),
+    ("preprocesado", "lectura"): ("bottom", "top", 0.5, 0.15),
+    ("lectura", "clasificador"): ("bottom", "top", 0.15, 0.5),
+    ("lectura", "extractor"): ("bottom", "right", 0.52, 0.5),
+    ("lectura", "inferencia"): ("bottom", "right", 0.78, 0.3),
+    ("equipment", "inferencia"): ("bottom", "left"),
     ("inferencia", "review_questions"): ("right", "top"),
     ("validated_extractions", "desglose"): ("right", "left"),
     ("modified_extractions", "motor"): ("left", "right"),
     ("ingeniero", "modified_extractions"): ("bottom", "right"),
     ("datum", "modified_extractions"): ("top", "right"),
     ("motor", "ifc_component_map"): ("left", "top"),
-    ("controles", "ifc_inspections"): ("left", "top"),
-    ("controles", "reference_comparisons"): ("right", "top"),
-    ("ifc_inspections", "publicacion"): ("bottom", "left"),
-    ("reference_comparisons", "publicacion"): ("bottom", "right"),
+    ("v_kpi", "dashboard"): ("bottom", "right"),
+    ("revision_diffs", "dashboard"): ("bottom", "left"),
 }
 
 # Buckets de Storage y qué tablas apuntan a sus ficheros
@@ -152,8 +191,6 @@ PENDIENTE = [
     {"titulo": "vistas", "texto": "IFC vigente por equipo, versiones que se pueden publicar y KPIs de calidad.",
      "tablas": ["v_ifc_current", "v_ifc_publishable", "v_ifc_source_versions", "v_kpi_ifc_quality",
                 "v_kpi_reference_audit", "v_kpi_revisions_summary"]},
-    {"titulo": "sec · quién ve qué", "texto": "Usuarios y permisos por equipo: políticas RLS con Supabase Auth.",
-     "tablas": ["app_users", "document_acl"]},
 ]
 
 # Lo que le interesa al ingeniero de la empresa, en el orden en que lo usa. Columnas elegidas; el resto se pliega.
@@ -263,10 +300,11 @@ def leer_esquema() -> dict:
             tablas[por_oid[relid]]["columnas"].append(
                 {"nombre": col, "tipo": tipo, "obligatoria": notnull, "comentario": comentario or ""})
 
-        for relid, tipo, cols, frelid, fcols, deferrable in conn.execute(
+        # una clave puede apuntar fuera de public (auth.users): entonces se guarda su nombre completo
+        for relid, tipo, cols, frelid, fnombre, fcols, deferrable in conn.execute(
             "select con.conrelid, con.contype, "
             "array(select a.attname from unnest(con.conkey) k join pg_attribute a on a.attrelid = con.conrelid and a.attnum = k), "
-            "con.confrelid, "
+            "con.confrelid, con.confrelid::regclass::text, "
             "array(select a.attname from unnest(con.confkey) k join pg_attribute a on a.attrelid = con.confrelid and a.attnum = k), "
             "con.condeferrable "
             "from pg_constraint con where con.connamespace = 'public'::regnamespace and con.contype in ('p', 'f')"
@@ -275,7 +313,7 @@ def leer_esquema() -> dict:
             if tipo == "p":
                 t["pk"] = list(cols)
             else:
-                t["fks"].append({"cols": list(cols), "a": por_oid[frelid], "a_cols": list(fcols),
+                t["fks"].append({"cols": list(cols), "a": por_oid.get(frelid, fnombre), "a_cols": list(fcols),
                                  "diferida": deferrable})
 
         migraciones = [v for (v,) in conn.execute(
@@ -299,23 +337,30 @@ def comprobar(db: dict) -> None:
     for n in en_mapa:
         if n not in db["tablas"]:
             errores.append(f"el flujo dibuja {n}, que no existe en la base")
-    nodos = set(TABLAS_FLUJO) | {ALMACEN["id"], INICIO["id"]} | {a["id"] for a in AGENTES}
+    for n in PENDIENTES_FLUJO:
+        if n in db["tablas"]:
+            errores.append(f"{n} ya existe en la base: pásala de PENDIENTES_FLUJO a TABLAS_FLUJO")
+    nodos = (set(TABLAS_FLUJO) | set(PENDIENTES_FLUJO) | {ALMACEN["id"], INICIO["id"], FIN["id"]}
+             | {a["id"] for a in AGENTES})
     escritas = set()
     for a in AGENTES:
         for clave in ("lee", "escribe", "ciclo"):
             for n in a.get(clave, []):
                 if n not in nodos:
                     errores.append(f"el agente {a['id']} ({clave}) apunta a {n}, que no es un nodo del flujo")
+        for n in a.get("rotulos", {}):
+            if n not in a.get("lee", []) + a.get("escribe", []) + a.get("ciclo", []):
+                errores.append(f"el agente {a['id']} pone un rótulo en una flecha que no tiene: {n}")
         for clave in ("consulta", "actualiza"):
             errores += [f"el agente {a['id']} ({clave}) cita {n}, que no existe" for n in a.get(clave, [])
                         if n not in db["tablas"]]
         escritas |= set(a.get("escribe", [])) | set(a.get("ciclo", [])) | set(a.get("actualiza", []))
     for n in TABLAS_FLUJO:
-        if n not in escritas and n not in ("processing_profiles",):
+        if n not in escritas and n not in SIN_AGENTE:
             errores.append(f"ningún agente escribe {n}")
-    for (de, a) in LADOS:
+    for (de, a) in list(LADOS) + ENLACES:
         if de not in nodos or a not in nodos:
-            errores.append(f"LADOS cita una flecha con un nodo que no existe: {de} → {a}")
+            errores.append(f"una flecha cita un nodo que no existe: {de} → {a}")
     for g in INGENIERO:
         for n, _, cols in g["tablas"]:
             existentes = {c["nombre"] for c in db["tablas"].get(n, {}).get("columnas", [])}
@@ -341,10 +386,16 @@ def main() -> None:
         "tablas": db["tablas"],
         "flujo": {
             "tablas": [{"id": n, "col": c, "fila": f, "corta": d} for n, (c, f, d) in TABLAS_FLUJO.items()],
+            "pendientes": [{"id": n, "col": c, "fila": f, "titulo": t, "corta": d, "grupo": g}
+                           for n, (c, f, t, d, g) in PENDIENTES_FLUJO.items()],
             "almacen": {**ALMACEN, "tablas": [{"id": n, "corta": d} for n, d in ALMACEN["tablas"]]},
             "inicio": INICIO,
+            "fin": FIN,
             "agentes": AGENTES,
-            "lados": [{"de": de, "a": a, "sale": s, "entra": e} for (de, a), (s, e) in LADOS.items()],
+            "enlaces": [{"de": de, "a": a} for de, a in ENLACES],
+            "sin_agente": SIN_AGENTE,
+            "lados": [{"de": de, "a": a, "sale": v[0], "entra": v[1], "fs": v[2] if len(v) > 2 else None,
+                       "ft": v[3] if len(v) > 3 else None} for (de, a), v in LADOS.items()],
         },
         "buckets": [{"id": b, "texto": t, "tablas": ts, "publico": db["buckets"][b]} for b, (t, ts) in BUCKETS.items()],
         "pendiente": PENDIENTE,
