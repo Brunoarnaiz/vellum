@@ -2,6 +2,7 @@
 ``extract/cli.py``. Cada fase cuelga su grupo de subcomandos aquí a medida que se migra:
 
     python -m vellum ingesta …     fase 01 (vellum.fase01_ingesta.cli)
+    python -m vellum extraccion …  fase 02 (vellum.fase02_extraccion.cli)
 """
 
 from __future__ import annotations
@@ -12,6 +13,7 @@ import sys
 
 GRUPOS = {
     "ingesta": ("vellum.fase01_ingesta.cli", "fase 01: subida, registro, preprocesado y clasificación de documentos"),
+    "extraccion": ("vellum.fase02_extraccion.cli", "fase 02: extractor determinista → JSON crudo (capa A)"),
 }
 
 
