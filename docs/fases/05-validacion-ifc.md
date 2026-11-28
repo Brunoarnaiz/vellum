@@ -52,6 +52,8 @@ G10 necesita el `Assembly` esperado de la fase 04 (`Compilacion.assembly`): lleg
   `reports`.
 - La vigencia ya no sale de la cola: cuenta la compilación más reciente de la versión vigente.
 
-## Pendiente (con el orquestador)
+## Pendiente
 
-Encadenar compilación → controles → publicación al llegar cada versión y la cola de órdenes.
+El encadenado compilación → controles → delta → publicación ya está en el tramo IFC del orquestador
+(`python -m vellum ifc run`, ver [`../orquestador.md`](../orquestador.md)). Falta la cola persistente y el disparo al
+llegar cada versión, con la migración `ops`.
