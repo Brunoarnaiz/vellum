@@ -54,3 +54,25 @@ def sintetico():
     """El módulo de arriba como objeto: ``sintetico.plano()``, ``sintetico.campos(2)``, ``sintetico.TAGS``."""
     import sys
     return sys.modules[__name__]
+
+
+ANA = "00000000-0000-0000-0000-00000000000a"
+BEA = "00000000-0000-0000-0000-00000000000b"
+
+
+@pytest.fixture
+def db_plano(tmp_path):
+    """Almacén local con el plano sintético en extracted_fields, dos usuarios (ana y bea) y el catálogo publicado."""
+    from vellum.core.almacen import AlmacenLocal
+    from vellum.fase06_revision.datum import publicar
+
+    db = AlmacenLocal(tmp_path / "almacen")
+    db.guardar("equipment", [{"equipment_id": f"e-{t}", "tag": t} for t in TAGS], "equipment_id")
+    db.guardar("extracted_fields", [
+        {"json_id": f"json-{t}-{r}", "source_table": "VALIDATED", "validated_extraction_id": f"ve-{t}-{r}",
+         "equipment_id": f"e-{t}", "tag": t, "rev": r, "created_at": f"2026-11-0{r}T10:00:00+00:00",
+         "fields": campos(r)} for t in TAGS for r in (1, 2)], "json_id")
+    db.guardar("app_users", [{"user_id": ANA, "email": "ana@x.es", "active": True},
+                             {"user_id": BEA, "email": "bea@x.es", "active": False}], "user_id")
+    publicar(db)
+    return db
