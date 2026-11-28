@@ -1,0 +1,2464 @@
+{
+ "schema_version": "1.0.0",
+ "tag": {
+  "value": "P-501",
+  "unit": null,
+  "si_value": null,
+  "source": {
+   "doc": "SYNTH-GA-P-501.pdf",
+   "doc_type": "GA",
+   "rev": "A",
+   "page": 1,
+   "boxes": [
+    {
+     "x0": 60.0,
+     "y0": 40.0,
+     "x1": 90.0,
+     "y1": 49.0
+    }
+   ],
+   "word_ids": [
+    1
+   ],
+   "text": "P-501"
+  },
+  "also_in": [],
+  "confidence": 0.95,
+  "method": "synthetic",
+  "status": "borrador",
+  "reason": null,
+  "signals": {
+   "vector_text": 1.0,
+   "exact_word_match": 1.0
+  },
+  "conflicts": []
+ },
+ "rev": "A",
+ "equipment_type": {
+  "value": "pump",
+  "unit": null,
+  "si_value": null,
+  "source": {
+   "doc": "SYNTH-GA-P-501.pdf",
+   "doc_type": "GA",
+   "rev": "A",
+   "page": 1,
+   "boxes": [
+    {
+     "x0": 60.0,
+     "y0": 52.0,
+     "x1": 168.0,
+     "y1": 61.0
+    }
+   ],
+   "word_ids": [
+    2
+   ],
+   "text": "EquipmentType.PUMP"
+  },
+  "also_in": [],
+  "confidence": 0.99,
+  "method": "synthetic",
+  "status": "borrador",
+  "reason": null,
+  "signals": {
+   "vector_text": 1.0,
+   "exact_word_match": 1.0
+  },
+  "conflicts": []
+ },
+ "title": {
+  "value": "BOMBA DE REFLUJO",
+  "unit": null,
+  "si_value": null,
+  "source": {
+   "doc": "SYNTH-GA-P-501.pdf",
+   "doc_type": "GA",
+   "rev": "A",
+   "page": 1,
+   "boxes": [
+    {
+     "x0": 60.0,
+     "y0": 64.0,
+     "x1": 156.0,
+     "y1": 73.0
+    }
+   ],
+   "word_ids": [
+    3
+   ],
+   "text": "BOMBA DE REFLUJO"
+  },
+  "also_in": [],
+  "confidence": 0.95,
+  "method": "synthetic",
+  "status": "borrador",
+  "reason": null,
+  "signals": {
+   "vector_text": 1.0,
+   "exact_word_match": 1.0
+  },
+  "conflicts": []
+ },
+ "project": {
+  "value": "DEMO-SINTETICO",
+  "unit": null,
+  "si_value": null,
+  "source": {
+   "doc": "SYNTH-GA-P-501.pdf",
+   "doc_type": "GA",
+   "rev": "A",
+   "page": 1,
+   "boxes": [
+    {
+     "x0": 60.0,
+     "y0": 76.0,
+     "x1": 144.0,
+     "y1": 85.0
+    }
+   ],
+   "word_ids": [
+    4
+   ],
+   "text": "DEMO-SINTETICO"
+  },
+  "also_in": [],
+  "confidence": 0.95,
+  "method": "synthetic",
+  "status": "borrador",
+  "reason": null,
+  "signals": {
+   "vector_text": 1.0,
+   "exact_word_match": 1.0
+  },
+  "conflicts": []
+ },
+ "documents": [
+  {
+   "doc": "SYNTH-GA-P-501.pdf",
+   "doc_type": "GA",
+   "number": "GA-P-501",
+   "rev": "A",
+   "title": "BOMBA DE REFLUJO",
+   "sha256": null,
+   "pages": 2,
+   "vector": true
+  }
+ ],
+ "revision": {
+  "letter": {
+   "value": "A",
+   "unit": null,
+   "si_value": null,
+   "source": {
+    "doc": "SYNTH-GA-P-501.pdf",
+    "doc_type": "GA",
+    "rev": "A",
+    "page": 1,
+    "boxes": [
+     {
+      "x0": 60.0,
+      "y0": 88.0,
+      "x1": 72.0,
+      "y1": 97.0
+     }
+    ],
+    "word_ids": [
+     5
+    ],
+    "text": "A"
+   },
+   "also_in": [],
+   "confidence": 0.95,
+   "method": "synthetic",
+   "status": "borrador",
+   "reason": null,
+   "signals": {
+    "vector_text": 1.0,
+    "exact_word_match": 1.0
+   },
+   "conflicts": []
+  },
+  "date": {
+   "value": "2026-11-20",
+   "unit": null,
+   "si_value": null,
+   "source": {
+    "doc": "SYNTH-GA-P-501.pdf",
+    "doc_type": "GA",
+    "rev": "A",
+    "page": 1,
+    "boxes": [
+     {
+      "x0": 60.0,
+      "y0": 100.0,
+      "x1": 120.0,
+      "y1": 109.0
+     }
+    ],
+    "word_ids": [
+     6
+    ],
+    "text": "2026-11-20"
+   },
+   "also_in": [],
+   "confidence": 0.95,
+   "method": "synthetic",
+   "status": "borrador",
+   "reason": null,
+   "signals": {
+    "vector_text": 1.0,
+    "exact_word_match": 1.0
+   },
+   "conflicts": []
+  },
+  "description": {
+   "value": "Emitido para diseño",
+   "unit": null,
+   "si_value": null,
+   "source": {
+    "doc": "SYNTH-GA-P-501.pdf",
+    "doc_type": "GA",
+    "rev": "A",
+    "page": 1,
+    "boxes": [
+     {
+      "x0": 60.0,
+      "y0": 112.0,
+      "x1": 174.0,
+      "y1": 121.0
+     }
+    ],
+    "word_ids": [
+     7
+    ],
+    "text": "Emitido para diseño"
+   },
+   "also_in": [],
+   "confidence": 0.95,
+   "method": "synthetic",
+   "status": "borrador",
+   "reason": null,
+   "signals": {
+    "vector_text": 1.0,
+    "exact_word_match": 1.0
+   },
+   "conflicts": []
+  },
+  "drawing_number": {
+   "value": "GA-P-501",
+   "unit": null,
+   "si_value": null,
+   "source": {
+    "doc": "SYNTH-GA-P-501.pdf",
+    "doc_type": "GA",
+    "rev": "A",
+    "page": 1,
+    "boxes": [
+     {
+      "x0": 60.0,
+      "y0": 124.0,
+      "x1": 108.0,
+      "y1": 133.0
+     }
+    ],
+    "word_ids": [
+     8
+    ],
+    "text": "GA-P-501"
+   },
+   "also_in": [],
+   "confidence": 0.95,
+   "method": "synthetic",
+   "status": "borrador",
+   "reason": null,
+   "signals": {
+    "vector_text": 1.0,
+    "exact_word_match": 1.0
+   },
+   "conflicts": []
+  },
+  "purchase_order": {
+   "value": null,
+   "unit": null,
+   "si_value": null,
+   "source": null,
+   "also_in": [],
+   "confidence": 0.5,
+   "method": "vector_text",
+   "status": "borrador",
+   "reason": null,
+   "signals": {},
+   "conflicts": []
+  },
+  "drawn_by": {
+   "value": null,
+   "unit": null,
+   "si_value": null,
+   "source": null,
+   "also_in": [],
+   "confidence": 0.5,
+   "method": "vector_text",
+   "status": "borrador",
+   "reason": null,
+   "signals": {},
+   "conflicts": []
+  },
+  "checked_by": {
+   "value": null,
+   "unit": null,
+   "si_value": null,
+   "source": null,
+   "also_in": [],
+   "confidence": 0.5,
+   "method": "vector_text",
+   "status": "borrador",
+   "reason": null,
+   "signals": {},
+   "conflicts": []
+  },
+  "approved_by": {
+   "value": null,
+   "unit": null,
+   "si_value": null,
+   "source": null,
+   "also_in": [],
+   "confidence": 0.5,
+   "method": "vector_text",
+   "status": "borrador",
+   "reason": null,
+   "signals": {},
+   "conflicts": []
+  },
+  "notes": []
+ },
+ "conventions": {
+  "elevation_datum": {
+   "value": "base",
+   "unit": null,
+   "si_value": null,
+   "source": {
+    "doc": "SYNTH-GA-P-501.pdf",
+    "doc_type": "GA",
+    "rev": "A",
+    "page": 1,
+    "boxes": [
+     {
+      "x0": 60.0,
+      "y0": 136.0,
+      "x1": 174.0,
+      "y1": 145.0
+     }
+    ],
+    "word_ids": [
+     9
+    ],
+    "text": "ElevationDatum.BASE"
+   },
+   "also_in": [],
+   "confidence": 0.9,
+   "method": "synthetic",
+   "status": "borrador",
+   "reason": null,
+   "signals": {
+    "vector_text": 1.0,
+    "exact_word_match": 1.0
+   },
+   "conflicts": []
+  },
+  "datum_elevation": {
+   "value": null,
+   "unit": null,
+   "si_value": null,
+   "source": null,
+   "also_in": [],
+   "confidence": 0.5,
+   "method": "vector_text",
+   "status": "borrador",
+   "reason": null,
+   "signals": {},
+   "conflicts": []
+  },
+  "orientation_zero": {
+   "value": 0.0,
+   "unit": "deg",
+   "si_value": 0.0,
+   "source": {
+    "doc": "SYNTH-GA-P-501.pdf",
+    "doc_type": "GA",
+    "rev": "A",
+    "page": 1,
+    "boxes": [
+     {
+      "x0": 60.0,
+      "y0": 148.0,
+      "x1": 102.0,
+      "y1": 157.0
+     }
+    ],
+    "word_ids": [
+     10
+    ],
+    "text": "0.0 deg"
+   },
+   "also_in": [],
+   "confidence": 0.95,
+   "method": "synthetic",
+   "status": "borrador",
+   "reason": null,
+   "signals": {
+    "vector_text": 1.0,
+    "exact_word_match": 1.0
+   },
+   "conflicts": []
+  },
+  "orientation_clockwise": {
+   "value": true,
+   "unit": null,
+   "si_value": null,
+   "source": {
+    "doc": "SYNTH-GA-P-501.pdf",
+    "doc_type": "GA",
+    "rev": "A",
+    "page": 1,
+    "boxes": [
+     {
+      "x0": 60.0,
+      "y0": 160.0,
+      "x1": 84.0,
+      "y1": 169.0
+     }
+    ],
+    "word_ids": [
+     11
+    ],
+    "text": "True"
+   },
+   "also_in": [],
+   "confidence": 0.9,
+   "method": "synthetic",
+   "status": "borrador",
+   "reason": null,
+   "signals": {
+    "vector_text": 1.0,
+    "exact_word_match": 1.0
+   },
+   "conflicts": []
+  },
+  "projection_reference": {
+   "value": "axis",
+   "unit": null,
+   "si_value": null,
+   "source": {
+    "doc": "SYNTH-GA-P-501.pdf",
+    "doc_type": "GA",
+    "rev": "A",
+    "page": 1,
+    "boxes": [
+     {
+      "x0": 60.0,
+      "y0": 172.0,
+      "x1": 204.0,
+      "y1": 181.0
+     }
+    ],
+    "word_ids": [
+     12
+    ],
+    "text": "ProjectionReference.AXIS"
+   },
+   "also_in": [],
+   "confidence": 0.9,
+   "method": "synthetic",
+   "status": "borrador",
+   "reason": null,
+   "signals": {
+    "vector_text": 1.0,
+    "exact_word_match": 1.0
+   },
+   "conflicts": []
+  },
+  "head_projection_reference": {
+   "value": "tangent_line",
+   "unit": null,
+   "si_value": null,
+   "source": null,
+   "also_in": [],
+   "confidence": 0.3,
+   "method": "inferred",
+   "status": "borrador",
+   "reason": null,
+   "signals": {},
+   "conflicts": []
+  }
+ },
+ "shell": {
+  "inside_diameter": {
+   "value": null,
+   "unit": null,
+   "si_value": null,
+   "source": null,
+   "also_in": [],
+   "confidence": 0.5,
+   "method": "vector_text",
+   "status": "borrador",
+   "reason": null,
+   "signals": {},
+   "conflicts": []
+  },
+  "outside_diameter": {
+   "value": null,
+   "unit": null,
+   "si_value": null,
+   "source": null,
+   "also_in": [],
+   "confidence": 0.5,
+   "method": "vector_text",
+   "status": "borrador",
+   "reason": null,
+   "signals": {},
+   "conflicts": []
+  },
+  "thickness": {
+   "value": null,
+   "unit": null,
+   "si_value": null,
+   "source": null,
+   "also_in": [],
+   "confidence": 0.5,
+   "method": "vector_text",
+   "status": "borrador",
+   "reason": null,
+   "signals": {},
+   "conflicts": []
+  },
+  "tangent_length": {
+   "value": null,
+   "unit": null,
+   "si_value": null,
+   "source": null,
+   "also_in": [],
+   "confidence": 0.5,
+   "method": "vector_text",
+   "status": "borrador",
+   "reason": null,
+   "signals": {},
+   "conflicts": []
+  },
+  "sections": []
+ },
+ "bottom_head": {
+  "type": {
+   "value": null,
+   "unit": null,
+   "si_value": null,
+   "source": null,
+   "also_in": [],
+   "confidence": 0.5,
+   "method": "vector_text",
+   "status": "borrador",
+   "reason": null,
+   "signals": {},
+   "conflicts": []
+  },
+  "thickness": {
+   "value": null,
+   "unit": null,
+   "si_value": null,
+   "source": null,
+   "also_in": [],
+   "confidence": 0.5,
+   "method": "vector_text",
+   "status": "borrador",
+   "reason": null,
+   "signals": {},
+   "conflicts": []
+  },
+  "crown_radius": {
+   "value": null,
+   "unit": null,
+   "si_value": null,
+   "source": null,
+   "also_in": [],
+   "confidence": 0.5,
+   "method": "vector_text",
+   "status": "borrador",
+   "reason": null,
+   "signals": {},
+   "conflicts": []
+  },
+  "knuckle_radius": {
+   "value": null,
+   "unit": null,
+   "si_value": null,
+   "source": null,
+   "also_in": [],
+   "confidence": 0.5,
+   "method": "vector_text",
+   "status": "borrador",
+   "reason": null,
+   "signals": {},
+   "conflicts": []
+  },
+  "cone_half_angle": {
+   "value": null,
+   "unit": null,
+   "si_value": null,
+   "source": null,
+   "also_in": [],
+   "confidence": 0.5,
+   "method": "vector_text",
+   "status": "borrador",
+   "reason": null,
+   "signals": {},
+   "conflicts": []
+  },
+  "small_end_diameter": {
+   "value": null,
+   "unit": null,
+   "si_value": null,
+   "source": null,
+   "also_in": [],
+   "confidence": 0.5,
+   "method": "vector_text",
+   "status": "borrador",
+   "reason": null,
+   "signals": {},
+   "conflicts": []
+  },
+  "straight_flange": {
+   "value": null,
+   "unit": null,
+   "si_value": null,
+   "source": null,
+   "also_in": [],
+   "confidence": 0.5,
+   "method": "vector_text",
+   "status": "borrador",
+   "reason": null,
+   "signals": {},
+   "conflicts": []
+  },
+  "depth": {
+   "value": null,
+   "unit": null,
+   "si_value": null,
+   "source": null,
+   "also_in": [],
+   "confidence": 0.5,
+   "method": "vector_text",
+   "status": "borrador",
+   "reason": null,
+   "signals": {},
+   "conflicts": []
+  }
+ },
+ "top_head": {
+  "type": {
+   "value": null,
+   "unit": null,
+   "si_value": null,
+   "source": null,
+   "also_in": [],
+   "confidence": 0.5,
+   "method": "vector_text",
+   "status": "borrador",
+   "reason": null,
+   "signals": {},
+   "conflicts": []
+  },
+  "thickness": {
+   "value": null,
+   "unit": null,
+   "si_value": null,
+   "source": null,
+   "also_in": [],
+   "confidence": 0.5,
+   "method": "vector_text",
+   "status": "borrador",
+   "reason": null,
+   "signals": {},
+   "conflicts": []
+  },
+  "crown_radius": {
+   "value": null,
+   "unit": null,
+   "si_value": null,
+   "source": null,
+   "also_in": [],
+   "confidence": 0.5,
+   "method": "vector_text",
+   "status": "borrador",
+   "reason": null,
+   "signals": {},
+   "conflicts": []
+  },
+  "knuckle_radius": {
+   "value": null,
+   "unit": null,
+   "si_value": null,
+   "source": null,
+   "also_in": [],
+   "confidence": 0.5,
+   "method": "vector_text",
+   "status": "borrador",
+   "reason": null,
+   "signals": {},
+   "conflicts": []
+  },
+  "cone_half_angle": {
+   "value": null,
+   "unit": null,
+   "si_value": null,
+   "source": null,
+   "also_in": [],
+   "confidence": 0.5,
+   "method": "vector_text",
+   "status": "borrador",
+   "reason": null,
+   "signals": {},
+   "conflicts": []
+  },
+  "small_end_diameter": {
+   "value": null,
+   "unit": null,
+   "si_value": null,
+   "source": null,
+   "also_in": [],
+   "confidence": 0.5,
+   "method": "vector_text",
+   "status": "borrador",
+   "reason": null,
+   "signals": {},
+   "conflicts": []
+  },
+  "straight_flange": {
+   "value": null,
+   "unit": null,
+   "si_value": null,
+   "source": null,
+   "also_in": [],
+   "confidence": 0.5,
+   "method": "vector_text",
+   "status": "borrador",
+   "reason": null,
+   "signals": {},
+   "conflicts": []
+  },
+  "depth": {
+   "value": null,
+   "unit": null,
+   "si_value": null,
+   "source": null,
+   "also_in": [],
+   "confidence": 0.5,
+   "method": "vector_text",
+   "status": "borrador",
+   "reason": null,
+   "signals": {},
+   "conflicts": []
+  }
+ },
+ "support": {
+  "type": {
+   "value": null,
+   "unit": null,
+   "si_value": null,
+   "source": null,
+   "also_in": [],
+   "confidence": 0.5,
+   "method": "vector_text",
+   "status": "borrador",
+   "reason": null,
+   "signals": {},
+   "conflicts": []
+  },
+  "skirt": null,
+  "saddles": null,
+  "legs": null
+ },
+ "package": {
+  "baseplate_length": {
+   "value": 1900.0,
+   "unit": "mm",
+   "si_value": 1.9000000000000001,
+   "source": {
+    "doc": "SYNTH-GA-P-501.pdf",
+    "doc_type": "GA",
+    "rev": "A",
+    "page": 1,
+    "boxes": [
+     {
+      "x0": 60.0,
+      "y0": 184.0,
+      "x1": 114.0,
+      "y1": 193.0
+     }
+    ],
+    "word_ids": [
+     13
+    ],
+    "text": "1900.0 mm"
+   },
+   "also_in": [],
+   "confidence": 0.95,
+   "method": "synthetic",
+   "status": "borrador",
+   "reason": null,
+   "signals": {
+    "vector_text": 1.0,
+    "exact_word_match": 1.0
+   },
+   "conflicts": []
+  },
+  "baseplate_width": {
+   "value": 750.0,
+   "unit": "mm",
+   "si_value": 0.75,
+   "source": {
+    "doc": "SYNTH-GA-P-501.pdf",
+    "doc_type": "GA",
+    "rev": "A",
+    "page": 1,
+    "boxes": [
+     {
+      "x0": 60.0,
+      "y0": 196.0,
+      "x1": 108.0,
+      "y1": 205.0
+     }
+    ],
+    "word_ids": [
+     14
+    ],
+    "text": "750.0 mm"
+   },
+   "also_in": [],
+   "confidence": 0.95,
+   "method": "synthetic",
+   "status": "borrador",
+   "reason": null,
+   "signals": {
+    "vector_text": 1.0,
+    "exact_word_match": 1.0
+   },
+   "conflicts": []
+  },
+  "baseplate_height": {
+   "value": 250.0,
+   "unit": "mm",
+   "si_value": 0.25,
+   "source": {
+    "doc": "SYNTH-GA-P-501.pdf",
+    "doc_type": "GA",
+    "rev": "A",
+    "page": 1,
+    "boxes": [
+     {
+      "x0": 60.0,
+      "y0": 208.0,
+      "x1": 108.0,
+      "y1": 217.0
+     }
+    ],
+    "word_ids": [
+     15
+    ],
+    "text": "250.0 mm"
+   },
+   "also_in": [],
+   "confidence": 0.95,
+   "method": "synthetic",
+   "status": "borrador",
+   "reason": null,
+   "signals": {
+    "vector_text": 1.0,
+    "exact_word_match": 1.0
+   },
+   "conflicts": []
+  },
+  "shaft_height": {
+   "value": 650.0,
+   "unit": "mm",
+   "si_value": 0.65,
+   "source": {
+    "doc": "SYNTH-GA-P-501.pdf",
+    "doc_type": "GA",
+    "rev": "A",
+    "page": 1,
+    "boxes": [
+     {
+      "x0": 60.0,
+      "y0": 220.0,
+      "x1": 108.0,
+      "y1": 229.0
+     }
+    ],
+    "word_ids": [
+     16
+    ],
+    "text": "650.0 mm"
+   },
+   "also_in": [],
+   "confidence": 0.95,
+   "method": "synthetic",
+   "status": "borrador",
+   "reason": null,
+   "signals": {
+    "vector_text": 1.0,
+    "exact_word_match": 1.0
+   },
+   "conflicts": []
+  },
+  "casing_length": {
+   "value": 550.0,
+   "unit": "mm",
+   "si_value": 0.55,
+   "source": {
+    "doc": "SYNTH-GA-P-501.pdf",
+    "doc_type": "GA",
+    "rev": "A",
+    "page": 1,
+    "boxes": [
+     {
+      "x0": 60.0,
+      "y0": 232.0,
+      "x1": 108.0,
+      "y1": 241.0
+     }
+    ],
+    "word_ids": [
+     17
+    ],
+    "text": "550.0 mm"
+   },
+   "also_in": [],
+   "confidence": 0.95,
+   "method": "synthetic",
+   "status": "borrador",
+   "reason": null,
+   "signals": {
+    "vector_text": 1.0,
+    "exact_word_match": 1.0
+   },
+   "conflicts": []
+  },
+  "casing_diameter": {
+   "value": 520.0,
+   "unit": "mm",
+   "si_value": 0.52,
+   "source": {
+    "doc": "SYNTH-GA-P-501.pdf",
+    "doc_type": "GA",
+    "rev": "A",
+    "page": 1,
+    "boxes": [
+     {
+      "x0": 60.0,
+      "y0": 244.0,
+      "x1": 108.0,
+      "y1": 253.0
+     }
+    ],
+    "word_ids": [
+     18
+    ],
+    "text": "520.0 mm"
+   },
+   "also_in": [],
+   "confidence": 0.95,
+   "method": "synthetic",
+   "status": "borrador",
+   "reason": null,
+   "signals": {
+    "vector_text": 1.0,
+    "exact_word_match": 1.0
+   },
+   "conflicts": []
+  },
+  "driver_length": {
+   "value": 850.0,
+   "unit": "mm",
+   "si_value": 0.85,
+   "source": {
+    "doc": "SYNTH-GA-P-501.pdf",
+    "doc_type": "GA",
+    "rev": "A",
+    "page": 1,
+    "boxes": [
+     {
+      "x0": 60.0,
+      "y0": 256.0,
+      "x1": 108.0,
+      "y1": 265.0
+     }
+    ],
+    "word_ids": [
+     19
+    ],
+    "text": "850.0 mm"
+   },
+   "also_in": [],
+   "confidence": 0.95,
+   "method": "synthetic",
+   "status": "borrador",
+   "reason": null,
+   "signals": {
+    "vector_text": 1.0,
+    "exact_word_match": 1.0
+   },
+   "conflicts": []
+  },
+  "driver_diameter": {
+   "value": 450.0,
+   "unit": "mm",
+   "si_value": 0.45,
+   "source": {
+    "doc": "SYNTH-GA-P-501.pdf",
+    "doc_type": "GA",
+    "rev": "A",
+    "page": 1,
+    "boxes": [
+     {
+      "x0": 60.0,
+      "y0": 268.0,
+      "x1": 108.0,
+      "y1": 277.0
+     }
+    ],
+    "word_ids": [
+     20
+    ],
+    "text": "450.0 mm"
+   },
+   "also_in": [],
+   "confidence": 0.95,
+   "method": "synthetic",
+   "status": "borrador",
+   "reason": null,
+   "signals": {
+    "vector_text": 1.0,
+    "exact_word_match": 1.0
+   },
+   "conflicts": []
+  },
+  "coupling_length": {
+   "value": 220.0,
+   "unit": "mm",
+   "si_value": 0.22,
+   "source": {
+    "doc": "SYNTH-GA-P-501.pdf",
+    "doc_type": "GA",
+    "rev": "A",
+    "page": 1,
+    "boxes": [
+     {
+      "x0": 60.0,
+      "y0": 280.0,
+      "x1": 108.0,
+      "y1": 289.0
+     }
+    ],
+    "word_ids": [
+     21
+    ],
+    "text": "220.0 mm"
+   },
+   "also_in": [],
+   "confidence": 0.95,
+   "method": "synthetic",
+   "status": "borrador",
+   "reason": null,
+   "signals": {
+    "vector_text": 1.0,
+    "exact_word_match": 1.0
+   },
+   "conflicts": []
+  }
+ },
+ "nozzles": [
+  {
+   "mark": {
+    "value": "S",
+    "unit": null,
+    "si_value": null,
+    "source": {
+     "doc": "SYNTH-GA-P-501.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 60.0,
+       "y0": 292.0,
+       "x1": 72.0,
+       "y1": 301.0
+      }
+     ],
+     "word_ids": [
+      22
+     ],
+     "text": "S"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "size": {
+    "value": 6.0,
+    "unit": "in",
+    "si_value": 0.15239999999999998,
+    "source": {
+     "doc": "SYNTH-GA-P-501.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 60.0,
+       "y0": 304.0,
+       "x1": 96.0,
+       "y1": 313.0
+      }
+     ],
+     "word_ids": [
+      23
+     ],
+     "text": "6.0 in"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "size_system": {
+    "value": "NPS",
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.8,
+    "method": "inferred",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   },
+   "rating": {
+    "value": 300,
+    "unit": null,
+    "si_value": null,
+    "source": {
+     "doc": "SYNTH-GA-P-501.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 60.0,
+       "y0": 316.0,
+       "x1": 78.0,
+       "y1": 325.0
+      }
+     ],
+     "word_ids": [
+      24
+     ],
+     "text": "300"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "rating_system": {
+    "value": "ASME",
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.8,
+    "method": "inferred",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   },
+   "facing": {
+    "value": "RF",
+    "unit": null,
+    "si_value": null,
+    "source": {
+     "doc": "SYNTH-GA-P-501.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 60.0,
+       "y0": 328.0,
+       "x1": 72.0,
+       "y1": 337.0
+      }
+     ],
+     "word_ids": [
+      25
+     ],
+     "text": "RF"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "flange_type": {
+    "value": "WN",
+    "unit": null,
+    "si_value": null,
+    "source": {
+     "doc": "SYNTH-GA-P-501.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 60.0,
+       "y0": 340.0,
+       "x1": 72.0,
+       "y1": 349.0
+      }
+     ],
+     "word_ids": [
+      26
+     ],
+     "text": "WN"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "schedule": {
+    "value": null,
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.5,
+    "method": "vector_text",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   },
+   "service": {
+    "value": "ASPIRACIÓN",
+    "unit": null,
+    "si_value": null,
+    "source": {
+     "doc": "SYNTH-GA-P-501.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 60.0,
+       "y0": 352.0,
+       "x1": 120.0,
+       "y1": 361.0
+      }
+     ],
+     "word_ids": [
+      27
+     ],
+     "text": "ASPIRACIÓN"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "location": {
+    "value": "shell",
+    "unit": null,
+    "si_value": null,
+    "source": {
+     "doc": "SYNTH-GA-P-501.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 60.0,
+       "y0": 364.0,
+       "x1": 180.0,
+       "y1": 373.0
+      }
+     ],
+     "word_ids": [
+      28
+     ],
+     "text": "NozzleLocation.SHELL"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "direction": {
+    "value": "custom",
+    "unit": null,
+    "si_value": null,
+    "source": {
+     "doc": "SYNTH-GA-P-501.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 60.0,
+       "y0": 376.0,
+       "x1": 192.0,
+       "y1": 385.0
+      }
+     ],
+     "word_ids": [
+      29
+     ],
+     "text": "NozzleDirection.CUSTOM"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "direction_vector": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "elevation": {
+    "value": null,
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.5,
+    "method": "vector_text",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   },
+   "orientation": {
+    "value": null,
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.5,
+    "method": "vector_text",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   },
+   "projection": {
+    "value": 550.0,
+    "unit": "mm",
+    "si_value": 0.55,
+    "source": {
+     "doc": "SYNTH-GA-P-501.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 60.0,
+       "y0": 388.0,
+       "x1": 108.0,
+       "y1": 397.0
+      }
+     ],
+     "word_ids": [
+      30
+     ],
+     "text": "550.0 mm"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "radial_offset": {
+    "value": null,
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.5,
+    "method": "vector_text",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   },
+   "position_x": {
+    "value": 150.0,
+    "unit": "mm",
+    "si_value": 0.15,
+    "source": {
+     "doc": "SYNTH-GA-P-501.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 60.0,
+       "y0": 400.0,
+       "x1": 108.0,
+       "y1": 409.0
+      }
+     ],
+     "word_ids": [
+      31
+     ],
+     "text": "150.0 mm"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "position_y": {
+    "value": 0.0,
+    "unit": "mm",
+    "si_value": 0.0,
+    "source": {
+     "doc": "SYNTH-GA-P-501.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 60.0,
+       "y0": 412.0,
+       "x1": 96.0,
+       "y1": 421.0
+      }
+     ],
+     "word_ids": [
+      32
+     ],
+     "text": "0.0 mm"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "neck_outside_diameter": {
+    "value": null,
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.5,
+    "method": "vector_text",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   }
+  },
+  {
+   "mark": {
+    "value": "D",
+    "unit": null,
+    "si_value": null,
+    "source": {
+     "doc": "SYNTH-GA-P-501.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 60.0,
+       "y0": 424.0,
+       "x1": 72.0,
+       "y1": 433.0
+      }
+     ],
+     "word_ids": [
+      33
+     ],
+     "text": "D"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "size": {
+    "value": 4.0,
+    "unit": "in",
+    "si_value": 0.1016,
+    "source": {
+     "doc": "SYNTH-GA-P-501.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 60.0,
+       "y0": 436.0,
+       "x1": 96.0,
+       "y1": 445.0
+      }
+     ],
+     "word_ids": [
+      34
+     ],
+     "text": "4.0 in"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "size_system": {
+    "value": "NPS",
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.8,
+    "method": "inferred",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   },
+   "rating": {
+    "value": 300,
+    "unit": null,
+    "si_value": null,
+    "source": {
+     "doc": "SYNTH-GA-P-501.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 60.0,
+       "y0": 448.0,
+       "x1": 78.0,
+       "y1": 457.0
+      }
+     ],
+     "word_ids": [
+      35
+     ],
+     "text": "300"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "rating_system": {
+    "value": "ASME",
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.8,
+    "method": "inferred",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   },
+   "facing": {
+    "value": "RF",
+    "unit": null,
+    "si_value": null,
+    "source": {
+     "doc": "SYNTH-GA-P-501.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 60.0,
+       "y0": 460.0,
+       "x1": 72.0,
+       "y1": 469.0
+      }
+     ],
+     "word_ids": [
+      36
+     ],
+     "text": "RF"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "flange_type": {
+    "value": "WN",
+    "unit": null,
+    "si_value": null,
+    "source": {
+     "doc": "SYNTH-GA-P-501.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 60.0,
+       "y0": 472.0,
+       "x1": 72.0,
+       "y1": 481.0
+      }
+     ],
+     "word_ids": [
+      37
+     ],
+     "text": "WN"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "schedule": {
+    "value": null,
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.5,
+    "method": "vector_text",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   },
+   "service": {
+    "value": "IMPULSIÓN",
+    "unit": null,
+    "si_value": null,
+    "source": {
+     "doc": "SYNTH-GA-P-501.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 60.0,
+       "y0": 484.0,
+       "x1": 114.0,
+       "y1": 493.0
+      }
+     ],
+     "word_ids": [
+      38
+     ],
+     "text": "IMPULSIÓN"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "location": {
+    "value": "shell",
+    "unit": null,
+    "si_value": null,
+    "source": {
+     "doc": "SYNTH-GA-P-501.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 60.0,
+       "y0": 496.0,
+       "x1": 180.0,
+       "y1": 505.0
+      }
+     ],
+     "word_ids": [
+      39
+     ],
+     "text": "NozzleLocation.SHELL"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "direction": {
+    "value": "up",
+    "unit": null,
+    "si_value": null,
+    "source": {
+     "doc": "SYNTH-GA-P-501.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 60.0,
+       "y0": 508.0,
+       "x1": 168.0,
+       "y1": 517.0
+      }
+     ],
+     "word_ids": [
+      40
+     ],
+     "text": "NozzleDirection.UP"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "direction_vector": null,
+   "elevation": {
+    "value": 1150.0,
+    "unit": "mm",
+    "si_value": 1.1500000000000001,
+    "source": {
+     "doc": "SYNTH-GA-P-501.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 60.0,
+       "y0": 520.0,
+       "x1": 114.0,
+       "y1": 529.0
+      }
+     ],
+     "word_ids": [
+      41
+     ],
+     "text": "1150.0 mm"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "orientation": {
+    "value": null,
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.5,
+    "method": "vector_text",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   },
+   "projection": {
+    "value": null,
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.5,
+    "method": "vector_text",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   },
+   "radial_offset": {
+    "value": null,
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.5,
+    "method": "vector_text",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   },
+   "position_x": {
+    "value": 400.0,
+    "unit": "mm",
+    "si_value": 0.4,
+    "source": {
+     "doc": "SYNTH-GA-P-501.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 60.0,
+       "y0": 532.0,
+       "x1": 108.0,
+       "y1": 541.0
+      }
+     ],
+     "word_ids": [
+      42
+     ],
+     "text": "400.0 mm"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "position_y": {
+    "value": 0.0,
+    "unit": "mm",
+    "si_value": 0.0,
+    "source": {
+     "doc": "SYNTH-GA-P-501.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 60.0,
+       "y0": 544.0,
+       "x1": 96.0,
+       "y1": 553.0
+      }
+     ],
+     "word_ids": [
+      43
+     ],
+     "text": "0.0 mm"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "neck_outside_diameter": {
+    "value": null,
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.5,
+    "method": "vector_text",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   }
+  }
+ ],
+ "weights": {
+  "empty": {
+   "value": 1450.0,
+   "unit": "kg",
+   "si_value": 1450.0,
+   "source": {
+    "doc": "SYNTH-GA-P-501.pdf",
+    "doc_type": "GA",
+    "rev": "A",
+    "page": 1,
+    "boxes": [
+     {
+      "x0": 60.0,
+      "y0": 556.0,
+      "x1": 114.0,
+      "y1": 565.0
+     }
+    ],
+    "word_ids": [
+     44
+    ],
+    "text": "1450.0 kg"
+   },
+   "also_in": [],
+   "confidence": 0.95,
+   "method": "synthetic",
+   "status": "borrador",
+   "reason": null,
+   "signals": {
+    "vector_text": 1.0,
+    "exact_word_match": 1.0
+   },
+   "conflicts": []
+  },
+  "operating": {
+   "value": 1500.0,
+   "unit": "kg",
+   "si_value": 1500.0,
+   "source": {
+    "doc": "SYNTH-GA-P-501.pdf",
+    "doc_type": "GA",
+    "rev": "A",
+    "page": 1,
+    "boxes": [
+     {
+      "x0": 60.0,
+      "y0": 568.0,
+      "x1": 114.0,
+      "y1": 577.0
+     }
+    ],
+    "word_ids": [
+     45
+    ],
+    "text": "1500.0 kg"
+   },
+   "also_in": [],
+   "confidence": 0.95,
+   "method": "synthetic",
+   "status": "borrador",
+   "reason": null,
+   "signals": {
+    "vector_text": 1.0,
+    "exact_word_match": 1.0
+   },
+   "conflicts": []
+  },
+  "test": {
+   "value": null,
+   "unit": null,
+   "si_value": null,
+   "source": null,
+   "also_in": [],
+   "confidence": 0.5,
+   "method": "vector_text",
+   "status": "borrador",
+   "reason": null,
+   "signals": {},
+   "conflicts": []
+  },
+  "shipping": {
+   "value": null,
+   "unit": null,
+   "si_value": null,
+   "source": null,
+   "also_in": [],
+   "confidence": 0.5,
+   "method": "vector_text",
+   "status": "borrador",
+   "reason": null,
+   "signals": {},
+   "conflicts": []
+  }
+ },
+ "cog": {
+  "elevation": {
+   "value": null,
+   "unit": null,
+   "si_value": null,
+   "source": null,
+   "also_in": [],
+   "confidence": 0.5,
+   "method": "vector_text",
+   "status": "borrador",
+   "reason": null,
+   "signals": {},
+   "conflicts": []
+  },
+  "x": {
+   "value": null,
+   "unit": null,
+   "si_value": null,
+   "source": null,
+   "also_in": [],
+   "confidence": 0.5,
+   "method": "vector_text",
+   "status": "borrador",
+   "reason": null,
+   "signals": {},
+   "conflicts": []
+  },
+  "y": {
+   "value": null,
+   "unit": null,
+   "si_value": null,
+   "source": null,
+   "also_in": [],
+   "confidence": 0.5,
+   "method": "vector_text",
+   "status": "borrador",
+   "reason": null,
+   "signals": {},
+   "conflicts": []
+  }
+ },
+ "design": {
+  "code": {
+   "value": null,
+   "unit": null,
+   "si_value": null,
+   "source": null,
+   "also_in": [],
+   "confidence": 0.5,
+   "method": "vector_text",
+   "status": "borrador",
+   "reason": null,
+   "signals": {},
+   "conflicts": []
+  },
+  "design_pressure": {
+   "value": 19.0,
+   "unit": "barg",
+   "si_value": 1900000.0,
+   "source": {
+    "doc": "SYNTH-GA-P-501.pdf",
+    "doc_type": "GA",
+    "rev": "A",
+    "page": 1,
+    "boxes": [
+     {
+      "x0": 60.0,
+      "y0": 580.0,
+      "x1": 114.0,
+      "y1": 589.0
+     }
+    ],
+    "word_ids": [
+     46
+    ],
+    "text": "19.0 barg"
+   },
+   "also_in": [],
+   "confidence": 0.95,
+   "method": "synthetic",
+   "status": "borrador",
+   "reason": null,
+   "signals": {
+    "vector_text": 1.0,
+    "exact_word_match": 1.0
+   },
+   "conflicts": []
+  },
+  "external_pressure": {
+   "value": null,
+   "unit": null,
+   "si_value": null,
+   "source": null,
+   "also_in": [],
+   "confidence": 0.5,
+   "method": "vector_text",
+   "status": "borrador",
+   "reason": null,
+   "signals": {},
+   "conflicts": []
+  },
+  "design_temperature": {
+   "value": 90.0,
+   "unit": "°C",
+   "si_value": 90.0,
+   "source": {
+    "doc": "SYNTH-GA-P-501.pdf",
+    "doc_type": "GA",
+    "rev": "A",
+    "page": 1,
+    "boxes": [
+     {
+      "x0": 60.0,
+      "y0": 592.0,
+      "x1": 102.0,
+      "y1": 601.0
+     }
+    ],
+    "word_ids": [
+     47
+    ],
+    "text": "90.0 °C"
+   },
+   "also_in": [],
+   "confidence": 0.95,
+   "method": "synthetic",
+   "status": "borrador",
+   "reason": null,
+   "signals": {
+    "vector_text": 1.0,
+    "exact_word_match": 1.0
+   },
+   "conflicts": []
+  },
+  "min_design_temperature": {
+   "value": null,
+   "unit": null,
+   "si_value": null,
+   "source": null,
+   "also_in": [],
+   "confidence": 0.5,
+   "method": "vector_text",
+   "status": "borrador",
+   "reason": null,
+   "signals": {},
+   "conflicts": []
+  },
+  "operating_pressure": {
+   "value": null,
+   "unit": null,
+   "si_value": null,
+   "source": null,
+   "also_in": [],
+   "confidence": 0.5,
+   "method": "vector_text",
+   "status": "borrador",
+   "reason": null,
+   "signals": {},
+   "conflicts": []
+  },
+  "operating_temperature": {
+   "value": null,
+   "unit": null,
+   "si_value": null,
+   "source": null,
+   "also_in": [],
+   "confidence": 0.5,
+   "method": "vector_text",
+   "status": "borrador",
+   "reason": null,
+   "signals": {},
+   "conflicts": []
+  },
+  "test_pressure": {
+   "value": null,
+   "unit": null,
+   "si_value": null,
+   "source": null,
+   "also_in": [],
+   "confidence": 0.5,
+   "method": "vector_text",
+   "status": "borrador",
+   "reason": null,
+   "signals": {},
+   "conflicts": []
+  },
+  "corrosion_allowance": {
+   "value": null,
+   "unit": null,
+   "si_value": null,
+   "source": null,
+   "also_in": [],
+   "confidence": 0.5,
+   "method": "vector_text",
+   "status": "borrador",
+   "reason": null,
+   "signals": {},
+   "conflicts": []
+  },
+  "joint_efficiency": {
+   "value": null,
+   "unit": null,
+   "si_value": null,
+   "source": null,
+   "also_in": [],
+   "confidence": 0.5,
+   "method": "vector_text",
+   "status": "borrador",
+   "reason": null,
+   "signals": {},
+   "conflicts": []
+  },
+  "material_shell": {
+   "value": "A216 WCB",
+   "unit": null,
+   "si_value": null,
+   "source": {
+    "doc": "SYNTH-GA-P-501.pdf",
+    "doc_type": "GA",
+    "rev": "A",
+    "page": 1,
+    "boxes": [
+     {
+      "x0": 60.0,
+      "y0": 604.0,
+      "x1": 108.0,
+      "y1": 613.0
+     }
+    ],
+    "word_ids": [
+     48
+    ],
+    "text": "A216 WCB"
+   },
+   "also_in": [],
+   "confidence": 0.95,
+   "method": "synthetic",
+   "status": "borrador",
+   "reason": null,
+   "signals": {
+    "vector_text": 1.0,
+    "exact_word_match": 1.0
+   },
+   "conflicts": []
+  },
+  "material_heads": {
+   "value": null,
+   "unit": null,
+   "si_value": null,
+   "source": null,
+   "also_in": [],
+   "confidence": 0.5,
+   "method": "vector_text",
+   "status": "borrador",
+   "reason": null,
+   "signals": {},
+   "conflicts": []
+  },
+  "material_nozzles": {
+   "value": null,
+   "unit": null,
+   "si_value": null,
+   "source": null,
+   "also_in": [],
+   "confidence": 0.5,
+   "method": "vector_text",
+   "status": "borrador",
+   "reason": null,
+   "signals": {},
+   "conflicts": []
+  },
+  "material_skirt": {
+   "value": null,
+   "unit": null,
+   "si_value": null,
+   "source": null,
+   "also_in": [],
+   "confidence": 0.5,
+   "method": "vector_text",
+   "status": "borrador",
+   "reason": null,
+   "signals": {},
+   "conflicts": []
+  },
+  "fluid": {
+   "value": null,
+   "unit": null,
+   "si_value": null,
+   "source": null,
+   "also_in": [],
+   "confidence": 0.5,
+   "method": "vector_text",
+   "status": "borrador",
+   "reason": null,
+   "signals": {},
+   "conflicts": []
+  },
+  "fluid_density": {
+   "value": null,
+   "unit": null,
+   "si_value": null,
+   "source": null,
+   "also_in": [],
+   "confidence": 0.5,
+   "method": "vector_text",
+   "status": "borrador",
+   "reason": null,
+   "signals": {},
+   "conflicts": []
+  },
+  "capacity": {
+   "value": null,
+   "unit": null,
+   "si_value": null,
+   "source": null,
+   "also_in": [],
+   "confidence": 0.5,
+   "method": "vector_text",
+   "status": "borrador",
+   "reason": null,
+   "signals": {},
+   "conflicts": []
+  },
+  "insulation_thickness": {
+   "value": null,
+   "unit": null,
+   "si_value": null,
+   "source": null,
+   "also_in": [],
+   "confidence": 0.5,
+   "method": "vector_text",
+   "status": "borrador",
+   "reason": null,
+   "signals": {},
+   "conflicts": []
+  },
+  "radiography": {
+   "value": null,
+   "unit": null,
+   "si_value": null,
+   "source": null,
+   "also_in": [],
+   "confidence": 0.5,
+   "method": "vector_text",
+   "status": "borrador",
+   "reason": null,
+   "signals": {},
+   "conflicts": []
+  },
+  "pwht": {
+   "value": null,
+   "unit": null,
+   "si_value": null,
+   "source": null,
+   "also_in": [],
+   "confidence": 0.5,
+   "method": "vector_text",
+   "status": "borrador",
+   "reason": null,
+   "signals": {},
+   "conflicts": []
+  }
+ },
+ "platforms": [],
+ "extraction": {
+  "pipeline_version": null,
+  "model": null,
+  "prompt_version": null,
+  "run_id": null,
+  "created_at": null
+ }
+}
