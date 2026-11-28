@@ -1,7 +1,7 @@
 -- =====================================================================================
--- ref.processing_profiles · los cuatro perfiles de procesado iniciales
+-- Vellum · datos iniciales: perfiles de procesado y buckets de Storage
 -- =====================================================================================
--- Origen: GA2MODEL 0103, tal cual. Relanzar no duplica (on conflict por profile_id).
+-- Perfiles (los de GA2MODEL; relanzar no duplica):
 --   STATIC_VESSEL     STATIC   · VERTICAL_VESSEL, HORIZONTAL_VESSEL, COLUMN
 --   STATIC_TANK       STATIC   · TANK
 --   ROTATING_GENERIC  ROTATING · PUMP, COMPRESSOR, TURBINE
@@ -9,12 +9,18 @@
 -- Cómo se elige (fase 01, clasificación): active, match_family = equipment.family y equipment_class dentro de
 -- match_classes. Si no encaja ninguno: GENERIC, aviso «perfil de reserva» y NEEDS_REVIEW.
 -- required_fields es el mínimo geométrico: medidas, tag, soporte y al menos 3 boquillas con posición y orientación.
--- Un campo con value_state HOLD o TBD cuenta como presente: no falta, es lo que dice el plano.
--- Las versiones (det_rules_version, supported_layouts, llm_prompt_version) son las de la carga inicial de GA2MODEL;
--- se actualizan con una migración nueva cuando se migre la fase 02.
+-- Un campo con value_state HOLD o TBD cuenta como presente. Las versiones (det_rules_version, supported_layouts,
+-- llm_prompt_version) son las de la carga inicial; se ponen al día cuando se migre la fase 02.
+--
+-- Buckets, todos privados (storage.objects tiene RLS y no hay políticas: solo entra la clave secreta):
+--   documents    PDF y demás ficheros recibidos (documents.storage_path)
+--   pages        PNG de la vista general y de las teselas (pages, page_tiles)
+--   extractions  copias de los JSON y salidas del extractor (extractions.json_path)
+--   ifc          IFC compilados, publicados y model_diff.ifc (ifc_artifacts, ifc_models, revision_diffs)
+--   reports      informes por versión y compilación, y BCF de cambios
 -- =====================================================================================
 
-insert into ref.processing_profiles as t (
+insert into public.processing_profiles as t (
   profile_id, description, match_family, match_classes, json_schema_version, required_fields,
   det_rules_version, supported_layouts, llm_prompt_version, validation_ruleset, ifc_template,
   review_checklist, is_fallback, active, updated_at
@@ -150,17 +156,28 @@ on conflict (profile_id) do update set
 -- Comprobaciones de la 0103 que no caben en una restricción de la tabla. Si fallan, la migración se para.
 do $$
 begin
-  if (select count(*) from ref.processing_profiles where is_fallback and active) <> 1 then
-    raise exception 'ref.processing_profiles: tiene que haber exactamente un perfil de reserva activo';
+  if (select count(*) from public.processing_profiles where is_fallback and active) <> 1 then
+    raise exception 'public.processing_profiles: tiene que haber exactamente un perfil de reserva activo';
   end if;
   if exists (
     select cls
-    from ref.processing_profiles, unnest(match_classes) as cls
+    from public.processing_profiles, unnest(match_classes) as cls
     where active
     group by cls
     having count(*) > 1
   ) then
-    raise exception 'ref.processing_profiles: hay una clase en dos perfiles activos';
+    raise exception 'public.processing_profiles: hay una clase en dos perfiles activos';
   end if;
 end
 $$;
+
+-- ---------------------------------------------------------------- buckets
+
+insert into storage.buckets (id, name, public)
+values
+  ('documents',   'documents',   false),
+  ('pages',       'pages',       false),
+  ('extractions', 'extractions', false),
+  ('ifc',         'ifc',         false),
+  ('reports',     'reports',     false)
+on conflict (id) do nothing;
