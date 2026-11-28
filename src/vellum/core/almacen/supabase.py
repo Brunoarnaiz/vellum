@@ -1,0 +1,295 @@
+"""Almacén en Supabase: tablas en Postgres (psycopg) y ficheros en Storage (API REST).
+
+La carga nunca inserta fila a fila: copia las filas con COPY a una tabla temporal con los mismos tipos y desde ahí
+hace un INSERT … ON CONFLICT (o un UPDATE … FROM) por tabla. Es lo que en hack-tc03 hacían el Parquet del Volume y el
+MERGE de Databricks.
+
+Conexión: DATABASE_URL (pooler en modo sesión de Supabase o conexión directa). Storage: SUPABASE_URL y la clave
+secreta SUPABASE_SECRET_KEY (o la antigua SUPABASE_SERVICE_ROLE_KEY). Las dos se saltan RLS: este almacén es solo
+para el worker y los scripts, nunca para el navegador.
+"""
+
+from __future__ import annotations
+
+import itertools
+import json
+import mimetypes
+import shutil
+import time
+from collections.abc import Iterator
+from contextlib import contextmanager
+from pathlib import Path
+from urllib.parse import quote
+
+from .base import BUCKETS, Almacen, AlmacenError, comprobar_columnas, json_default, sin_repetir
+
+_RETRY = {429, 500, 502, 503, 504}
+_PLACEHOLDER = ".emptyFolderPlaceholder"     # lo deja el panel de Supabase al crear una carpeta
+
+
+class AlmacenSupabase(Almacen):
+    def __init__(self, database_url: str | None, supabase_url: str | None, clave: str | None, cache_dir: Path):
+        self._database_url = database_url
+        self._storage = supabase_url.rstrip("/") + "/storage/v1" if supabase_url else None
+        self._clave = clave
+        self.cache_dir = Path(cache_dir)
+        self.descripcion = f"Supabase ({supabase_url or 'sin Storage'})"
+        self._conn = None
+        self._http = None
+        self._tipos: dict[str, list[tuple[str, int, str]]] = {}
+        self._tmp = itertools.count()
+
+    # ------------------------------------------------------------ conexión
+
+    def _db(self):
+        if self._conn is None:
+            if not self._database_url:
+                raise AlmacenError("Falta DATABASE_URL (ver .env.example: «Connect» → Session pooler)")
+            import psycopg
+            from psycopg.rows import dict_row
+            # autocommit: cada operación abre su propia transacción (o un savepoint dentro de transaccion()).
+            # prepare_threshold=None: sin sentencias preparadas, que el pooler en modo transacción no admite.
+            self._conn = psycopg.connect(self._database_url, autocommit=True, prepare_threshold=None,
+                                         row_factory=dict_row, application_name="vellum")
+        return self._conn
+
+    def cerrar(self) -> None:
+        if self._conn is not None:
+            self._conn.close()
+            self._conn = None
+
+    # ------------------------------------------------------------ tablas
+
+    def _columnas_tipo(self, tabla: str) -> list[tuple[str, int, str]]:
+        """(columna, oid del tipo, tipo escrito) de public.<tabla>, en orden."""
+        if tabla not in self._tipos:
+            rows = self._db().execute(
+                "SELECT a.attname AS col, a.atttypid::int AS oid, format_type(a.atttypid, a.atttypmod) AS tipo "
+                "FROM pg_attribute a JOIN pg_class c ON c.oid = a.attrelid "
+                "JOIN pg_namespace n ON n.oid = c.relnamespace "
+                "WHERE n.nspname = 'public' AND c.relname = %s AND a.attnum > 0 AND NOT a.attisdropped "
+                "ORDER BY a.attnum", (tabla,)).fetchall()
+            if not rows:
+                raise AlmacenError(f"No existe la tabla public.{tabla}: aplica las migraciones (make db-push)")
+            self._tipos[tabla] = [(r["col"], r["oid"], r["tipo"]) for r in rows]
+        return self._tipos[tabla]
+
+    def columnas(self, tabla: str) -> list[str]:
+        return [c for c, _, _ in self._columnas_tipo(tabla)]
+
+    def _where(self, tabla: str, igual: dict | None, en: dict | None):
+        from psycopg import sql
+        cols = self.columnas(tabla)
+        partes, params = [], []
+        for c, v in (igual or {}).items():
+            if c not in cols:
+                raise AlmacenError(f"{tabla}: no existe la columna {c}")
+            if v is None:
+                partes.append(sql.SQL("{} IS NULL").format(sql.Identifier(c)))
+            else:
+                partes.append(sql.SQL("{} = %s").format(sql.Identifier(c)))
+                params.append(v)
+        for c, vs in (en or {}).items():
+            if c not in cols:
+                raise AlmacenError(f"{tabla}: no existe la columna {c}")
+            partes.append(sql.SQL("{} = ANY(%s)").format(sql.Identifier(c)))
+            params.append(list(vs))
+        if not partes:
+            return sql.SQL(""), params
+        return sql.SQL(" WHERE ") + sql.SQL(" AND ").join(partes), params
+
+    def leer(self, tabla, columnas=None, *, igual=None, en=None, orden=None):
+        from psycopg import sql
+        cols = columnas or self.columnas(tabla)
+        where, params = self._where(tabla, igual, en)
+        q = sql.SQL("SELECT {} FROM {}").format(sql.SQL(", ").join(map(sql.Identifier, cols)),
+                                               sql.Identifier("public", tabla)) + where
+        if orden:
+            q += sql.SQL(" ORDER BY ") + sql.SQL(", ").join(map(sql.Identifier, orden))
+        return self._db().execute(q, params).fetchall()
+
+    def contar(self, tabla, *, igual=None, en=None):
+        from psycopg import sql
+        where, params = self._where(tabla, igual, en)
+        q = sql.SQL("SELECT count(*) AS n FROM {}").format(sql.Identifier("public", tabla)) + where
+        return int(self._db().execute(q, params).fetchone()["n"])
+
+    def _cargar_temporal(self, cur, tabla: str, cols: list[str], filas: list[dict]):
+        """Copia las filas (solo esas columnas) a una tabla temporal con los tipos de la tabla. Devuelve su nombre."""
+        from psycopg import sql
+        from psycopg.types.json import Jsonb
+        tipos = {c: (oid, t) for c, oid, t in self._columnas_tipo(tabla)}
+        tmp = sql.Identifier(f"_vellum_{tabla}_{next(self._tmp)}")
+        cur.execute(sql.SQL("CREATE TEMP TABLE {} ({}) ON COMMIT DROP").format(
+            tmp, sql.SQL(", ").join(sql.SQL("{} {}").format(sql.Identifier(c), sql.SQL(tipos[c][1])) for c in cols)))
+        es_json = [tipos[c][1] in ("jsonb", "json") for c in cols]
+        with cur.copy(sql.SQL("COPY {} ({}) FROM STDIN").format(
+                tmp, sql.SQL(", ").join(map(sql.Identifier, cols)))) as cp:
+            cp.set_types([tipos[c][0] for c in cols])
+            for f in filas:
+                cp.write_row([Jsonb(f.get(c), dumps=_dumps) if j and f.get(c) is not None else _python(f.get(c))
+                              for c, j in zip(cols, es_json)])
+        return tmp
+
+    def guardar(self, tabla, filas, clave, actualizar=None):
+        from psycopg import sql
+        if not filas:
+            return
+        conocidas = self.columnas(tabla)
+        comprobar_columnas(tabla, filas, conocidas)
+        # Una carga por cada juego de columnas: una fila que no trae una columna no la pisa con NULL.
+        grupos: dict[tuple, list[dict]] = {}
+        for f in sin_repetir(filas, clave):
+            grupos.setdefault(tuple(c for c in conocidas if c in f), []).append(f)
+        with self._db().transaction(), self._db().cursor() as cur:
+            for cols, grupo in grupos.items():
+                cambiar = [c for c in cols if c != clave] if actualizar == "*" else \
+                    [c for c in (actualizar or []) if c in cols and c != clave]
+                lista = sql.SQL(", ").join(map(sql.Identifier, cols))
+                if cambiar:
+                    accion = sql.SQL("DO UPDATE SET ") + sql.SQL(", ").join(
+                        sql.SQL("{0} = EXCLUDED.{0}").format(sql.Identifier(c)) for c in cambiar)
+                else:
+                    accion = sql.SQL("DO NOTHING")
+                tmp = self._cargar_temporal(cur, tabla, list(cols), grupo)
+                cur.execute(sql.SQL("INSERT INTO {} ({}) SELECT {} FROM {} ON CONFLICT ({}) ").format(
+                    sql.Identifier("public", tabla), lista, lista, tmp, sql.Identifier(clave)) + accion)
+                cur.execute(sql.SQL("DROP TABLE {}").format(tmp))
+
+    def actualizar(self, tabla, filas, clave):
+        from psycopg import sql
+        if not filas:
+            return
+        conocidas = self.columnas(tabla)
+        grupos: dict[tuple, list[dict]] = {}
+        for f in filas:
+            grupos.setdefault(tuple(comprobar_columnas(tabla, [f], conocidas)), []).append(f)
+        with self._db().transaction(), self._db().cursor() as cur:
+            for cols, grupo in grupos.items():
+                cambiar = [c for c in cols if c != clave]
+                if clave not in cols or not cambiar:
+                    raise AlmacenError(f"{tabla}: para actualizar hace falta la clave {clave} y alguna columna más")
+                tmp = self._cargar_temporal(cur, tabla, list(cols), sin_repetir(grupo, clave))
+                cur.execute(sql.SQL("UPDATE {} AS t SET {} FROM {} AS s WHERE t.{} = s.{}").format(
+                    sql.Identifier("public", tabla),
+                    sql.SQL(", ").join(sql.SQL("{0} = s.{0}").format(sql.Identifier(c)) for c in cambiar),
+                    tmp, sql.Identifier(clave), sql.Identifier(clave)))
+                cur.execute(sql.SQL("DROP TABLE {}").format(tmp))
+
+    def borrar(self, tabla, *, igual=None, en=None, todo=False):
+        from psycopg import sql
+        if not (igual or en or todo):
+            raise AlmacenError(f"Borrar toda la tabla {tabla} pide todo=True")
+        where, params = self._where(tabla, igual, en)
+        with self._db().transaction():
+            cur = self._db().execute(sql.SQL("DELETE FROM {}").format(sql.Identifier("public", tabla)) + where, params)
+            return cur.rowcount
+
+    @contextmanager
+    def transaccion(self) -> Iterator[None]:
+        with self._db().transaction():
+            yield
+
+    # ------------------------------------------------------------ Storage
+
+    def _sesion(self):
+        if self._storage is None or not self._clave:
+            raise AlmacenError("Faltan SUPABASE_URL y SUPABASE_SECRET_KEY para usar Storage (ver .env.example)")
+        if self._http is None:
+            import requests
+            self._http = requests.Session()
+            # Con una clave sb_secret_… el gateway cambia Authorization por el JWT de service_role; con la clave
+            # antigua (JWT) se usa tal cual. Las dos van en apikey.
+            self._http.headers.update({"apikey": self._clave, "Authorization": f"Bearer {self._clave}"})
+        return self._http
+
+    @staticmethod
+    def _url_clave(bucket: str, clave: str) -> str:
+        if bucket not in BUCKETS:
+            raise AlmacenError(f"No existe el bucket {bucket} (hay {', '.join(BUCKETS)})")
+        clave = clave.strip("/")
+        if not clave:
+            raise AlmacenError("Clave vacía")
+        return f"{quote(bucket)}/{quote(clave, safe='/')}"
+
+    def _pedir(self, metodo: str, url: str, **kw):
+        http = self._sesion()
+        for intento in range(5):
+            r = http.request(metodo, url, timeout=kw.pop("timeout", 300), **kw)
+            if r.status_code not in _RETRY:
+                return r
+            time.sleep(min(2.0 ** intento, 20.0))
+        return r
+
+    def subir(self, bucket, clave, origen, tipo=None):
+        tipo = tipo or mimetypes.guess_type(str(origen))[0] or "application/octet-stream"
+        data = Path(origen).read_bytes()
+        r = self._pedir("POST", f"{self._storage}/object/{self._url_clave(bucket, clave)}", data=data,
+                        headers={"Content-Type": tipo, "x-upsert": "true", "cache-control": "3600"})
+        if r.status_code >= 300:
+            raise AlmacenError(f"Storage no aceptó {bucket}/{clave}: {r.status_code} {r.text[:300]}")
+
+    def bajar(self, bucket, clave):
+        local = self.cache_dir / bucket / clave.strip("/")
+        if local.exists():
+            return local
+        local.parent.mkdir(parents=True, exist_ok=True)
+        r = self._pedir("GET", f"{self._storage}/object/{self._url_clave(bucket, clave)}", stream=True)
+        if r.status_code >= 300:
+            raise AlmacenError(f"No se pudo bajar {bucket}/{clave}: {r.status_code} {r.text[:300]}")
+        tmp = local.with_name(local.name + ".part")
+        with open(tmp, "wb") as f:
+            shutil.copyfileobj(r.raw, f)
+        tmp.replace(local)
+        return local
+
+    def listar(self, bucket, prefijo=""):
+        if bucket not in BUCKETS:
+            raise AlmacenError(f"No existe el bucket {bucket} (hay {', '.join(BUCKETS)})")
+        out: list[tuple[str, int]] = []
+        pendientes = [prefijo.strip("/")]
+        while pendientes:
+            carpeta = pendientes.pop()
+            offset = 0
+            while True:
+                r = self._pedir("POST", f"{self._storage}/object/list/{quote(bucket)}", json={
+                    "prefix": carpeta, "limit": 1000, "offset": offset,
+                    "sortBy": {"column": "name", "order": "asc"}})
+                if r.status_code >= 300:
+                    raise AlmacenError(f"No se pudo listar {bucket}/{carpeta}: {r.status_code} {r.text[:300]}")
+                items = r.json()
+                for it in items:
+                    ruta = f"{carpeta}/{it['name']}" if carpeta else it["name"]
+                    if it.get("id") is None:            # carpeta
+                        pendientes.append(ruta)
+                    elif it["name"] != _PLACEHOLDER:
+                        out.append((ruta, int((it.get("metadata") or {}).get("size") or 0)))
+                if len(items) < 1000:
+                    break
+                offset += len(items)
+        return sorted(out)
+
+    def borrar_ficheros(self, bucket, prefijo):
+        claves = [k for k, _ in self.listar(bucket, prefijo)]
+        for i in range(0, len(claves), 1000):
+            r = self._pedir("DELETE", f"{self._storage}/object/{quote(bucket)}", json={"prefixes": claves[i:i + 1000]})
+            if r.status_code >= 300:
+                raise AlmacenError(f"No se pudo borrar en {bucket}/{prefijo}: {r.status_code} {r.text[:300]}")
+        return len(claves)
+
+
+def _dumps(v) -> str:
+    return json.dumps(v, default=json_default, ensure_ascii=False)
+
+
+def _python(v):
+    """Escalares de numpy → Python (psycopg no los conoce) y tuplas → listas (arrays de Postgres)."""
+    if isinstance(v, tuple):
+        return [_python(x) for x in v]
+    if isinstance(v, list):
+        return [_python(x) for x in v]
+    if hasattr(v, "tolist") and getattr(v, "ndim", 0) > 0:      # array de numpy
+        return [_python(x) for x in v.tolist()]
+    if hasattr(v, "item") and not isinstance(v, (str, bytes)):  # escalar de numpy
+        return v.item()
+    return v
