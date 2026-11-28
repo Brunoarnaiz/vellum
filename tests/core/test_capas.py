@@ -166,6 +166,7 @@ def test_desglose_del_definitivo_en_extracted_fields(p):
             assert "no garantizado" not in (row["validation_note"] or "")
 
 
+@con_reales
 def test_cambio_del_ingeniero():
     r, m = load(REALES_DIR / "30V07_rev1")
     nueva, filas = apply_modification(
@@ -205,6 +206,7 @@ def test_obligatorios_sobre_lecturas_y_sobre_el_definitivo():
     assert any(x.startswith("NOZZLE:min3") for x in model_required_missing(m, REQ["STATIC_VESSEL"]))
 
 
+@con_reales
 def test_support_height_se_cumple_con_la_cota_de_la_base():
     """SUPPORT.height se cumple con SUPPORT.height, con axis_height (silletas) o con elevation_base (cota de la base
     del soporte, que con la TL inferior da la altura)."""
