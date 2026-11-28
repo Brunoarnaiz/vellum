@@ -39,7 +39,7 @@ dev = ["pytest>=8", "httpx"]
 where = ["src"]
 
 [tool.setuptools.package-data]
-vellum = ["**/*.yaml", "**/*.ids"]
+vellum = ["**/*.yaml", "**/*.ids", "**/*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
