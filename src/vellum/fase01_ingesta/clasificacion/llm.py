@@ -65,7 +65,6 @@ LLM_TOOL = {
                      "additionalProperties": False},
     "strict": True,
 }
-MODELS = {"haiku": "claude-haiku-5-5", "sonnet": "claude-sonnet-5-5"}
 
 
 def llm_item(data: dict, key: str) -> dict:
@@ -155,15 +154,16 @@ def _locate(evidence: str, evs: list[DocEvidence]) -> tuple[str | None, str | No
 
 
 class LlmClassifier:
-    """Claude por la API de Anthropic (credenciales del SDK: ANTHROPIC_API_KEY o un perfil de `ant auth login`).
+    """Claude por vellum.core.ia (la API de Anthropic con ANTHROPIC_API_KEY o el AI Gateway de Vercel).
 
     No se puede forzar la herramienta (Sonnet 5.5 rechaza tool_choice forzado): va con tool_choice auto, la
     herramienta en modo estricto y la instrucción explícita de usarla. Si no la usa, classify() falla y el equipo
     se decide solo con reglas."""
 
     def __init__(self, model_key: str | None = None, client=None):
+        from vellum.core import ia
         key = (model_key or os.environ.get("VELLUM_LLM_MODEL", "haiku")).lower()
-        self.endpoint = os.environ.get(f"VELLUM_LLM_{key.upper()}") or MODELS.get(key) or key
+        self.endpoint = ia.modelo(key)
         self.model_name = self.endpoint
         self._fixed_client = client            # para tests: objeto con messages.create
         self._sdk = None
@@ -172,8 +172,8 @@ class LlmClassifier:
         if self._fixed_client is not None:
             return self._fixed_client
         if self._sdk is None:
-            import anthropic
-            self._sdk = anthropic.Anthropic(max_retries=3, timeout=120)
+            from vellum.core import ia
+            self._sdk = ia.cliente(timeout=120)
         return self._sdk
 
     def classify(self, tag: str, evs: list[DocEvidence], images: list[bytes]) -> tuple[list[Proposal], dict, str]:
@@ -183,11 +183,12 @@ class LlmClassifier:
             content.append({"type": "image", "source": {"type": "base64", "media_type": "image/png",
                                                         "data": base64.b64encode(png).decode()}})
         content.append({"type": "text", "text": digest + "\n\nClasifica el equipo con la herramienta classify_equipment."})
-        # max_tokens holgado: el razonamiento adaptativo (activo por defecto en estos modelos) cuenta dentro del tope
+        from vellum.core import ia
+        # esfuerzo bajo y margen en max_tokens: el razonamiento cuenta dentro del tope
         r = self._client().messages.create(
-            model=self.endpoint, max_tokens=4096, system=LLM_SYSTEM, tools=[LLM_TOOL],
+            model=self.endpoint, max_tokens=8000, system=LLM_SYSTEM, tools=[LLM_TOOL],
             tool_choice={"type": "auto"},
-            messages=[{"role": "user", "content": content}])
+            messages=[{"role": "user", "content": content}], **ia.razonamiento_breve())
         block = next((b for b in r.content if getattr(b, "type", "") == "tool_use"), None)
         if block is None:
             raise RuntimeError(f"el modelo no devolvió etiquetas (stop_reason={r.stop_reason})")

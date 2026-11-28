@@ -34,7 +34,7 @@ AZURE_MIN_CONF = 0.5             # confianza mínima de una palabra de Document 
 VISION_DPI = 300                 # resolución del recorte de tabla que lee el modelo con visión
 VISION_MIN_DPI = 250             # por debajo (tabla muy ancha), se usa directamente el modelo de reserva
 VISION_MAX_ROWS = 20             # filas por recorte: tablas largas se leen por trozos
-VISION_MAX_TOKENS = 6000         # tope de la respuesta de cada recorte
+VISION_MAX_TOKENS = 16000        # tope de la respuesta de cada recorte (incluye el razonamiento del modelo)
 FONTFIX_PAGE_OK = 0.15           # ruta B: una página queda reparada si le quedan menos de un 15 % de palabras ilegibles
 
 # Storage
