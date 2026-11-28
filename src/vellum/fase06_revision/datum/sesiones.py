@@ -109,7 +109,7 @@ class Sesiones:
             "session_id": session_id, "messages": list(fila["messages"] or []) + nuevos,
             "tokens_in": int(fila["tokens_in"] or 0) + sum(int(m.get("tokens_in", 0)) for m in mensajes),
             "tokens_out": int(fila["tokens_out"] or 0) + sum(int(m.get("tokens_out", 0)) for m in mensajes),
-            "cost_usd": float(coste.quantize(Decimal("0.000001"))),
+            "cost_usd": coste.quantize(Decimal("0.000001")),          # numeric(12,6): Postgres no acepta float
             "model": next((m["model"] for m in reversed(mensajes) if m.get("model")), modelo or fila["model"]),
             "updated_at": ahora}], "session_id")
 
