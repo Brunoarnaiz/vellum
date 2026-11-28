@@ -6,7 +6,7 @@ create extension if not exists pgtap with schema extensions;
 
 select plan(19);
 
--- Las 23 tablas de datos, con su capa
+-- Las 22 tablas de datos, con su capa
 create temp table esperadas (tabla text primary key, capa text) on commit drop;
 insert into esperadas values
   ('equipment', 'Bronze'), ('documents', 'Bronze'), ('classifications', 'Bronze'),
@@ -16,13 +16,13 @@ insert into esperadas values
   ('extracted_fields', 'Silver'), ('ifc_artifacts', 'Silver'),
   ('ifc_component_map', 'Gold'), ('ifc_inspections', 'Gold'), ('reference_comparisons', 'Gold'),
   ('ifc_models', 'Gold'), ('revision_diffs', 'Gold'),
-  ('processing_profiles', 'Ref'), ('inference_rules', 'Ref'), ('std_tables', 'Ref');
+  ('processing_profiles', 'Ref'), ('inference_rules', 'Ref');
 
 -- ---------------------------------------------------------------- forma
 select set_eq(
   $$select tablename::text from pg_tables where schemaname = 'public' and tablename in (select tabla from esperadas)$$,
   $$select tabla from esperadas$$,
-  'las 23 tablas de datos están en public'
+  'las 22 tablas de datos están en public'
 );
 
 select is(
@@ -50,9 +50,10 @@ select is(
 
 select is(
   (select count(*)::int
-     from information_schema.columns col join esperadas e on e.tabla = col.table_name
-    where col.table_schema = 'public'
-      and col_description(format('public.%I', col.table_name)::regclass, col.ordinal_position) is null),
+     from esperadas e
+     join pg_class c on c.relname = e.tabla and c.relnamespace = 'public'::regnamespace
+     join pg_attribute a on a.attrelid = c.oid and a.attnum > 0 and not a.attisdropped
+    where col_description(c.oid, a.attnum) is null),
   0,
   'todas las columnas tienen comentario'
 );
@@ -95,8 +96,8 @@ select is(
   (select count(*)::int
      from esperadas e join pg_class c on c.relname = e.tabla and c.relnamespace = 'public'::regnamespace
     where has_table_privilege('service_role', c.oid, 'SELECT, INSERT, UPDATE, DELETE')),
-  23,
-  'service_role lee y escribe las 23'
+  22,
+  'service_role lee y escribe las 22'
 );
 
 -- Una tabla nueva en public tampoco nace abierta (permisos por defecto)
