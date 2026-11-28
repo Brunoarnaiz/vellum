@@ -39,9 +39,11 @@ class FakeClient:
     def __init__(self, replies: dict):
         self.replies = replies
         self.calls: list[tuple[str, list[int]]] = []
+        self.extra: list[dict] = []          # parámetros además del mensaje (razonamiento)
         self.messages = self
 
-    def create(self, model, max_tokens, messages):
+    def create(self, model, max_tokens, messages, **extra):
+        self.extra.append(extra)
         prompt = messages[0]["content"][1]["text"]
         assert messages[0]["content"][0]["source"]["media_type"] == "image/png"
         wanted = json.loads(re.search(r"de arriba abajo: (\[[^\]]*\])", prompt).group(1))
@@ -414,3 +416,11 @@ def test_etiqueta_de_la_consola(monkeypatch):
     monkeypatch.setattr(vision, "session_error", lambda: "sin sesión")
     label, err = _vision_label("haiku", "none")
     assert "Haiku a 300 ppp" in label and err == "sin sesión"
+
+
+def test_la_transcripcion_va_con_esfuerzo_bajo():
+    """Con el razonamiento por defecto de los modelos 5.5 la respuesta se cortaba en VISION_MAX_TOKENS."""
+    client = FakeClient({})
+    vision.TableVision(client=client).ask("anthropic/claude-haiku-5.5", b"png", [2, 2])
+    assert client.extra == [{"output_config": {"effort": "low"}}]
+    assert config.VISION_MAX_TOKENS >= 16000

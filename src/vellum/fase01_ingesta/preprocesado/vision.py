@@ -11,15 +11,14 @@ hay y cuántas celdas tiene cada una, se le dan, y la respuesta solo se acepta s
 - El modelo no da posiciones: cada texto se coloca en la caja de su celda, que sale de las líneas del plano.
 - «UNKNOWN» (el modelo no lo lee con seguridad) deja la celda sin valor: nunca se guarda como texto.
 
-Credenciales: las del SDK de Anthropic (ANTHROPIC_API_KEY en el entorno o en el .env, o un perfil de `ant auth
-login`). Los modelos se cambian con VELLUM_LLM_HAIKU y VELLUM_LLM_SONNET.
+Credenciales y modelos: vellum.core.ia (ANTHROPIC_API_KEY o el AI Gateway de Vercel con VERCEL_AI_GATEWAY). Los
+modelos se cambian con VELLUM_LLM_HAIKU y VELLUM_LLM_SONNET (VELLUM_LLM_SONNET=haiku: sin modelo de reserva).
 """
 
 from __future__ import annotations
 
 import base64
 import json
-import os
 import re
 import time
 from dataclasses import dataclass, field
@@ -31,8 +30,6 @@ from .. import config
 from ..tablas import MIN_ROW_H, Seg
 
 SOURCE = "CLAUDE_VISION"
-DEFAULT_MODEL = "claude-haiku-5-5"
-FALLBACK_MODEL = "claude-sonnet-5-5"
 UNKNOWN = "UNKNOWN"
 INK_DARK = 160        # gris por debajo del cual un píxel es letra (el rojo puro da 76, el azul 29)
 INK_MIN_PX = 6        # píxeles de letra mínimos para que una celda no esté vacía
@@ -254,8 +251,9 @@ class TableVision:
     source = SOURCE
 
     def __init__(self, model: str | None = None, fallback: str | None = None, client=None):
-        self.model = model or os.environ.get("VELLUM_LLM_HAIKU") or DEFAULT_MODEL
-        self.fallback = fallback or os.environ.get("VELLUM_LLM_SONNET") or FALLBACK_MODEL
+        from vellum.core import ia
+        self.model = model or ia.modelo("haiku")
+        self.fallback = fallback or ia.modelo("sonnet")
         self._fixed_client = client            # para tests: objeto con messages.create
         self._sdk = None
 
@@ -263,16 +261,18 @@ class TableVision:
         if self._fixed_client is not None:
             return self._fixed_client
         if self._sdk is None:
-            import anthropic
-            self._sdk = anthropic.Anthropic(max_retries=3, timeout=180)
+            from vellum.core import ia
+            self._sdk = ia.cliente(timeout=180)
         return self._sdk
 
     def ask(self, model: str, png: bytes, counts: list[int]) -> tuple[list[list[str]] | None, int, int]:
         content = [{"type": "image", "source": {"type": "base64", "media_type": "image/png",
                                                 "data": base64.b64encode(png).decode()}},
                    {"type": "text", "text": PROMPT.format(n=len(counts), counts=counts)}]
+        from vellum.core import ia
         r = self._client().messages.create(model=model, max_tokens=config.VISION_MAX_TOKENS,
-                                           messages=[{"role": "user", "content": content}])
+                                           messages=[{"role": "user", "content": content}],
+                                           **ia.razonamiento_breve())
         text = "".join(getattr(b, "text", "") for b in r.content if getattr(b, "type", "") == "text")
         usage = getattr(r, "usage", None)
         return parse_rows(text, counts), getattr(usage, "input_tokens", 0) or 0, getattr(usage, "output_tokens", 0) or 0
@@ -290,7 +290,7 @@ class TableVision:
         x0, x1 = min(r.cells[0][0] for r in rows), max(r.cells[-1][1] for r in rows)   # sin el margen
         dpi = min(float(config.VISION_DPI), config.TILE_MAX_PX / max(x1 - x0, 1.0) * 72.0)
         zoom = dpi / 72.0
-        models = [self.model, self.fallback] if dpi >= config.VISION_MIN_DPI else [self.fallback]
+        models = list(dict.fromkeys([self.model, self.fallback] if dpi >= config.VISION_MIN_DPI else [self.fallback]))
         for part in chunks(rows, config.TILE_MAX_PX / zoom - 8, config.VISION_MAX_ROWS):
             clip = pymupdf.Rect(x0 - 2, part[0].y0 - 2, x1 + 2, part[-1].y1 + 2) & page.rect
             pix = page.get_pixmap(clip=clip, matrix=pymupdf.Matrix(zoom, zoom), colorspace=pymupdf.csGRAY, alpha=False)
@@ -352,15 +352,8 @@ class TableVision:
 
 def session_error() -> str | None:
     """None si hay credenciales para llamar a los modelos (no hace ninguna llamada); si no, el motivo."""
-    try:
-        import anthropic
-    except ImportError:
-        return "falta el paquete anthropic (pip install -e '.[ia]')"
-    try:
-        anthropic.Anthropic()
-    except Exception as e:  # noqa: BLE001
-        return f"{type(e).__name__}: {e}"
-    return None
+    from vellum.core import ia
+    return ia.error_credenciales()
 
 
 def short_model(name: str) -> str:
