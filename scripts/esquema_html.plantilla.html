@@ -1,0 +1,654 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vellum · Esquema de datos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f4f3ee; --sheet:#ffffff; --ink:#151c26; --ink-2:#3c4654; --muted:#6b7380;
+  --line:#d9d6cb; --line-2:#ebe9e1; --grid:rgba(34,68,118,.07); --grid-2:rgba(34,68,118,.035);
+  --bronze:#a8571e; --bronze-tint:#f7e8db;
+  --silver:#3f5f80; --silver-tint:#e2eaf3;
+  --gold:#a8790a; --gold-tint:#fbf1d4;
+  --ref:#5d4f8f; --ref-tint:#ece9f6;
+  --ops:#0b7a68; --ops-tint:#dbf0ea;
+  --trace:#b4442f; --hum:#0b6b5c; --asis:#6e3d8f;
+  --display:"Barlow Condensed","Arial Narrow",sans-serif;
+  --sans:"IBM Plex Sans","Segoe UI",Ubuntu,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{
+  margin:0;background-color:var(--paper);color:var(--ink);font:15px/1.55 var(--sans);
+  background-image:
+    linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px),
+    linear-gradient(var(--grid-2) 1px,transparent 1px),linear-gradient(90deg,var(--grid-2) 1px,transparent 1px);
+  background-size:80px 80px,80px 80px,16px 16px,16px 16px;
+}
+code{font:500 .86em var(--mono);background:rgba(21,28,38,.06);padding:0 4px;border-radius:3px}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+.wrap.wide{max-width:1600px}
+
+/* ── Cajetín ── */
+.cajetin{margin:40px 0 0;background:var(--sheet);border:1.5px solid var(--ink);display:grid;
+  grid-template-columns:1fr minmax(0,440px);box-shadow:6px 6px 0 rgba(21,28,38,.08)}
+.caj-main{padding:26px 28px 24px;border-right:1.5px solid var(--ink)}
+.kicker{font:600 12px var(--display);letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
+.caj-main h1{font:700 64px/.95 var(--display);margin:10px 0 12px;text-transform:uppercase}
+.caj-main p{margin:0;color:var(--ink-2);max-width:62ch}
+.caj-grid{display:grid;grid-template-columns:1fr 1fr}
+.caj-cell{padding:10px 14px;border-bottom:1px solid var(--ink);border-right:1px solid var(--ink)}
+.caj-cell:nth-child(2n){border-right:0}
+.caj-cell:nth-last-child(-n+2){border-bottom:0}
+.caj-cell small{display:block;font:600 10.5px var(--display);letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+.caj-cell b{font:500 15px var(--mono)}
+
+/* ── Barra ── */
+.bar{position:sticky;top:0;z-index:20;margin-top:28px;background:rgba(244,243,238,.93);backdrop-filter:blur(6px);
+  border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;gap:8px 18px;align-items:center;padding-top:11px;padding-bottom:11px;flex-wrap:wrap}
+.bar nav{display:flex;gap:6px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 11px;border:1px solid var(--line);border-radius:999px;
+  background:var(--sheet);text-decoration:none;font:500 12.5px var(--mono);transition:border-color .15s,transform .15s}
+.chip:hover{border-color:var(--ink);transform:translateY(-1px)}
+.legend{display:flex;gap:6px 14px;flex-wrap:wrap;margin-left:auto;font:500 12px var(--mono);color:var(--ink-2)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:12px;height:12px;border-radius:3px;flex:none}
+.sw.bronze{background:var(--bronze)}.sw.silver{background:var(--silver)}.sw.gold{background:var(--gold)}.sw.ref{background:var(--ref)}
+
+/* ── Secciones ── */
+section{margin:56px 0}
+.sec-h{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;margin-bottom:6px}
+.sec-h h2{font:700 40px/1 var(--display);text-transform:uppercase;margin:0}
+.sec-h .kicker{font-size:13px}
+.lead{color:var(--ink-2);max-width:78ch;margin:4px 0 20px}
+
+/* ── Flujo ── */
+.mapa-hoja{background:var(--sheet);border:1.5px solid var(--ink);box-shadow:6px 6px 0 rgba(21,28,38,.07)}
+.mapa-ley{display:flex;flex-wrap:wrap;gap:8px 20px;padding:12px 18px;border-bottom:1.5px solid var(--ink);
+  font:500 12.5px var(--mono);color:var(--ink-2);align-items:center}
+.mapa-ley span{display:inline-flex;align-items:center;gap:7px}
+.mapa-ley svg{flex:none}
+.mapa-ley .hint{margin-left:auto;color:var(--muted)}
+.ley-ag{display:inline-block;width:18px;height:12px;border-radius:6px}
+.ley-ag.determinista{background:var(--ink)}.ley-ag.humano{background:var(--hum)}.ley-ag.asistente{background:var(--asis)}
+.ley-tb{display:inline-block;width:18px;height:12px;border:1.5px solid var(--ink);border-left:5px solid var(--silver);background:#fff}
+.mapa-scroll{overflow-x:auto}
+.flujo{position:relative;margin:0 auto}
+.flujo svg.lineas{position:absolute;inset:0;pointer-events:none;overflow:visible}
+.col-et{position:absolute;top:10px;font:600 10.5px var(--display);letter-spacing:.2em;text-transform:uppercase;color:var(--muted);text-align:center}
+.nodo{position:absolute;transition:opacity .18s,box-shadow .18s,transform .18s}
+.flujo.foco .nodo:not(.rel){opacity:.2}
+
+.tb{background:var(--sheet);border:1.5px solid var(--ink);padding:8px 11px 9px 15px;cursor:pointer;box-shadow:3px 3px 0 rgba(21,28,38,.07)}
+.tb::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px}
+.tb.bronze{background:linear-gradient(90deg,var(--bronze-tint),var(--sheet) 62%)}.tb.bronze::before{background:var(--bronze)}
+.tb.silver{background:linear-gradient(90deg,var(--silver-tint),var(--sheet) 62%)}.tb.silver::before{background:var(--silver)}
+.tb.gold{background:linear-gradient(90deg,var(--gold-tint),var(--sheet) 62%)}.tb.gold::before{background:var(--gold)}
+.tb.ref{background:linear-gradient(90deg,var(--ref-tint),var(--sheet) 62%)}.tb.ref::before{background:var(--ref)}
+.tb b{display:block;font:600 13.5px var(--mono);letter-spacing:-.01em;padding-right:22px;word-break:break-word}
+.tb .corta{display:block;font-size:12.5px;line-height:1.35;color:var(--ink-2);margin-top:2px}
+.tb .n{position:absolute;right:8px;top:8px;font:500 10.5px var(--mono);color:var(--muted)}
+.tb .eng{display:inline-block;margin-top:6px;font:600 10px var(--mono);padding:0 6px;border:1px solid var(--ink);border-radius:3px}
+.tb:hover,.alm-fila:hover{box-shadow:5px 5px 0 rgba(21,28,38,.16);transform:translate(-1px,-1px)}
+
+.ag{color:#fff;border-radius:14px;padding:10px 14px 11px;cursor:pointer;box-shadow:4px 4px 0 rgba(21,28,38,.18)}
+.ag.determinista{background:var(--ink)}.ag.humano{background:var(--hum)}.ag.asistente{background:var(--asis)}
+.ag:hover{transform:translate(-1px,-1px);box-shadow:6px 6px 0 rgba(21,28,38,.24)}
+.ag .cab{display:flex;align-items:center;gap:8px;font:600 10px var(--display);letter-spacing:.18em;text-transform:uppercase;opacity:.8}
+.ag .fase{font:700 11px var(--mono);letter-spacing:0;background:#fff;color:var(--ink);padding:0 6px;border-radius:3px;opacity:1}
+.ag h4{margin:3px 0 3px;font:700 21px/1.05 var(--display);text-transform:uppercase;letter-spacing:.01em}
+.ag p{margin:0;font-size:12.5px;line-height:1.38;opacity:.88}
+.ag .chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px}
+.ag .chip-a{font:500 10.5px var(--mono);padding:0 6px;border-radius:3px;border:1px solid rgba(255,255,255,.4);white-space:nowrap}
+.ag .chip-a i{font-style:normal;opacity:.65}
+.ag .corre{margin-top:7px;font:500 10.5px var(--mono);opacity:.6}
+
+.alm{background:repeating-linear-gradient(135deg,#f6f8fb,#f6f8fb 8px,#eef2f7 8px,#eef2f7 16px);border:1.5px solid var(--silver);
+  padding:10px 10px 12px;display:flex;flex-direction:column;gap:8px}
+.alm-h{padding:0 4px 4px;border-bottom:1.5px solid var(--silver)}
+.alm-h b{font:700 19px/1.05 var(--display);text-transform:uppercase;color:var(--silver)}
+.alm-h span{display:block;font:500 11.5px var(--mono);color:var(--ink-2)}
+.alm-fila{position:relative;background:#fff;border:1.5px solid var(--ink);padding:6px 9px 6px 13px;cursor:pointer;transition:box-shadow .18s,transform .18s}
+.alm-fila::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--silver)}
+.alm-fila b{display:block;font:600 12.5px var(--mono)}
+.alm-fila span{display:block;font-size:12px;color:var(--ink-2);line-height:1.3}
+.alm-fila .n{position:absolute;right:7px;top:6px;font:500 10px var(--mono);color:var(--muted)}
+
+.ini{border:1.5px dashed var(--ink);border-radius:999px;padding:9px 18px;text-align:center;background:var(--paper)}
+.ini b{display:block;font:700 18px var(--display);text-transform:uppercase}
+.ini span{font-size:12px;color:var(--ink-2)}
+
+path.l{fill:none;transition:opacity .18s,stroke-width .18s}
+path.l.lee{stroke:#9aa1ab;stroke-width:1.5}
+path.l.escribe{stroke:var(--ink);stroke-width:1.7}
+path.l.ciclo{stroke:var(--trace);stroke-width:1.8;stroke-dasharray:6 4}
+.flujo.foco path.l{opacity:.07}
+.flujo.foco path.l.on{opacity:1;stroke-width:2.6}
+text.lt{font:600 11px var(--mono);fill:var(--trace);paint-order:stroke;stroke:#fff;stroke-width:5px}
+.flujo.foco text.lt:not(.on){opacity:.1}
+
+.storage{border-top:1.5px solid var(--ink);padding:14px 18px 16px}
+.storage h4{margin:0 0 10px;font:700 15px var(--display);letter-spacing:.14em;text-transform:uppercase}
+.buckets{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.bucket{border:1.5px dashed var(--ink-2);padding:8px 11px}
+.bucket b{font:600 13.5px var(--mono)}
+.bucket .lock{font:600 10px var(--mono);color:var(--muted);margin-left:6px}
+.bucket p{margin:2px 0 6px;font-size:12.5px;color:var(--ink-2)}
+.bucket .tabs{display:flex;flex-wrap:wrap;gap:4px}
+
+/* ── Ingeniero ── */
+.paso{display:grid;grid-template-columns:88px 1fr;gap:0 22px;margin:34px 0}
+.paso-n{font:700 72px/.85 var(--display);color:var(--ink);opacity:.9}
+.paso h3{font:700 26px/1.05 var(--display);text-transform:uppercase;margin:4px 0 2px}
+.paso > div > p{margin:0 0 14px;color:var(--ink-2)}
+.cards{display:grid;gap:18px}
+.card{background:var(--sheet);border:1.5px solid var(--ink);box-shadow:6px 6px 0 rgba(21,28,38,.07)}
+.card-h{position:relative;padding:14px 18px 12px 22px;border-bottom:1.5px solid var(--ink);display:grid;
+  grid-template-columns:1fr auto;gap:4px 14px}
+.card-h::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px}
+.card.bronze .card-h{background:linear-gradient(90deg,var(--bronze-tint),var(--sheet) 70%)}
+.card.silver .card-h{background:linear-gradient(90deg,var(--silver-tint),var(--sheet) 70%)}
+.card.gold .card-h{background:linear-gradient(90deg,var(--gold-tint),var(--sheet) 70%)}
+.card.ref .card-h{background:linear-gradient(90deg,var(--ref-tint),var(--sheet) 70%)}
+.card.bronze .card-h::before{background:var(--bronze)}.card.silver .card-h::before{background:var(--silver)}
+.card.gold .card-h::before{background:var(--gold)}.card.ref .card-h::before{background:var(--ref)}
+.card-h h4{margin:0;font:600 20px var(--mono)}
+.badge{font:700 10.5px var(--display);letter-spacing:.2em;padding:3px 9px;border-radius:4px;color:#fff;align-self:start}
+.card.bronze .badge{background:var(--bronze)}.card.silver .badge{background:var(--silver)}
+.card.gold .badge{background:var(--gold)}.card.ref .badge{background:var(--ref)}
+.card-h p{grid-column:1/-1;margin:0;color:var(--ink-2);font-size:14.5px}
+.tabla-scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font:600 10.5px var(--display);letter-spacing:.18em;text-transform:uppercase;color:var(--muted);
+  padding:8px 14px;border-bottom:1px solid var(--line)}
+td{padding:7px 14px;border-bottom:1px solid var(--line-2);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td.col{white-space:nowrap}
+td.col code{background:none;padding:0;font-weight:600;font-size:13.5px}
+td.ty{white-space:nowrap}
+.t{display:inline-block;font:500 11px var(--mono);padding:1px 7px;border-radius:4px;border:1px solid}
+.t-str{color:#4a5260;border-color:#d5d8de;background:#f5f6f8}
+.t-num{color:#1d5a99;border-color:#c8dbef;background:#eef5fc}
+.t-ts{color:#7a3f9a;border-color:#e2d0ec;background:#f8f1fb}
+.t-bool{color:#2f7a35;border-color:#cfe6d1;background:#f0f8f1}
+.t-cx{color:#8a5a00;border-color:#efdcb4;background:#fdf6e7}
+.req{font:700 10px var(--mono);color:var(--trace);margin-left:6px}
+.pk{font:700 10px var(--mono);padding:1px 5px;border-radius:3px;background:var(--ink);color:#fff;margin-left:6px}
+tr.sub td{background:#fbfaf6;font-size:13px}
+tr.sub td.col{padding-left:32px}
+tr.sub td.col code{font-weight:500;font-size:12.5px}
+.ref-l{font:500 12px var(--mono);text-decoration:none;border:1px dashed currentColor;padding:0 5px;border-radius:4px;white-space:nowrap;color:var(--silver)}
+details.tecnicas{border-top:1px solid var(--line);padding:9px 18px 11px;font-size:13px;color:var(--muted)}
+details.tecnicas summary{cursor:pointer;font:600 11px var(--display);letter-spacing:.16em;text-transform:uppercase}
+details.tecnicas div{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+
+/* ── Pendiente ── */
+.pend{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.pend article{border:1.5px dashed var(--ink-2);padding:14px 16px;background:rgba(255,255,255,.5)}
+.pend h4{margin:0 0 4px;font:600 15px var(--mono)}
+.pend p{margin:0 0 10px;color:var(--ink-2);font-size:14px}
+.pend div{display:flex;flex-wrap:wrap;gap:5px}
+
+/* ── Panel lateral ── */
+.panel{position:fixed;top:0;right:0;bottom:0;width:min(480px,100vw);background:var(--sheet);border-left:1.5px solid var(--ink);
+  box-shadow:-10px 0 30px rgba(21,28,38,.12);transform:translateX(105%);transition:transform .22s ease;z-index:40;
+  display:flex;flex-direction:column}
+.panel.abierto{transform:none}
+.panel-h{position:relative;padding:18px 20px 14px 24px;border-bottom:1.5px solid var(--ink)}
+.panel-h::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--c,var(--ink))}
+.panel-h h4{margin:4px 0 6px;font:600 22px var(--mono)}
+.panel-h p{margin:0;color:var(--ink-2);font-size:14px}
+.panel-x{position:absolute;right:12px;top:12px;border:1.5px solid var(--ink);background:var(--sheet);font:600 14px var(--mono);
+  width:30px;height:30px;cursor:pointer}
+.panel-b{overflow:auto;padding:12px 20px 30px}
+.panel-b h5{font:600 10.5px var(--display);letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin:16px 0 6px}
+.panel-b .rels{display:flex;flex-wrap:wrap;gap:5px}
+.pc{border-bottom:1px solid var(--line-2);padding:7px 0}
+.pc .top{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.pc .top code{background:none;padding:0;font-weight:600}
+.pc p{margin:2px 0 0;font-size:13px;color:var(--ink-2);white-space:pre-line}
+button.rl{font:500 12px var(--mono);border:1px dashed var(--ink-2);background:none;border-radius:4px;padding:1px 6px;cursor:pointer}
+.velo{position:fixed;inset:0;background:rgba(21,28,38,.18);opacity:0;pointer-events:none;transition:opacity .2s;z-index:39}
+.velo.on{opacity:1;pointer-events:auto}
+
+footer{margin:60px 0 40px;padding-top:14px;border-top:1.5px solid var(--ink);font:500 12.5px var(--mono);color:var(--muted)}
+
+@media (max-width:820px){
+  .cajetin{grid-template-columns:1fr}
+  .caj-main{border-right:0;border-bottom:1.5px solid var(--ink)}
+  .caj-main h1{font-size:46px}
+  .legend{margin-left:0}
+  .paso{grid-template-columns:1fr}
+  .paso-n{font-size:52px}
+  .mapa-ley .hint{margin-left:0}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="cajetin">
+    <div class="caj-main">
+      <div class="kicker">Vellum · base de datos</div>
+      <h1>Esquema de datos</h1>
+      <p>De un plano GA en PDF a un IFC que sabe de dónde viene cada dato. Arriba, el mapa de cómo se conectan las
+        tablas; abajo, solo las que usa el ingeniero de planos, con las columnas que le importan.</p>
+    </div>
+    <div class="caj-grid" id="cajetin"></div>
+  </header>
+</div>
+
+<div class="bar">
+  <div class="wrap wide">
+    <nav>
+      <a class="chip" href="#mapa">↳ mapa</a>
+      <a class="chip" href="#ingeniero">↳ para el ingeniero</a>
+      <a class="chip" href="#pendiente">↳ pendiente</a>
+    </nav>
+    <div class="legend">
+      <span><i class="sw ref"></i>Ref · catálogos</span>
+      <span><i class="sw bronze"></i>Bronze · entrada</span>
+      <span><i class="sw silver"></i>Silver · lectura y JSON</span>
+      <span><i class="sw gold"></i>Gold · publicado</span>
+    </div>
+  </div>
+</div>
+
+<div class="wrap wide">
+  <section id="mapa">
+    <div class="sec-h"><h2>El flujo</h2><span class="kicker">quién lee y quién escribe cada tabla</span></div>
+    <p class="lead">De arriba abajo, el camino de un plano. Las cajas oscuras son los agentes (los procesos que hacen
+      el trabajo), entre la tabla de la que leen y la tabla en la que escriben. A la derecha, la lectura del plano: la
+      escribe el preprocesado y la leen cuatro agentes. A la izquierda, los catálogos; abajo a la derecha, quien revisa. Pasa el ratón
+      por una caja para seguir sus flechas; púlsala para ver qué hace o todas sus columnas.</p>
+    <div class="mapa-hoja">
+      <div class="mapa-ley">
+        <span><i class="ley-ag determinista"></i>agente · código</span>
+        <span><i class="ley-ag humano"></i>humano</span>
+        <span><i class="ley-ag asistente"></i>asistente IA</span>
+        <span><i class="ley-tb"></i>tabla (color de capa)</span>
+        <span><svg width="34" height="10"><path d="M2 5H28" stroke="#9aa1ab" stroke-width="1.6" fill="none" marker-end="url(#m-lee)"/></svg>lee</span>
+        <span><svg width="34" height="10"><path d="M2 5H28" stroke="#151c26" stroke-width="1.7" fill="none" marker-end="url(#m-esc)"/></svg>escribe</span>
+        <span><svg width="34" height="10"><path d="M2 5H28" stroke="#b4442f" stroke-width="1.8" stroke-dasharray="6 4" fill="none" marker-end="url(#m-cic)"/></svg>ciclo de revisión</span>
+        <span class="hint">desliza para ver todo →</span>
+      </div>
+      <div class="mapa-scroll">
+        <div class="flujo" id="flujo">
+          <svg class="lineas" id="lineas">
+            <defs>
+              <marker id="m-lee" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9aa1ab"/></marker>
+              <marker id="m-esc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#151c26"/></marker>
+              <marker id="m-cic" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b4442f"/></marker>
+            </defs>
+          </svg>
+        </div>
+      </div>
+      <div class="storage">
+        <h4>Storage · los ficheros</h4>
+        <div class="buckets" id="buckets"></div>
+      </div>
+    </div>
+  </section>
+
+  
+<section id="ingeniero">
+    <div class="sec-h"><h2>Para el ingeniero</h2><span class="kicker">las tablas que usa la empresa, en el orden en que las usa</span></div>
+    <p class="lead">Solo las columnas que le dicen algo a quien revisa planos. Las técnicas (identificadores internos,
+      hashes, versiones del motor) quedan plegadas al final de cada tabla.</p>
+    <div id="pasos"></div>
+  </section>
+
+  <section id="pendiente">
+    <div class="sec-h"><h2>Pendiente</h2><span class="kicker">todavía no existe en la base</span></div>
+    <div class="pend" id="pend"></div>
+  </section>
+
+  <footer id="pie"></footer>
+</div>
+
+<div class="velo" id="velo"></div>
+<aside class="panel" id="panel" aria-hidden="true">
+  <div class="panel-h" id="panel-h"></div>
+  <div class="panel-b" id="panel-b"></div>
+</aside>
+
+<script>
+const D = /*__DATOS__*/null;
+(function () {
+  const $ = (s, r = document) => r.querySelector(s);
+  const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+  const T = D.tablas;
+  const nombres = Object.keys(T);
+  const capaNombre = {bronze: 'BRONZE', silver: 'SILVER', gold: 'GOLD', ref: 'REF'};
+  const enIngeniero = new Set(D.ingeniero.flatMap(p => p.tablas.map(t => t.nombre)));
+  const citadaPor = {};
+  nombres.forEach(n => T[n].fks.forEach(fk => { (citadaPor[fk.a] ||= []).push({de: n, cols: fk.cols}); }));
+
+  // ── formato de comentarios: valores en mayúsculas y nombres de tabla o columna como código
+  const SIGLAS = new Set(['TAG', 'IFC', 'IFC4', 'JSON', 'PDF', 'OCR', 'HDM', 'VESOR', 'LLM', 'ASME', 'API', 'RLS', 'SQL',
+    'MCP', 'UUID', 'PNG', 'GA', 'TL', 'BCF', 'IDS', 'ISO', 'DN', 'NPS', 'HOLD', 'TBD', 'ID', 'BTL', 'EN', 'ES', 'DE', 'NL',
+    'TL-TL', 'SHA', 'KPI', 'PASS', 'FAIL']);
+  const cols = new Set(nombres.flatMap(n => T[n].columnas.map(c => c.nombre)));
+  function fmt(texto) {
+    const enumera = texto.includes(' · ');
+    let out = '', last = 0;
+    const rx = /→\s*([a-z_]+)|[A-Za-z_][A-Za-z0-9_]*/g;
+    let m;
+    while ((m = rx.exec(texto))) {
+      out += esc(texto.slice(last, m.index));
+      last = rx.lastIndex;
+      const w = m[0];
+      if (m[1] !== undefined) {
+        out += T[m[1]] ? `<a class="ref-l" href="#" data-t="${m[1]}">→ ${m[1]}</a>` : esc(w);
+      } else if (T[w]) {
+        out += `<a class="ref-l" href="#" data-t="${w}">${w}</a>`;
+      } else if (/^[A-Z][A-Z0-9]*(_[A-Z0-9]+)+$/.test(w) || (enumera && /^[A-Z][A-Z0-9]{2,}$/.test(w) && !SIGLAS.has(w))) {
+        out += `<code>${w}</code>`;
+      } else if (/^[a-z]+(_[a-z0-9]+)+$/.test(w) && cols.has(w)) {
+        out += `<code>${w}</code>`;
+      } else out += esc(w);
+    }
+    return out + esc(texto.slice(last));
+  }
+  function tipo(t) {
+    if (/\[\]$/.test(t)) return ['lista', 't-cx'];
+    if (t === 'jsonb') return ['JSON', 't-cx'];
+    if (/timestamp|date/.test(t)) return ['fecha', 't-ts'];
+    if (t === 'boolean') return ['sí / no', 't-bool'];
+    if (/int|double|numeric|real/.test(t)) return ['número', 't-num'];
+    return ['texto', 't-str'];
+  }
+  const tipoChip = t => { const [l, c] = tipo(t); return `<span class="t ${c}" title="${esc(t)}">${l}</span>`; };
+
+  // ── cajetín
+  const nCols = nombres.reduce((s, n) => s + T[n].columnas.length, 0);
+  const nFks = nombres.reduce((s, n) => s + T[n].fks.length, 0);
+  $('#cajetin').innerHTML = [
+    ['Motor', `Postgres ${D.postgres}`], ['Esquema', 'public'],
+    ['Tablas', nombres.length], ['Columnas', nCols],
+    ['Claves foráneas', nFks], ['Buckets', D.buckets.length],
+    ['Migraciones', D.migraciones.length], ['Generado', D.generado],
+  ].map(([k, v]) => `<div class="caj-cell"><small>${k}</small><b>${esc(v)}</b></div>`).join('');
+
+  // ── flujo: nodos
+  const F = D.flujo;
+  const flujo = $('#flujo');
+  const COLS = {L: 0, c1: 1, c2: 2, c3: 3, R: 4}, ANCHO_COL = 250, HUECO_COL = 44, PAD = 26, HUECO_FILA = 44;
+  const anchoLienzo = PAD * 2 + 5 * ANCHO_COL + 4 * HUECO_COL;
+  flujo.style.width = anchoLienzo + 'px';
+  const xCol = c => PAD + COLS[c] * (ANCHO_COL + HUECO_COL);
+  const nodos = {};   // id -> {el, col, fila, ancho}
+  function poner(id, html, col, fila, ancho, clase) {
+    const el = document.createElement('div');
+    el.className = 'nodo ' + clase;
+    el.dataset.id = id;
+    el.innerHTML = html;
+    el.style.left = (xCol(col) + (ANCHO_COL - ancho) / 2) + 'px';
+    el.style.width = ancho + 'px';
+    el.tabIndex = 0;
+    flujo.appendChild(el);
+    nodos[id] = {el, col, fila, ancho};
+  }
+  [['L', 'catálogos'], ['c2', 'camino principal'], ['R', 'lectura del plano · revisión']].forEach(([c, t]) => {
+    const e = document.createElement('div');
+    e.className = 'col-et'; e.textContent = t;
+    e.style.left = xCol(c) + 'px'; e.style.width = ANCHO_COL + 'px';
+    flujo.appendChild(e);
+  });
+  poner(F.inicio.id, `<b>${esc(F.inicio.titulo)}</b><span>${esc(F.inicio.texto)}</span>`, F.inicio.col, F.inicio.fila, 230, 'ini');
+  F.tablas.forEach(t => {
+    const tb = T[t.id];
+    poner(t.id, `<span class="n">${tb.columnas.length}</span><b>${t.id}</b><span class="corta">${esc(t.corta)}</span>` +
+      (enIngeniero.has(t.id) ? '<span class="eng">para el ingeniero ↓</span>' : ''), t.col, t.fila, 222, 'tb ' + tb.capa);
+  });
+  const A = F.almacen;
+  poner(A.id, `<div class="alm-h"><b>${esc(A.titulo)}</b><span>${esc(A.texto)}</span></div>` +
+    A.tablas.map(t => `<div class="alm-fila" data-t="${t.id}"><span class="n">${T[t.id].columnas.length}</span><b>${t.id}</b><span>${esc(t.corta)}</span></div>`).join(''),
+    A.col, A.desde, 236, 'alm');
+  const claseNombre = {determinista: 'código', humano: 'humano', asistente: 'asistente IA'};
+  F.agentes.forEach(a => {
+    const chips = [
+      ...(a.consulta || []).map(n => `<span class="chip-a"><i>consulta</i> ${n}</span>`),
+      ...(a.actualiza || []).map(n => `<span class="chip-a"><i>actualiza</i> ${n}</span>`),
+      ...(a.etiquetas || []).map(e => `<span class="chip-a">${esc(e)}</span>`),
+    ];
+    poner(a.id, `<div class="cab"><span class="fase">${a.fase}</span>${claseNombre[a.clase]}</div><h4>${esc(a.nombre)}</h4>
+      <p>${esc(a.texto)}</p>${chips.length ? `<div class="chips">${chips.join('')}</div>` : ''}<div class="corre">${esc(a.corre)}</div>`,
+      a.col, a.fila, 250, 'ag ' + a.clase);
+  });
+
+  // ── flujo: aristas
+  const aristas = [];
+  F.agentes.forEach(a => {
+    (a.lee || []).forEach(n => aristas.push({de: n, a: a.id, tipo: 'lee'}));
+    (a.escribe || []).forEach(n => aristas.push({de: a.id, a: n, tipo: 'escribe'}));
+    (a.ciclo || []).forEach(n => aristas.push({de: a.id, a: n, tipo: 'ciclo',
+      texto: n === 'modified_extractions' ? 'nueva versión' : 'propone regla'}));
+  });
+  const lados = {};
+  F.lados.forEach(l => { lados[l.de + '>' + l.a] = [l.sale, l.entra]; });
+
+  const svg = $('#lineas');
+  const NS = 'http://www.w3.org/2000/svg';
+  const DIR = {right: [1, 0], left: [-1, 0], top: [0, -1], bottom: [0, 1]};
+  function colocar() {
+    // altura de cada fila = la caja más alta de esa fila (el almacén ocupa varias y no cuenta)
+    const filas = Math.max(...Object.values(nodos).map(n => n.fila)) + 1;
+    const alto = Array(filas).fill(0);
+    Object.entries(nodos).forEach(([id, n]) => { if (id !== A.id) alto[n.fila] = Math.max(alto[n.fila], n.el.offsetHeight); });
+    const top = [PAD + 24];
+    for (let i = 1; i < filas; i++) top[i] = top[i - 1] + alto[i - 1] + (alto[i - 1] ? HUECO_FILA : 0);
+    Object.entries(nodos).forEach(([id, n]) => { n.el.style.top = top[n.fila] + 'px'; });
+    nodos[A.id].el.style.minHeight = (top[A.hasta] + alto[A.hasta] - top[A.desde]) + 'px';
+    const altoTotal = top[filas - 1] + alto[filas - 1] + PAD;
+    flujo.style.height = altoTotal + 'px';
+    svg.setAttribute('width', anchoLienzo); svg.setAttribute('height', altoTotal);
+  }
+  const caja = id => { const e = nodos[id].el; return {x: e.offsetLeft, y: e.offsetTop, w: e.offsetWidth, h: e.offsetHeight}; };
+  function elegirLados(r, S, Tt) {
+    if (lados[r.de + '>' + r.a]) return lados[r.de + '>' + r.a];
+    if (r.de === A.id) return ['left', 'right'];
+    if (r.a === A.id) return ['right', 'left'];
+    const cs = S.x + S.w / 2, ct = Tt.x + Tt.w / 2;
+    if (Tt.y >= S.y + S.h - 2) return Math.abs(cs - ct) < 60 ? ['bottom', 'top'] : [ct > cs ? 'right' : 'left', 'top'];
+    if (S.y >= Tt.y + Tt.h - 2) return Math.abs(cs - ct) < 60 ? ['top', 'bottom'] : [ct > cs ? 'right' : 'left', 'bottom'];
+    return ct > cs ? ['right', 'left'] : ['left', 'right'];
+  }
+  function punto(B, lado, f) {
+    if (lado === 'right') return [B.x + B.w, B.y + B.h * f];
+    if (lado === 'left') return [B.x, B.y + B.h * f];
+    if (lado === 'top') return [B.x + B.w * f, B.y];
+    return [B.x + B.w * f, B.y + B.h];
+  }
+  function dibujar() {
+    colocar();
+    svg.querySelectorAll('path.l, text.lt').forEach(e => e.remove());
+    const plan = aristas.map(r => {
+      const S = caja(r.de), Tt = caja(r.a);
+      const [ls, lt] = elegirLados(r, S, Tt);
+      return {r, S, Tt, ls, lt};
+    });
+    // reparto de anclajes por lado, ordenados por la posición del otro extremo para no cruzar
+    const grupos = {};
+    plan.forEach(p => {
+      (grupos[p.r.de + '|' + p.ls] ||= []).push({p, extremo: 'S', otro: p.Tt});
+      (grupos[p.r.a + '|' + p.lt] ||= []).push({p, extremo: 'T', otro: p.S});
+    });
+    Object.entries(grupos).forEach(([k, lista]) => {
+      const lado = k.split('|')[1], vertical = lado === 'left' || lado === 'right';
+      lista.sort((u, v) => vertical ? (u.otro.y + u.otro.h / 2) - (v.otro.y + v.otro.h / 2)
+                                    : (u.otro.x + u.otro.w / 2) - (v.otro.x + v.otro.w / 2));
+      lista.forEach((it, i) => { it.p['f' + it.extremo] = (i + 1) / (lista.length + 1); });
+    });
+    plan.forEach(p => {
+      const {r, S, Tt, ls, lt} = p;
+      let [sx, sy] = punto(S, ls, p.fS), [ex, ey] = punto(Tt, lt, p.fT);
+      // el almacén es alto: la flecha entra o sale a la altura del agente
+      if (r.de === A.id) sy = Math.min(Math.max(ey, S.y + 40), S.y + S.h - 20);
+      if (r.a === A.id) ey = Math.min(Math.max(sy, Tt.y + 40), Tt.y + Tt.h - 20);
+      const dist = Math.hypot(ex - sx, ey - sy), k = Math.max(28, Math.min(140, dist / 2.4));
+      const [dsx, dsy] = DIR[ls], [dex, dey] = DIR[lt];
+      const d = `M${sx},${sy} C${sx + dsx * k},${sy + dsy * k} ${ex + dex * k},${ey + dey * k} ${ex},${ey}`;
+      const path = document.createElementNS(NS, 'path');
+      path.setAttribute('d', d);
+      path.setAttribute('class', 'l ' + r.tipo);
+      path.setAttribute('marker-end', {lee: 'url(#m-lee)', escribe: 'url(#m-esc)', ciclo: 'url(#m-cic)'}[r.tipo]);
+      path.dataset.de = r.de; path.dataset.a = r.a;
+      const tt = document.createElementNS(NS, 'title');
+      tt.textContent = `${r.de} ${r.tipo === 'lee' ? '→ lo lee' : '→ escribe en'} ${r.a}`;
+      path.appendChild(tt);
+      svg.appendChild(path);
+      if (r.texto) {
+        const len = path.getTotalLength(), m = path.getPointAtLength(len * .5);
+        const t = document.createElementNS(NS, 'text');
+        t.setAttribute('class', 'lt'); t.setAttribute('x', m.x); t.setAttribute('y', m.y - 6);
+        t.setAttribute('text-anchor', 'middle'); t.textContent = r.texto;
+        t.dataset.de = r.de; t.dataset.a = r.a;
+        svg.appendChild(t);
+      }
+    });
+  }
+
+  // ── foco al pasar el ratón
+  function foco(id) {
+    if (!id) { flujo.classList.remove('foco'); flujo.querySelectorAll('.rel,.on').forEach(e => e.classList.remove('rel', 'on')); return; }
+    flujo.classList.add('foco');
+    const rel = new Set([id]);
+    svg.querySelectorAll('path.l, text.lt').forEach(p => {
+      const on = p.dataset.de === id || p.dataset.a === id;
+      p.classList.toggle('on', on);
+      if (on) { rel.add(p.dataset.de); rel.add(p.dataset.a); }
+    });
+    flujo.querySelectorAll('.nodo').forEach(n => n.classList.toggle('rel', rel.has(n.dataset.id)));
+  }
+  flujo.addEventListener('mouseover', e => { const n = e.target.closest('.nodo'); if (n) foco(n.dataset.id); });
+  flujo.addEventListener('mouseleave', () => foco(null));
+  flujo.addEventListener('focusin', e => { const n = e.target.closest('.nodo'); if (n) foco(n.dataset.id); });
+  flujo.addEventListener('focusout', () => foco(null));
+
+  // ── buckets
+  $('#buckets').innerHTML = D.buckets.map(b => `<div class="bucket">
+      <b>${b.id}</b><span class="lock">${b.publico ? 'público' : 'privado'}</span><p>${esc(b.texto)}</p>
+      <div class="tabs">${b.tablas.map(t => `<button class="rl" data-t="${t}">${t}</button>`).join('')}</div></div>`).join('');
+
+  // ── para el ingeniero
+  const filaCol = (c, pk) => `<tr><td class="col"><code>${c.nombre}</code>${pk ? '<span class="pk">PK</span>' : ''}${c.obligatoria && !pk ? '<span class="req" title="obligatoria">●</span>' : ''}</td>
+    <td class="ty">${tipoChip(c.tipo)}</td><td>${fmt(c.comentario)}</td></tr>`;
+  $('#pasos').innerHTML = D.ingeniero.map(p => `<div class="paso"><div class="paso-n">${p.paso}</div><div>
+      <h3>${p.titulo}</h3><p>${esc(p.texto)}</p>
+      <div class="cards">${p.tablas.map(t => {
+        const tb = T[t.nombre];
+        const elegidas = t.columnas.map(n => tb.columnas.find(c => c.nombre === n));
+        const resto = tb.columnas.filter(c => !t.columnas.includes(c.nombre));
+        const filas = elegidas.map(c => {
+          const desglosada = t.nombre === 'extracted_fields' && c.nombre === 'fields';
+          let h = filaCol(desglosada ? {...c, comentario: 'Un elemento por campo de la versión. Lo que importa de cada uno:'} : c,
+                          tb.pk.includes(c.nombre));
+          if (desglosada)
+            h += D.campos_fields.map(([k, d]) => `<tr class="sub"><td class="col">${k.split(' · ').map(x => `<code>${x}</code>`).join(' · ')}</td><td></td><td>${fmt(d)}</td></tr>`).join('');
+          return h;
+        }).join('');
+        return `<article class="card ${tb.capa}" id="t-${t.nombre}">
+          <div class="card-h"><h4>${t.nombre}</h4><span class="badge">${capaNombre[tb.capa] || ''}</span><p>${esc(t.para)}</p></div>
+          <div class="tabla-scroll"><table><thead><tr><th>Columna</th><th>Tipo</th><th>Qué te dice</th></tr></thead><tbody>${filas}</tbody></table></div>
+          ${resto.length ? `<details class="tecnicas"><summary>${resto.length} columnas técnicas más</summary><div>${resto.map(c => `<code>${c.nombre}</code>`).join('')}</div></details>` : ''}
+        </article>`;
+      }).join('')}</div></div></div>`).join('');
+
+  // ── pendiente y pie
+  $('#pend').innerHTML = D.pendiente.map(p => `<article><h4>${esc(p.titulo)}</h4><p>${esc(p.texto)}</p>
+    <div>${p.tablas.map(t => `<code>${t}</code>`).join('')}</div></article>`).join('');
+  $('#pie').innerHTML = `Generado desde la base de datos el ${D.generado} con <code>python scripts/esquema_html.py</code>.
+    Migraciones aplicadas: ${D.migraciones.map(v => `<code>${v}</code>`).join(' ')}. No edites este archivo a mano.`;
+
+  // ── panel lateral con todas las columnas
+  const panel = $('#panel'), velo = $('#velo');
+  const enAlmacen = new Set(F.almacen.tablas.map(t => t.id));
+  const agentesDe = (n, claves) => F.agentes.filter(a => claves.some(k => (a[k] || []).includes(n) ||
+    (enAlmacen.has(n) && (a[k] || []).includes(F.almacen.id))));
+  const botonAgente = a => `<button class="rl" data-ag="${a.id}">${a.fase} · ${esc(a.nombre)}</button>`;
+  function abrirAgente(id) {
+    const a = F.agentes.find(x => x.id === id);
+    if (!a) return;
+    const color = {determinista: 'var(--ink)', humano: 'var(--hum)', asistente: 'var(--asis)'}[a.clase];
+    const lista = ns => ns.map(n => n === F.almacen.id ? F.almacen.tablas.map(t => `<button class="rl" data-t="${t.id}">${t.id}</button>`).join('')
+      : T[n] ? `<button class="rl" data-t="${n}">${n}</button>` : `<span class="tag">${esc(n === 'pdf' ? 'PDF subido' : n)}</span>`).join('');
+    $('#panel-h').style.setProperty('--c', color);
+    $('#panel-h').innerHTML = `<button class="panel-x" aria-label="Cerrar">✕</button>
+      <span class="kicker">agente · fase ${a.fase} · ${claseNombre[a.clase]}</span><h4>${esc(a.nombre)}</h4><p>${esc(a.texto)}</p>`;
+    $('#panel-b').innerHTML =
+      (a.lee?.length ? `<h5>Lee</h5><div class="rels">${lista(a.lee)}</div>` : '') +
+      (a.escribe?.length ? `<h5>Escribe</h5><div class="rels">${lista(a.escribe)}</div>` : '') +
+      (a.ciclo?.length ? `<h5>Escribe (ciclo de revisión)</h5><div class="rels">${lista(a.ciclo)}</div>` : '') +
+      (a.actualiza?.length ? `<h5>Actualiza</h5><div class="rels">${lista(a.actualiza)}</div>` : '') +
+      (a.consulta?.length ? `<h5>Consulta</h5><div class="rels">${lista(a.consulta)}</div>` : '') +
+      (a.etiquetas?.length ? `<h5>Además</h5><div class="rels">${a.etiquetas.map(e => `<span class="tag">${esc(e)}</span>`).join('')}</div>` : '') +
+      `<h5>Dónde corre</h5><p>${esc(a.corre)}</p><h5>Código</h5><p><code>${esc(a.codigo)}</code></p>`;
+    panel.classList.add('abierto'); velo.classList.add('on'); panel.setAttribute('aria-hidden', 'false');
+    $('#panel-b').scrollTop = 0;
+  }
+  function abrir(n) {
+    const tb = T[n];
+    if (!tb) return;
+    const color = {bronze: 'var(--bronze)', silver: 'var(--silver)', gold: 'var(--gold)', ref: 'var(--ref)'}[tb.capa];
+    $('#panel-h').style.setProperty('--c', color);
+    $('#panel-h').innerHTML = `<button class="panel-x" aria-label="Cerrar">✕</button>
+      <span class="kicker">tabla · ${capaNombre[tb.capa] || ''}</span><h4>${n}</h4><p>${fmt(tb.comentario)}</p>`;
+    const sale = tb.fks.map(fk => `<button class="rl" data-t="${fk.a}">${fk.cols.join(', ')} → ${fk.a}</button>`).join('');
+    const entra = (citadaPor[n] || []).map(r => `<button class="rl" data-t="${r.de}">${r.de}.${r.cols.join(', ')}</button>`).join('');
+    const escriben = agentesDe(n, ['escribe', 'ciclo', 'actualiza']), leen = agentesDe(n, ['lee', 'consulta']);
+    $('#panel-b').innerHTML =
+      (escriben.length ? `<h5>La escriben</h5><div class="rels">${escriben.map(botonAgente).join('')}</div>` : '') +
+      (leen.length ? `<h5>La leen</h5><div class="rels">${leen.map(botonAgente).join('')}</div>` : '') +
+      (sale ? `<h5>Apunta a</h5><div class="rels">${sale}</div>` : '') +
+      (entra ? `<h5>La citan</h5><div class="rels">${entra}</div>` : '') +
+      (enIngeniero.has(n) ? `<h5>Para el ingeniero</h5><div class="rels"><a class="ref-l" href="#t-${n}" data-cerrar>ver su ficha ↓</a></div>` : '') +
+      `<h5>${tb.columnas.length} columnas</h5>` +
+      tb.columnas.map(c => `<div class="pc"><div class="top"><code>${c.nombre}</code>${tipoChip(c.tipo)}
+        ${tb.pk.includes(c.nombre) ? '<span class="pk">PK</span>' : ''}${c.obligatoria && !tb.pk.includes(c.nombre) ? '<span class="req">● obligatoria</span>' : ''}</div>
+        <p>${fmt(c.comentario)}</p></div>`).join('');
+    panel.classList.add('abierto'); velo.classList.add('on'); panel.setAttribute('aria-hidden', 'false');
+    $('#panel-b').scrollTop = 0;
+  }
+  function cerrar() { panel.classList.remove('abierto'); velo.classList.remove('on'); panel.setAttribute('aria-hidden', 'true'); }
+  function pulsar(el) {
+    if (el.dataset.ag) return abrirAgente(el.dataset.ag);
+    if (el.dataset.t) return abrir(el.dataset.t);
+    if (el.classList.contains('ag')) return abrirAgente(el.dataset.id);
+    if (el.classList.contains('tb')) return abrir(el.dataset.id);
+  }
+  document.addEventListener('click', e => {
+    if (e.target.closest('.panel-x') || e.target === velo) return cerrar();
+    const c = e.target.closest('.alm-fila, .ag, .tb, button.rl, a.ref-l');
+    if (!c) return;
+    if (c.matches('a.ref-l[data-cerrar]')) return cerrar();
+    if (c.matches('a.ref-l') && !c.dataset.t) return;
+    e.preventDefault();
+    pulsar(c);
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') cerrar();
+    if (e.key === 'Enter' && e.target.closest?.('.ag, .tb')) pulsar(e.target.closest('.ag, .tb'));
+  });
+
+  // las fichas se crean con JS: si la URL trae un ancla, se salta a ella cuando ya existen (y otra vez cuando las
+  // fuentes terminan de cargar, porque el texto cambia de alto)
+  const irAncla = () => {
+    if (location.hash.length > 1)
+      document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView({behavior: 'instant'});
+  };
+  dibujar();
+  irAncla();
+  let tmr;
+  addEventListener('resize', () => { clearTimeout(tmr); tmr = setTimeout(dibujar, 120); });
+  document.fonts?.ready.then(() => { dibujar(); irAncla(); });
+})();
+</script>
+</body>
+</html>

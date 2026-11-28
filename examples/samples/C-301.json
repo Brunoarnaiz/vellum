@@ -1,0 +1,7084 @@
+{
+ "schema_version": "1.0.0",
+ "tag": {
+  "value": "C-301",
+  "unit": null,
+  "si_value": null,
+  "source": {
+   "doc": "SYNTH-GA-C-301.pdf",
+   "doc_type": "GA",
+   "rev": "A",
+   "page": 1,
+   "boxes": [
+    {
+     "x0": 60.0,
+     "y0": 40.0,
+     "x1": 90.0,
+     "y1": 49.0
+    }
+   ],
+   "word_ids": [
+    1
+   ],
+   "text": "C-301"
+  },
+  "also_in": [],
+  "confidence": 0.95,
+  "method": "synthetic",
+  "status": "borrador",
+  "reason": null,
+  "signals": {
+   "vector_text": 1.0,
+   "exact_word_match": 1.0
+  },
+  "conflicts": []
+ },
+ "rev": "A",
+ "equipment_type": {
+  "value": "column",
+  "unit": null,
+  "si_value": null,
+  "source": {
+   "doc": "SYNTH-GA-C-301.pdf",
+   "doc_type": "GA",
+   "rev": "A",
+   "page": 1,
+   "boxes": [
+    {
+     "x0": 60.0,
+     "y0": 52.0,
+     "x1": 180.0,
+     "y1": 61.0
+    }
+   ],
+   "word_ids": [
+    2
+   ],
+   "text": "EquipmentType.COLUMN"
+  },
+  "also_in": [],
+  "confidence": 0.99,
+  "method": "synthetic",
+  "status": "borrador",
+  "reason": null,
+  "signals": {
+   "vector_text": 1.0,
+   "exact_word_match": 1.0
+  },
+  "conflicts": []
+ },
+ "title": {
+  "value": "COLUMNA DESBUTANIZADORA",
+  "unit": null,
+  "si_value": null,
+  "source": {
+   "doc": "SYNTH-GA-C-301.pdf",
+   "doc_type": "GA",
+   "rev": "A",
+   "page": 1,
+   "boxes": [
+    {
+     "x0": 60.0,
+     "y0": 64.0,
+     "x1": 198.0,
+     "y1": 73.0
+    }
+   ],
+   "word_ids": [
+    3
+   ],
+   "text": "COLUMNA DESBUTANIZADORA"
+  },
+  "also_in": [],
+  "confidence": 0.95,
+  "method": "synthetic",
+  "status": "borrador",
+  "reason": null,
+  "signals": {
+   "vector_text": 1.0,
+   "exact_word_match": 1.0
+  },
+  "conflicts": []
+ },
+ "project": {
+  "value": "DEMO-SINTETICO",
+  "unit": null,
+  "si_value": null,
+  "source": {
+   "doc": "SYNTH-GA-C-301.pdf",
+   "doc_type": "GA",
+   "rev": "A",
+   "page": 1,
+   "boxes": [
+    {
+     "x0": 60.0,
+     "y0": 76.0,
+     "x1": 144.0,
+     "y1": 85.0
+    }
+   ],
+   "word_ids": [
+    4
+   ],
+   "text": "DEMO-SINTETICO"
+  },
+  "also_in": [],
+  "confidence": 0.95,
+  "method": "synthetic",
+  "status": "borrador",
+  "reason": null,
+  "signals": {
+   "vector_text": 1.0,
+   "exact_word_match": 1.0
+  },
+  "conflicts": []
+ },
+ "documents": [
+  {
+   "doc": "SYNTH-GA-C-301.pdf",
+   "doc_type": "GA",
+   "number": "GA-C-301",
+   "rev": "A",
+   "title": "COLUMNA DESBUTANIZADORA",
+   "sha256": null,
+   "pages": 2,
+   "vector": true
+  }
+ ],
+ "revision": {
+  "letter": {
+   "value": "A",
+   "unit": null,
+   "si_value": null,
+   "source": {
+    "doc": "SYNTH-GA-C-301.pdf",
+    "doc_type": "GA",
+    "rev": "A",
+    "page": 1,
+    "boxes": [
+     {
+      "x0": 60.0,
+      "y0": 88.0,
+      "x1": 72.0,
+      "y1": 97.0
+     }
+    ],
+    "word_ids": [
+     5
+    ],
+    "text": "A"
+   },
+   "also_in": [],
+   "confidence": 0.95,
+   "method": "synthetic",
+   "status": "borrador",
+   "reason": null,
+   "signals": {
+    "vector_text": 1.0,
+    "exact_word_match": 1.0
+   },
+   "conflicts": []
+  },
+  "date": {
+   "value": "2026-11-20",
+   "unit": null,
+   "si_value": null,
+   "source": {
+    "doc": "SYNTH-GA-C-301.pdf",
+    "doc_type": "GA",
+    "rev": "A",
+    "page": 1,
+    "boxes": [
+     {
+      "x0": 60.0,
+      "y0": 100.0,
+      "x1": 120.0,
+      "y1": 109.0
+     }
+    ],
+    "word_ids": [
+     6
+    ],
+    "text": "2026-11-20"
+   },
+   "also_in": [],
+   "confidence": 0.95,
+   "method": "synthetic",
+   "status": "borrador",
+   "reason": null,
+   "signals": {
+    "vector_text": 1.0,
+    "exact_word_match": 1.0
+   },
+   "conflicts": []
+  },
+  "description": {
+   "value": "Emitido para diseño",
+   "unit": null,
+   "si_value": null,
+   "source": {
+    "doc": "SYNTH-GA-C-301.pdf",
+    "doc_type": "GA",
+    "rev": "A",
+    "page": 1,
+    "boxes": [
+     {
+      "x0": 60.0,
+      "y0": 112.0,
+      "x1": 174.0,
+      "y1": 121.0
+     }
+    ],
+    "word_ids": [
+     7
+    ],
+    "text": "Emitido para diseño"
+   },
+   "also_in": [],
+   "confidence": 0.95,
+   "method": "synthetic",
+   "status": "borrador",
+   "reason": null,
+   "signals": {
+    "vector_text": 1.0,
+    "exact_word_match": 1.0
+   },
+   "conflicts": []
+  },
+  "drawing_number": {
+   "value": "GA-C-301",
+   "unit": null,
+   "si_value": null,
+   "source": {
+    "doc": "SYNTH-GA-C-301.pdf",
+    "doc_type": "GA",
+    "rev": "A",
+    "page": 1,
+    "boxes": [
+     {
+      "x0": 60.0,
+      "y0": 124.0,
+      "x1": 108.0,
+      "y1": 133.0
+     }
+    ],
+    "word_ids": [
+     8
+    ],
+    "text": "GA-C-301"
+   },
+   "also_in": [],
+   "confidence": 0.95,
+   "method": "synthetic",
+   "status": "borrador",
+   "reason": null,
+   "signals": {
+    "vector_text": 1.0,
+    "exact_word_match": 1.0
+   },
+   "conflicts": []
+  },
+  "purchase_order": {
+   "value": null,
+   "unit": null,
+   "si_value": null,
+   "source": null,
+   "also_in": [],
+   "confidence": 0.5,
+   "method": "vector_text",
+   "status": "borrador",
+   "reason": null,
+   "signals": {},
+   "conflicts": []
+  },
+  "drawn_by": {
+   "value": null,
+   "unit": null,
+   "si_value": null,
+   "source": null,
+   "also_in": [],
+   "confidence": 0.5,
+   "method": "vector_text",
+   "status": "borrador",
+   "reason": null,
+   "signals": {},
+   "conflicts": []
+  },
+  "checked_by": {
+   "value": null,
+   "unit": null,
+   "si_value": null,
+   "source": null,
+   "also_in": [],
+   "confidence": 0.5,
+   "method": "vector_text",
+   "status": "borrador",
+   "reason": null,
+   "signals": {},
+   "conflicts": []
+  },
+  "approved_by": {
+   "value": null,
+   "unit": null,
+   "si_value": null,
+   "source": null,
+   "also_in": [],
+   "confidence": 0.5,
+   "method": "vector_text",
+   "status": "borrador",
+   "reason": null,
+   "signals": {},
+   "conflicts": []
+  },
+  "notes": []
+ },
+ "conventions": {
+  "elevation_datum": {
+   "value": "base",
+   "unit": null,
+   "si_value": null,
+   "source": {
+    "doc": "SYNTH-GA-C-301.pdf",
+    "doc_type": "GA",
+    "rev": "A",
+    "page": 1,
+    "boxes": [
+     {
+      "x0": 60.0,
+      "y0": 136.0,
+      "x1": 174.0,
+      "y1": 145.0
+     }
+    ],
+    "word_ids": [
+     9
+    ],
+    "text": "ElevationDatum.BASE"
+   },
+   "also_in": [],
+   "confidence": 0.9,
+   "method": "synthetic",
+   "status": "borrador",
+   "reason": null,
+   "signals": {
+    "vector_text": 1.0,
+    "exact_word_match": 1.0
+   },
+   "conflicts": []
+  },
+  "datum_elevation": {
+   "value": null,
+   "unit": null,
+   "si_value": null,
+   "source": null,
+   "also_in": [],
+   "confidence": 0.5,
+   "method": "vector_text",
+   "status": "borrador",
+   "reason": null,
+   "signals": {},
+   "conflicts": []
+  },
+  "orientation_zero": {
+   "value": 0.0,
+   "unit": "deg",
+   "si_value": 0.0,
+   "source": {
+    "doc": "SYNTH-GA-C-301.pdf",
+    "doc_type": "GA",
+    "rev": "A",
+    "page": 1,
+    "boxes": [
+     {
+      "x0": 60.0,
+      "y0": 148.0,
+      "x1": 102.0,
+      "y1": 157.0
+     }
+    ],
+    "word_ids": [
+     10
+    ],
+    "text": "0.0 deg"
+   },
+   "also_in": [],
+   "confidence": 0.95,
+   "method": "synthetic",
+   "status": "borrador",
+   "reason": null,
+   "signals": {
+    "vector_text": 1.0,
+    "exact_word_match": 1.0
+   },
+   "conflicts": []
+  },
+  "orientation_clockwise": {
+   "value": true,
+   "unit": null,
+   "si_value": null,
+   "source": {
+    "doc": "SYNTH-GA-C-301.pdf",
+    "doc_type": "GA",
+    "rev": "A",
+    "page": 1,
+    "boxes": [
+     {
+      "x0": 60.0,
+      "y0": 160.0,
+      "x1": 84.0,
+      "y1": 169.0
+     }
+    ],
+    "word_ids": [
+     11
+    ],
+    "text": "True"
+   },
+   "also_in": [],
+   "confidence": 0.9,
+   "method": "synthetic",
+   "status": "borrador",
+   "reason": null,
+   "signals": {
+    "vector_text": 1.0,
+    "exact_word_match": 1.0
+   },
+   "conflicts": []
+  },
+  "projection_reference": {
+   "value": "axis",
+   "unit": null,
+   "si_value": null,
+   "source": {
+    "doc": "SYNTH-GA-C-301.pdf",
+    "doc_type": "GA",
+    "rev": "A",
+    "page": 1,
+    "boxes": [
+     {
+      "x0": 60.0,
+      "y0": 172.0,
+      "x1": 204.0,
+      "y1": 181.0
+     }
+    ],
+    "word_ids": [
+     12
+    ],
+    "text": "ProjectionReference.AXIS"
+   },
+   "also_in": [],
+   "confidence": 0.9,
+   "method": "synthetic",
+   "status": "borrador",
+   "reason": null,
+   "signals": {
+    "vector_text": 1.0,
+    "exact_word_match": 1.0
+   },
+   "conflicts": []
+  },
+  "head_projection_reference": {
+   "value": "tangent_line",
+   "unit": null,
+   "si_value": null,
+   "source": null,
+   "also_in": [],
+   "confidence": 0.3,
+   "method": "inferred",
+   "status": "borrador",
+   "reason": null,
+   "signals": {},
+   "conflicts": []
+  }
+ },
+ "shell": {
+  "inside_diameter": {
+   "value": 1800.0,
+   "unit": "mm",
+   "si_value": 1.8,
+   "source": {
+    "doc": "SYNTH-GA-C-301.pdf",
+    "doc_type": "GA",
+    "rev": "A",
+    "page": 1,
+    "boxes": [
+     {
+      "x0": 60.0,
+      "y0": 184.0,
+      "x1": 114.0,
+      "y1": 193.0
+     }
+    ],
+    "word_ids": [
+     13
+    ],
+    "text": "1800.0 mm"
+   },
+   "also_in": [],
+   "confidence": 0.95,
+   "method": "synthetic",
+   "status": "borrador",
+   "reason": null,
+   "signals": {
+    "vector_text": 1.0,
+    "exact_word_match": 1.0
+   },
+   "conflicts": []
+  },
+  "outside_diameter": {
+   "value": null,
+   "unit": null,
+   "si_value": null,
+   "source": null,
+   "also_in": [],
+   "confidence": 0.5,
+   "method": "vector_text",
+   "status": "borrador",
+   "reason": null,
+   "signals": {},
+   "conflicts": []
+  },
+  "thickness": {
+   "value": 16.0,
+   "unit": "mm",
+   "si_value": 0.016,
+   "source": {
+    "doc": "SYNTH-GA-C-301.pdf",
+    "doc_type": "GA",
+    "rev": "A",
+    "page": 1,
+    "boxes": [
+     {
+      "x0": 60.0,
+      "y0": 196.0,
+      "x1": 102.0,
+      "y1": 205.0
+     }
+    ],
+    "word_ids": [
+     14
+    ],
+    "text": "16.0 mm"
+   },
+   "also_in": [],
+   "confidence": 0.95,
+   "method": "synthetic",
+   "status": "borrador",
+   "reason": null,
+   "signals": {
+    "vector_text": 1.0,
+    "exact_word_match": 1.0
+   },
+   "conflicts": []
+  },
+  "tangent_length": {
+   "value": 22800.0,
+   "unit": "mm",
+   "si_value": 22.8,
+   "source": {
+    "doc": "SYNTH-GA-C-301.pdf",
+    "doc_type": "GA",
+    "rev": "A",
+    "page": 1,
+    "boxes": [
+     {
+      "x0": 60.0,
+      "y0": 208.0,
+      "x1": 120.0,
+      "y1": 217.0
+     }
+    ],
+    "word_ids": [
+     15
+    ],
+    "text": "22800.0 mm"
+   },
+   "also_in": [],
+   "confidence": 0.95,
+   "method": "synthetic",
+   "status": "borrador",
+   "reason": null,
+   "signals": {
+    "vector_text": 1.0,
+    "exact_word_match": 1.0
+   },
+   "conflicts": []
+  },
+  "sections": [
+   {
+    "kind": {
+     "value": "cylinder",
+     "unit": null,
+     "si_value": null,
+     "source": {
+      "doc": "SYNTH-GA-C-301.pdf",
+      "doc_type": "GA",
+      "rev": "A",
+      "page": 1,
+      "boxes": [
+       {
+        "x0": 60.0,
+        "y0": 220.0,
+        "x1": 108.0,
+        "y1": 229.0
+       }
+      ],
+      "word_ids": [
+       16
+      ],
+      "text": "cylinder"
+     },
+     "also_in": [],
+     "confidence": 0.95,
+     "method": "synthetic",
+     "status": "borrador",
+     "reason": null,
+     "signals": {
+      "vector_text": 1.0,
+      "exact_word_match": 1.0
+     },
+     "conflicts": []
+    },
+    "inside_diameter": {
+     "value": 1800.0,
+     "unit": "mm",
+     "si_value": 1.8,
+     "source": {
+      "doc": "SYNTH-GA-C-301.pdf",
+      "doc_type": "GA",
+      "rev": "A",
+      "page": 1,
+      "boxes": [
+       {
+        "x0": 60.0,
+        "y0": 232.0,
+        "x1": 114.0,
+        "y1": 241.0
+       }
+      ],
+      "word_ids": [
+       17
+      ],
+      "text": "1800.0 mm"
+     },
+     "also_in": [],
+     "confidence": 0.95,
+     "method": "synthetic",
+     "status": "borrador",
+     "reason": null,
+     "signals": {
+      "vector_text": 1.0,
+      "exact_word_match": 1.0
+     },
+     "conflicts": []
+    },
+    "inside_diameter_top": {
+     "value": null,
+     "unit": null,
+     "si_value": null,
+     "source": null,
+     "also_in": [],
+     "confidence": 0.5,
+     "method": "vector_text",
+     "status": "borrador",
+     "reason": null,
+     "signals": {},
+     "conflicts": []
+    },
+    "thickness": {
+     "value": 16.0,
+     "unit": "mm",
+     "si_value": 0.016,
+     "source": {
+      "doc": "SYNTH-GA-C-301.pdf",
+      "doc_type": "GA",
+      "rev": "A",
+      "page": 1,
+      "boxes": [
+       {
+        "x0": 60.0,
+        "y0": 244.0,
+        "x1": 102.0,
+        "y1": 253.0
+       }
+      ],
+      "word_ids": [
+       18
+      ],
+      "text": "16.0 mm"
+     },
+     "also_in": [],
+     "confidence": 0.95,
+     "method": "synthetic",
+     "status": "borrador",
+     "reason": null,
+     "signals": {
+      "vector_text": 1.0,
+      "exact_word_match": 1.0
+     },
+     "conflicts": []
+    },
+    "length": {
+     "value": 12000.0,
+     "unit": "mm",
+     "si_value": 12.0,
+     "source": {
+      "doc": "SYNTH-GA-C-301.pdf",
+      "doc_type": "GA",
+      "rev": "A",
+      "page": 1,
+      "boxes": [
+       {
+        "x0": 60.0,
+        "y0": 256.0,
+        "x1": 120.0,
+        "y1": 265.0
+       }
+      ],
+      "word_ids": [
+       19
+      ],
+      "text": "12000.0 mm"
+     },
+     "also_in": [],
+     "confidence": 0.95,
+     "method": "synthetic",
+     "status": "borrador",
+     "reason": null,
+     "signals": {
+      "vector_text": 1.0,
+      "exact_word_match": 1.0
+     },
+     "conflicts": []
+    }
+   },
+   {
+    "kind": {
+     "value": "cone",
+     "unit": null,
+     "si_value": null,
+     "source": {
+      "doc": "SYNTH-GA-C-301.pdf",
+      "doc_type": "GA",
+      "rev": "A",
+      "page": 1,
+      "boxes": [
+       {
+        "x0": 60.0,
+        "y0": 268.0,
+        "x1": 84.0,
+        "y1": 277.0
+       }
+      ],
+      "word_ids": [
+       20
+      ],
+      "text": "cone"
+     },
+     "also_in": [],
+     "confidence": 0.95,
+     "method": "synthetic",
+     "status": "borrador",
+     "reason": null,
+     "signals": {
+      "vector_text": 1.0,
+      "exact_word_match": 1.0
+     },
+     "conflicts": []
+    },
+    "inside_diameter": {
+     "value": 1800.0,
+     "unit": "mm",
+     "si_value": 1.8,
+     "source": {
+      "doc": "SYNTH-GA-C-301.pdf",
+      "doc_type": "GA",
+      "rev": "A",
+      "page": 1,
+      "boxes": [
+       {
+        "x0": 60.0,
+        "y0": 280.0,
+        "x1": 114.0,
+        "y1": 289.0
+       }
+      ],
+      "word_ids": [
+       21
+      ],
+      "text": "1800.0 mm"
+     },
+     "also_in": [],
+     "confidence": 0.95,
+     "method": "synthetic",
+     "status": "borrador",
+     "reason": null,
+     "signals": {
+      "vector_text": 1.0,
+      "exact_word_match": 1.0
+     },
+     "conflicts": []
+    },
+    "inside_diameter_top": {
+     "value": 1200.0,
+     "unit": "mm",
+     "si_value": 1.2,
+     "source": {
+      "doc": "SYNTH-GA-C-301.pdf",
+      "doc_type": "GA",
+      "rev": "A",
+      "page": 1,
+      "boxes": [
+       {
+        "x0": 60.0,
+        "y0": 292.0,
+        "x1": 114.0,
+        "y1": 301.0
+       }
+      ],
+      "word_ids": [
+       22
+      ],
+      "text": "1200.0 mm"
+     },
+     "also_in": [],
+     "confidence": 0.95,
+     "method": "synthetic",
+     "status": "borrador",
+     "reason": null,
+     "signals": {
+      "vector_text": 1.0,
+      "exact_word_match": 1.0
+     },
+     "conflicts": []
+    },
+    "thickness": {
+     "value": 16.0,
+     "unit": "mm",
+     "si_value": 0.016,
+     "source": {
+      "doc": "SYNTH-GA-C-301.pdf",
+      "doc_type": "GA",
+      "rev": "A",
+      "page": 1,
+      "boxes": [
+       {
+        "x0": 60.0,
+        "y0": 304.0,
+        "x1": 102.0,
+        "y1": 313.0
+       }
+      ],
+      "word_ids": [
+       23
+      ],
+      "text": "16.0 mm"
+     },
+     "also_in": [],
+     "confidence": 0.95,
+     "method": "synthetic",
+     "status": "borrador",
+     "reason": null,
+     "signals": {
+      "vector_text": 1.0,
+      "exact_word_match": 1.0
+     },
+     "conflicts": []
+    },
+    "length": {
+     "value": 800.0,
+     "unit": "mm",
+     "si_value": 0.8,
+     "source": {
+      "doc": "SYNTH-GA-C-301.pdf",
+      "doc_type": "GA",
+      "rev": "A",
+      "page": 1,
+      "boxes": [
+       {
+        "x0": 60.0,
+        "y0": 316.0,
+        "x1": 108.0,
+        "y1": 325.0
+       }
+      ],
+      "word_ids": [
+       24
+      ],
+      "text": "800.0 mm"
+     },
+     "also_in": [],
+     "confidence": 0.95,
+     "method": "synthetic",
+     "status": "borrador",
+     "reason": null,
+     "signals": {
+      "vector_text": 1.0,
+      "exact_word_match": 1.0
+     },
+     "conflicts": []
+    }
+   },
+   {
+    "kind": {
+     "value": "cylinder",
+     "unit": null,
+     "si_value": null,
+     "source": {
+      "doc": "SYNTH-GA-C-301.pdf",
+      "doc_type": "GA",
+      "rev": "A",
+      "page": 1,
+      "boxes": [
+       {
+        "x0": 60.0,
+        "y0": 328.0,
+        "x1": 108.0,
+        "y1": 337.0
+       }
+      ],
+      "word_ids": [
+       25
+      ],
+      "text": "cylinder"
+     },
+     "also_in": [],
+     "confidence": 0.95,
+     "method": "synthetic",
+     "status": "borrador",
+     "reason": null,
+     "signals": {
+      "vector_text": 1.0,
+      "exact_word_match": 1.0
+     },
+     "conflicts": []
+    },
+    "inside_diameter": {
+     "value": 1200.0,
+     "unit": "mm",
+     "si_value": 1.2,
+     "source": {
+      "doc": "SYNTH-GA-C-301.pdf",
+      "doc_type": "GA",
+      "rev": "A",
+      "page": 1,
+      "boxes": [
+       {
+        "x0": 60.0,
+        "y0": 340.0,
+        "x1": 114.0,
+        "y1": 349.0
+       }
+      ],
+      "word_ids": [
+       26
+      ],
+      "text": "1200.0 mm"
+     },
+     "also_in": [],
+     "confidence": 0.95,
+     "method": "synthetic",
+     "status": "borrador",
+     "reason": null,
+     "signals": {
+      "vector_text": 1.0,
+      "exact_word_match": 1.0
+     },
+     "conflicts": []
+    },
+    "inside_diameter_top": {
+     "value": null,
+     "unit": null,
+     "si_value": null,
+     "source": null,
+     "also_in": [],
+     "confidence": 0.5,
+     "method": "vector_text",
+     "status": "borrador",
+     "reason": null,
+     "signals": {},
+     "conflicts": []
+    },
+    "thickness": {
+     "value": 14.0,
+     "unit": "mm",
+     "si_value": 0.014,
+     "source": {
+      "doc": "SYNTH-GA-C-301.pdf",
+      "doc_type": "GA",
+      "rev": "A",
+      "page": 1,
+      "boxes": [
+       {
+        "x0": 60.0,
+        "y0": 352.0,
+        "x1": 102.0,
+        "y1": 361.0
+       }
+      ],
+      "word_ids": [
+       27
+      ],
+      "text": "14.0 mm"
+     },
+     "also_in": [],
+     "confidence": 0.95,
+     "method": "synthetic",
+     "status": "borrador",
+     "reason": null,
+     "signals": {
+      "vector_text": 1.0,
+      "exact_word_match": 1.0
+     },
+     "conflicts": []
+    },
+    "length": {
+     "value": 10000.0,
+     "unit": "mm",
+     "si_value": 10.0,
+     "source": {
+      "doc": "SYNTH-GA-C-301.pdf",
+      "doc_type": "GA",
+      "rev": "A",
+      "page": 1,
+      "boxes": [
+       {
+        "x0": 60.0,
+        "y0": 364.0,
+        "x1": 120.0,
+        "y1": 373.0
+       }
+      ],
+      "word_ids": [
+       28
+      ],
+      "text": "10000.0 mm"
+     },
+     "also_in": [],
+     "confidence": 0.95,
+     "method": "synthetic",
+     "status": "borrador",
+     "reason": null,
+     "signals": {
+      "vector_text": 1.0,
+      "exact_word_match": 1.0
+     },
+     "conflicts": []
+    }
+   }
+  ]
+ },
+ "bottom_head": {
+  "type": {
+   "value": "klopper",
+   "unit": null,
+   "si_value": null,
+   "source": {
+    "doc": "SYNTH-GA-C-301.pdf",
+    "doc_type": "GA",
+    "rev": "A",
+    "page": 1,
+    "boxes": [
+     {
+      "x0": 60.0,
+      "y0": 376.0,
+      "x1": 156.0,
+      "y1": 385.0
+     }
+    ],
+    "word_ids": [
+     29
+    ],
+    "text": "HeadType.KLOPPER"
+   },
+   "also_in": [],
+   "confidence": 0.9,
+   "method": "synthetic",
+   "status": "borrador",
+   "reason": null,
+   "signals": {
+    "vector_text": 1.0,
+    "exact_word_match": 1.0
+   },
+   "conflicts": []
+  },
+  "thickness": {
+   "value": 20.0,
+   "unit": "mm",
+   "si_value": 0.02,
+   "source": {
+    "doc": "SYNTH-GA-C-301.pdf",
+    "doc_type": "GA",
+    "rev": "A",
+    "page": 1,
+    "boxes": [
+     {
+      "x0": 60.0,
+      "y0": 388.0,
+      "x1": 102.0,
+      "y1": 397.0
+     }
+    ],
+    "word_ids": [
+     30
+    ],
+    "text": "20.0 mm"
+   },
+   "also_in": [],
+   "confidence": 0.95,
+   "method": "synthetic",
+   "status": "borrador",
+   "reason": null,
+   "signals": {
+    "vector_text": 1.0,
+    "exact_word_match": 1.0
+   },
+   "conflicts": []
+  },
+  "crown_radius": {
+   "value": null,
+   "unit": null,
+   "si_value": null,
+   "source": null,
+   "also_in": [],
+   "confidence": 0.5,
+   "method": "vector_text",
+   "status": "borrador",
+   "reason": null,
+   "signals": {},
+   "conflicts": []
+  },
+  "knuckle_radius": {
+   "value": null,
+   "unit": null,
+   "si_value": null,
+   "source": null,
+   "also_in": [],
+   "confidence": 0.5,
+   "method": "vector_text",
+   "status": "borrador",
+   "reason": null,
+   "signals": {},
+   "conflicts": []
+  },
+  "cone_half_angle": {
+   "value": null,
+   "unit": null,
+   "si_value": null,
+   "source": null,
+   "also_in": [],
+   "confidence": 0.5,
+   "method": "vector_text",
+   "status": "borrador",
+   "reason": null,
+   "signals": {},
+   "conflicts": []
+  },
+  "small_end_diameter": {
+   "value": null,
+   "unit": null,
+   "si_value": null,
+   "source": null,
+   "also_in": [],
+   "confidence": 0.5,
+   "method": "vector_text",
+   "status": "borrador",
+   "reason": null,
+   "signals": {},
+   "conflicts": []
+  },
+  "straight_flange": {
+   "value": null,
+   "unit": null,
+   "si_value": null,
+   "source": null,
+   "also_in": [],
+   "confidence": 0.5,
+   "method": "vector_text",
+   "status": "borrador",
+   "reason": null,
+   "signals": {},
+   "conflicts": []
+  },
+  "depth": {
+   "value": null,
+   "unit": null,
+   "si_value": null,
+   "source": null,
+   "also_in": [],
+   "confidence": 0.5,
+   "method": "vector_text",
+   "status": "borrador",
+   "reason": null,
+   "signals": {},
+   "conflicts": []
+  }
+ },
+ "top_head": {
+  "type": {
+   "value": "klopper",
+   "unit": null,
+   "si_value": null,
+   "source": {
+    "doc": "SYNTH-GA-C-301.pdf",
+    "doc_type": "GA",
+    "rev": "A",
+    "page": 1,
+    "boxes": [
+     {
+      "x0": 60.0,
+      "y0": 400.0,
+      "x1": 156.0,
+      "y1": 409.0
+     }
+    ],
+    "word_ids": [
+     31
+    ],
+    "text": "HeadType.KLOPPER"
+   },
+   "also_in": [],
+   "confidence": 0.9,
+   "method": "synthetic",
+   "status": "borrador",
+   "reason": null,
+   "signals": {
+    "vector_text": 1.0,
+    "exact_word_match": 1.0
+   },
+   "conflicts": []
+  },
+  "thickness": {
+   "value": 16.0,
+   "unit": "mm",
+   "si_value": 0.016,
+   "source": {
+    "doc": "SYNTH-GA-C-301.pdf",
+    "doc_type": "GA",
+    "rev": "A",
+    "page": 1,
+    "boxes": [
+     {
+      "x0": 60.0,
+      "y0": 412.0,
+      "x1": 102.0,
+      "y1": 421.0
+     }
+    ],
+    "word_ids": [
+     32
+    ],
+    "text": "16.0 mm"
+   },
+   "also_in": [],
+   "confidence": 0.95,
+   "method": "synthetic",
+   "status": "borrador",
+   "reason": null,
+   "signals": {
+    "vector_text": 1.0,
+    "exact_word_match": 1.0
+   },
+   "conflicts": []
+  },
+  "crown_radius": {
+   "value": null,
+   "unit": null,
+   "si_value": null,
+   "source": null,
+   "also_in": [],
+   "confidence": 0.5,
+   "method": "vector_text",
+   "status": "borrador",
+   "reason": null,
+   "signals": {},
+   "conflicts": []
+  },
+  "knuckle_radius": {
+   "value": null,
+   "unit": null,
+   "si_value": null,
+   "source": null,
+   "also_in": [],
+   "confidence": 0.5,
+   "method": "vector_text",
+   "status": "borrador",
+   "reason": null,
+   "signals": {},
+   "conflicts": []
+  },
+  "cone_half_angle": {
+   "value": null,
+   "unit": null,
+   "si_value": null,
+   "source": null,
+   "also_in": [],
+   "confidence": 0.5,
+   "method": "vector_text",
+   "status": "borrador",
+   "reason": null,
+   "signals": {},
+   "conflicts": []
+  },
+  "small_end_diameter": {
+   "value": null,
+   "unit": null,
+   "si_value": null,
+   "source": null,
+   "also_in": [],
+   "confidence": 0.5,
+   "method": "vector_text",
+   "status": "borrador",
+   "reason": null,
+   "signals": {},
+   "conflicts": []
+  },
+  "straight_flange": {
+   "value": null,
+   "unit": null,
+   "si_value": null,
+   "source": null,
+   "also_in": [],
+   "confidence": 0.5,
+   "method": "vector_text",
+   "status": "borrador",
+   "reason": null,
+   "signals": {},
+   "conflicts": []
+  },
+  "depth": {
+   "value": null,
+   "unit": null,
+   "si_value": null,
+   "source": null,
+   "also_in": [],
+   "confidence": 0.5,
+   "method": "vector_text",
+   "status": "borrador",
+   "reason": null,
+   "signals": {},
+   "conflicts": []
+  }
+ },
+ "support": {
+  "type": {
+   "value": "skirt",
+   "unit": null,
+   "si_value": null,
+   "source": {
+    "doc": "SYNTH-GA-C-301.pdf",
+    "doc_type": "GA",
+    "rev": "A",
+    "page": 1,
+    "boxes": [
+     {
+      "x0": 60.0,
+      "y0": 424.0,
+      "x1": 162.0,
+      "y1": 433.0
+     }
+    ],
+    "word_ids": [
+     33
+    ],
+    "text": "SupportType.SKIRT"
+   },
+   "also_in": [],
+   "confidence": 0.95,
+   "method": "synthetic",
+   "status": "borrador",
+   "reason": null,
+   "signals": {
+    "vector_text": 1.0,
+    "exact_word_match": 1.0
+   },
+   "conflicts": []
+  },
+  "skirt": {
+   "height": {
+    "value": 3000.0,
+    "unit": "mm",
+    "si_value": 3.0,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 1,
+     "boxes": [
+      {
+       "x0": 60.0,
+       "y0": 436.0,
+       "x1": 114.0,
+       "y1": 445.0
+      }
+     ],
+     "word_ids": [
+      34
+     ],
+     "text": "3000.0 mm"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "outside_diameter": {
+    "value": null,
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.5,
+    "method": "vector_text",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   },
+   "thickness": {
+    "value": 12.0,
+    "unit": "mm",
+    "si_value": 0.012,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 1,
+     "boxes": [
+      {
+       "x0": 60.0,
+       "y0": 448.0,
+       "x1": 102.0,
+       "y1": 457.0
+      }
+     ],
+     "word_ids": [
+      35
+     ],
+     "text": "12.0 mm"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "base_ring_od": {
+    "value": null,
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.5,
+    "method": "vector_text",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   },
+   "base_ring_id": {
+    "value": null,
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.5,
+    "method": "vector_text",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   },
+   "base_ring_thickness": {
+    "value": null,
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.5,
+    "method": "vector_text",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   },
+   "bolt_circle": {
+    "value": null,
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.5,
+    "method": "vector_text",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   },
+   "bolt_count": {
+    "value": null,
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.5,
+    "method": "vector_text",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   },
+   "bolt_size": {
+    "value": null,
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.5,
+    "method": "vector_text",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   }
+  },
+  "saddles": null,
+  "legs": null
+ },
+ "package": null,
+ "nozzles": [
+  {
+   "mark": {
+    "value": "N1",
+    "unit": null,
+    "si_value": null,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 60.0,
+       "y0": 460.0,
+       "x1": 72.0,
+       "y1": 469.0
+      }
+     ],
+     "word_ids": [
+      36
+     ],
+     "text": "N1"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "size": {
+    "value": 6.0,
+    "unit": "in",
+    "si_value": 0.15239999999999998,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 60.0,
+       "y0": 472.0,
+       "x1": 96.0,
+       "y1": 481.0
+      }
+     ],
+     "word_ids": [
+      37
+     ],
+     "text": "6.0 in"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "size_system": {
+    "value": "NPS",
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.8,
+    "method": "inferred",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   },
+   "rating": {
+    "value": 300,
+    "unit": null,
+    "si_value": null,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 60.0,
+       "y0": 484.0,
+       "x1": 78.0,
+       "y1": 493.0
+      }
+     ],
+     "word_ids": [
+      38
+     ],
+     "text": "300"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "rating_system": {
+    "value": "ASME",
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.8,
+    "method": "inferred",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   },
+   "facing": {
+    "value": "RF",
+    "unit": null,
+    "si_value": null,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 60.0,
+       "y0": 496.0,
+       "x1": 72.0,
+       "y1": 505.0
+      }
+     ],
+     "word_ids": [
+      39
+     ],
+     "text": "RF"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "flange_type": {
+    "value": "WN",
+    "unit": null,
+    "si_value": null,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 60.0,
+       "y0": 508.0,
+       "x1": 72.0,
+       "y1": 517.0
+      }
+     ],
+     "word_ids": [
+      40
+     ],
+     "text": "WN"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "schedule": {
+    "value": null,
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.5,
+    "method": "vector_text",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   },
+   "service": {
+    "value": "ALIMENTACIÓN",
+    "unit": null,
+    "si_value": null,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 60.0,
+       "y0": 520.0,
+       "x1": 132.0,
+       "y1": 529.0
+      }
+     ],
+     "word_ids": [
+      41
+     ],
+     "text": "ALIMENTACIÓN"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "location": {
+    "value": "shell",
+    "unit": null,
+    "si_value": null,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 60.0,
+       "y0": 532.0,
+       "x1": 180.0,
+       "y1": 541.0
+      }
+     ],
+     "word_ids": [
+      42
+     ],
+     "text": "NozzleLocation.SHELL"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "direction": {
+    "value": null,
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.5,
+    "method": "vector_text",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   },
+   "direction_vector": null,
+   "elevation": {
+    "value": 11000.0,
+    "unit": "mm",
+    "si_value": 11.0,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 60.0,
+       "y0": 544.0,
+       "x1": 120.0,
+       "y1": 553.0
+      }
+     ],
+     "word_ids": [
+      43
+     ],
+     "text": "11000.0 mm"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "orientation": {
+    "value": 90.0,
+    "unit": "deg",
+    "si_value": 90.0,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 60.0,
+       "y0": 556.0,
+       "x1": 108.0,
+       "y1": 565.0
+      }
+     ],
+     "word_ids": [
+      44
+     ],
+     "text": "90.0 deg"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "projection": {
+    "value": 1250.0,
+    "unit": "mm",
+    "si_value": 1.25,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 60.0,
+       "y0": 568.0,
+       "x1": 114.0,
+       "y1": 577.0
+      }
+     ],
+     "word_ids": [
+      45
+     ],
+     "text": "1250.0 mm"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "radial_offset": {
+    "value": null,
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.5,
+    "method": "vector_text",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   },
+   "position_x": {
+    "value": null,
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.5,
+    "method": "vector_text",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   },
+   "position_y": {
+    "value": null,
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.5,
+    "method": "vector_text",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   },
+   "neck_outside_diameter": {
+    "value": null,
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.5,
+    "method": "vector_text",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   }
+  },
+  {
+   "mark": {
+    "value": "N2",
+    "unit": null,
+    "si_value": null,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 60.0,
+       "y0": 580.0,
+       "x1": 72.0,
+       "y1": 589.0
+      }
+     ],
+     "word_ids": [
+      46
+     ],
+     "text": "N2"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "size": {
+    "value": 8.0,
+    "unit": "in",
+    "si_value": 0.2032,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 60.0,
+       "y0": 592.0,
+       "x1": 96.0,
+       "y1": 601.0
+      }
+     ],
+     "word_ids": [
+      47
+     ],
+     "text": "8.0 in"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "size_system": {
+    "value": "NPS",
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.8,
+    "method": "inferred",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   },
+   "rating": {
+    "value": 300,
+    "unit": null,
+    "si_value": null,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 60.0,
+       "y0": 604.0,
+       "x1": 78.0,
+       "y1": 613.0
+      }
+     ],
+     "word_ids": [
+      48
+     ],
+     "text": "300"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "rating_system": {
+    "value": "ASME",
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.8,
+    "method": "inferred",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   },
+   "facing": {
+    "value": "RF",
+    "unit": null,
+    "si_value": null,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 60.0,
+       "y0": 616.0,
+       "x1": 72.0,
+       "y1": 625.0
+      }
+     ],
+     "word_ids": [
+      49
+     ],
+     "text": "RF"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "flange_type": {
+    "value": "WN",
+    "unit": null,
+    "si_value": null,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 60.0,
+       "y0": 628.0,
+       "x1": 72.0,
+       "y1": 637.0
+      }
+     ],
+     "word_ids": [
+      50
+     ],
+     "text": "WN"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "schedule": {
+    "value": null,
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.5,
+    "method": "vector_text",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   },
+   "service": {
+    "value": "FONDO A REHERVIDOR",
+    "unit": null,
+    "si_value": null,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 60.0,
+       "y0": 640.0,
+       "x1": 168.0,
+       "y1": 649.0
+      }
+     ],
+     "word_ids": [
+      51
+     ],
+     "text": "FONDO A REHERVIDOR"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "location": {
+    "value": "bottom_head",
+    "unit": null,
+    "si_value": null,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 60.0,
+       "y0": 652.0,
+       "x1": 216.0,
+       "y1": 661.0
+      }
+     ],
+     "word_ids": [
+      52
+     ],
+     "text": "NozzleLocation.BOTTOM_HEAD"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "direction": {
+    "value": null,
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.5,
+    "method": "vector_text",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   },
+   "direction_vector": null,
+   "elevation": {
+    "value": null,
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.5,
+    "method": "vector_text",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   },
+   "orientation": {
+    "value": null,
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.5,
+    "method": "vector_text",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   },
+   "projection": {
+    "value": 900.0,
+    "unit": "mm",
+    "si_value": 0.9,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 60.0,
+       "y0": 664.0,
+       "x1": 108.0,
+       "y1": 673.0
+      }
+     ],
+     "word_ids": [
+      53
+     ],
+     "text": "900.0 mm"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "radial_offset": {
+    "value": null,
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.5,
+    "method": "vector_text",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   },
+   "position_x": {
+    "value": null,
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.5,
+    "method": "vector_text",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   },
+   "position_y": {
+    "value": null,
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.5,
+    "method": "vector_text",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   },
+   "neck_outside_diameter": {
+    "value": null,
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.5,
+    "method": "vector_text",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   }
+  },
+  {
+   "mark": {
+    "value": "N3",
+    "unit": null,
+    "si_value": null,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 60.0,
+       "y0": 676.0,
+       "x1": 72.0,
+       "y1": 685.0
+      }
+     ],
+     "word_ids": [
+      54
+     ],
+     "text": "N3"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "size": {
+    "value": 10.0,
+    "unit": "in",
+    "si_value": 0.254,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 60.0,
+       "y0": 688.0,
+       "x1": 102.0,
+       "y1": 697.0
+      }
+     ],
+     "word_ids": [
+      55
+     ],
+     "text": "10.0 in"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "size_system": {
+    "value": "NPS",
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.8,
+    "method": "inferred",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   },
+   "rating": {
+    "value": 300,
+    "unit": null,
+    "si_value": null,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 60.0,
+       "y0": 700.0,
+       "x1": 78.0,
+       "y1": 709.0
+      }
+     ],
+     "word_ids": [
+      56
+     ],
+     "text": "300"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "rating_system": {
+    "value": "ASME",
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.8,
+    "method": "inferred",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   },
+   "facing": {
+    "value": "RF",
+    "unit": null,
+    "si_value": null,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 60.0,
+       "y0": 712.0,
+       "x1": 72.0,
+       "y1": 721.0
+      }
+     ],
+     "word_ids": [
+      57
+     ],
+     "text": "RF"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "flange_type": {
+    "value": "WN",
+    "unit": null,
+    "si_value": null,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 60.0,
+       "y0": 724.0,
+       "x1": 72.0,
+       "y1": 733.0
+      }
+     ],
+     "word_ids": [
+      58
+     ],
+     "text": "WN"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "schedule": {
+    "value": null,
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.5,
+    "method": "vector_text",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   },
+   "service": {
+    "value": "RETORNO REHERVIDOR",
+    "unit": null,
+    "si_value": null,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 60.0,
+       "y0": 736.0,
+       "x1": 168.0,
+       "y1": 745.0
+      }
+     ],
+     "word_ids": [
+      59
+     ],
+     "text": "RETORNO REHERVIDOR"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "location": {
+    "value": "shell",
+    "unit": null,
+    "si_value": null,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 60.0,
+       "y0": 748.0,
+       "x1": 180.0,
+       "y1": 757.0
+      }
+     ],
+     "word_ids": [
+      60
+     ],
+     "text": "NozzleLocation.SHELL"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "direction": {
+    "value": null,
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.5,
+    "method": "vector_text",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   },
+   "direction_vector": null,
+   "elevation": {
+    "value": 4200.0,
+    "unit": "mm",
+    "si_value": 4.2,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 340.0,
+       "y0": 40.0,
+       "x1": 394.0,
+       "y1": 49.0
+      }
+     ],
+     "word_ids": [
+      61
+     ],
+     "text": "4200.0 mm"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "orientation": {
+    "value": 270.0,
+    "unit": "deg",
+    "si_value": 270.0,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 340.0,
+       "y0": 52.0,
+       "x1": 394.0,
+       "y1": 61.0
+      }
+     ],
+     "word_ids": [
+      62
+     ],
+     "text": "270.0 deg"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "projection": {
+    "value": 1250.0,
+    "unit": "mm",
+    "si_value": 1.25,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 340.0,
+       "y0": 64.0,
+       "x1": 394.0,
+       "y1": 73.0
+      }
+     ],
+     "word_ids": [
+      63
+     ],
+     "text": "1250.0 mm"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "radial_offset": {
+    "value": null,
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.5,
+    "method": "vector_text",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   },
+   "position_x": {
+    "value": null,
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.5,
+    "method": "vector_text",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   },
+   "position_y": {
+    "value": null,
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.5,
+    "method": "vector_text",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   },
+   "neck_outside_diameter": {
+    "value": null,
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.5,
+    "method": "vector_text",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   }
+  },
+  {
+   "mark": {
+    "value": "N4",
+    "unit": null,
+    "si_value": null,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 340.0,
+       "y0": 76.0,
+       "x1": 352.0,
+       "y1": 85.0
+      }
+     ],
+     "word_ids": [
+      64
+     ],
+     "text": "N4"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "size": {
+    "value": 8.0,
+    "unit": "in",
+    "si_value": 0.2032,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 340.0,
+       "y0": 88.0,
+       "x1": 376.0,
+       "y1": 97.0
+      }
+     ],
+     "word_ids": [
+      65
+     ],
+     "text": "8.0 in"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "size_system": {
+    "value": "NPS",
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.8,
+    "method": "inferred",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   },
+   "rating": {
+    "value": 300,
+    "unit": null,
+    "si_value": null,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 340.0,
+       "y0": 100.0,
+       "x1": 358.0,
+       "y1": 109.0
+      }
+     ],
+     "word_ids": [
+      66
+     ],
+     "text": "300"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "rating_system": {
+    "value": "ASME",
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.8,
+    "method": "inferred",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   },
+   "facing": {
+    "value": "RF",
+    "unit": null,
+    "si_value": null,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 340.0,
+       "y0": 112.0,
+       "x1": 352.0,
+       "y1": 121.0
+      }
+     ],
+     "word_ids": [
+      67
+     ],
+     "text": "RF"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "flange_type": {
+    "value": "WN",
+    "unit": null,
+    "si_value": null,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 340.0,
+       "y0": 124.0,
+       "x1": 352.0,
+       "y1": 133.0
+      }
+     ],
+     "word_ids": [
+      68
+     ],
+     "text": "WN"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "schedule": {
+    "value": null,
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.5,
+    "method": "vector_text",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   },
+   "service": {
+    "value": "VAPOR DE CABEZA",
+    "unit": null,
+    "si_value": null,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 340.0,
+       "y0": 136.0,
+       "x1": 430.0,
+       "y1": 145.0
+      }
+     ],
+     "word_ids": [
+      69
+     ],
+     "text": "VAPOR DE CABEZA"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "location": {
+    "value": "top_head",
+    "unit": null,
+    "si_value": null,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 340.0,
+       "y0": 148.0,
+       "x1": 478.0,
+       "y1": 157.0
+      }
+     ],
+     "word_ids": [
+      70
+     ],
+     "text": "NozzleLocation.TOP_HEAD"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "direction": {
+    "value": null,
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.5,
+    "method": "vector_text",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   },
+   "direction_vector": null,
+   "elevation": {
+    "value": null,
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.5,
+    "method": "vector_text",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   },
+   "orientation": {
+    "value": null,
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.5,
+    "method": "vector_text",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   },
+   "projection": {
+    "value": 700.0,
+    "unit": "mm",
+    "si_value": 0.7000000000000001,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 340.0,
+       "y0": 160.0,
+       "x1": 388.0,
+       "y1": 169.0
+      }
+     ],
+     "word_ids": [
+      71
+     ],
+     "text": "700.0 mm"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "radial_offset": {
+    "value": null,
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.5,
+    "method": "vector_text",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   },
+   "position_x": {
+    "value": null,
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.5,
+    "method": "vector_text",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   },
+   "position_y": {
+    "value": null,
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.5,
+    "method": "vector_text",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   },
+   "neck_outside_diameter": {
+    "value": null,
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.5,
+    "method": "vector_text",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   }
+  },
+  {
+   "mark": {
+    "value": "N5",
+    "unit": null,
+    "si_value": null,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 340.0,
+       "y0": 172.0,
+       "x1": 352.0,
+       "y1": 181.0
+      }
+     ],
+     "word_ids": [
+      72
+     ],
+     "text": "N5"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "size": {
+    "value": 4.0,
+    "unit": "in",
+    "si_value": 0.1016,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 340.0,
+       "y0": 184.0,
+       "x1": 376.0,
+       "y1": 193.0
+      }
+     ],
+     "word_ids": [
+      73
+     ],
+     "text": "4.0 in"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "size_system": {
+    "value": "NPS",
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.8,
+    "method": "inferred",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   },
+   "rating": {
+    "value": 300,
+    "unit": null,
+    "si_value": null,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 340.0,
+       "y0": 196.0,
+       "x1": 358.0,
+       "y1": 205.0
+      }
+     ],
+     "word_ids": [
+      74
+     ],
+     "text": "300"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "rating_system": {
+    "value": "ASME",
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.8,
+    "method": "inferred",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   },
+   "facing": {
+    "value": "RF",
+    "unit": null,
+    "si_value": null,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 340.0,
+       "y0": 208.0,
+       "x1": 352.0,
+       "y1": 217.0
+      }
+     ],
+     "word_ids": [
+      75
+     ],
+     "text": "RF"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "flange_type": {
+    "value": "WN",
+    "unit": null,
+    "si_value": null,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 340.0,
+       "y0": 220.0,
+       "x1": 352.0,
+       "y1": 229.0
+      }
+     ],
+     "word_ids": [
+      76
+     ],
+     "text": "WN"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "schedule": {
+    "value": null,
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.5,
+    "method": "vector_text",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   },
+   "service": {
+    "value": "REFLUJO",
+    "unit": null,
+    "si_value": null,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 340.0,
+       "y0": 232.0,
+       "x1": 382.0,
+       "y1": 241.0
+      }
+     ],
+     "word_ids": [
+      77
+     ],
+     "text": "REFLUJO"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "location": {
+    "value": "shell",
+    "unit": null,
+    "si_value": null,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 340.0,
+       "y0": 244.0,
+       "x1": 460.0,
+       "y1": 253.0
+      }
+     ],
+     "word_ids": [
+      78
+     ],
+     "text": "NozzleLocation.SHELL"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "direction": {
+    "value": null,
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.5,
+    "method": "vector_text",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   },
+   "direction_vector": null,
+   "elevation": {
+    "value": 24000.0,
+    "unit": "mm",
+    "si_value": 24.0,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 340.0,
+       "y0": 256.0,
+       "x1": 400.0,
+       "y1": 265.0
+      }
+     ],
+     "word_ids": [
+      79
+     ],
+     "text": "24000.0 mm"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "orientation": {
+    "value": 90.0,
+    "unit": "deg",
+    "si_value": 90.0,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 340.0,
+       "y0": 268.0,
+       "x1": 388.0,
+       "y1": 277.0
+      }
+     ],
+     "word_ids": [
+      80
+     ],
+     "text": "90.0 deg"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "projection": {
+    "value": 950.0,
+    "unit": "mm",
+    "si_value": 0.9500000000000001,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 340.0,
+       "y0": 280.0,
+       "x1": 388.0,
+       "y1": 289.0
+      }
+     ],
+     "word_ids": [
+      81
+     ],
+     "text": "950.0 mm"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "radial_offset": {
+    "value": null,
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.5,
+    "method": "vector_text",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   },
+   "position_x": {
+    "value": null,
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.5,
+    "method": "vector_text",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   },
+   "position_y": {
+    "value": null,
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.5,
+    "method": "vector_text",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   },
+   "neck_outside_diameter": {
+    "value": null,
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.5,
+    "method": "vector_text",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   }
+  },
+  {
+   "mark": {
+    "value": "M1",
+    "unit": null,
+    "si_value": null,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 340.0,
+       "y0": 292.0,
+       "x1": 352.0,
+       "y1": 301.0
+      }
+     ],
+     "word_ids": [
+      82
+     ],
+     "text": "M1"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "size": {
+    "value": 24.0,
+    "unit": "in",
+    "si_value": 0.6095999999999999,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 340.0,
+       "y0": 304.0,
+       "x1": 382.0,
+       "y1": 313.0
+      }
+     ],
+     "word_ids": [
+      83
+     ],
+     "text": "24.0 in"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "size_system": {
+    "value": "NPS",
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.8,
+    "method": "inferred",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   },
+   "rating": {
+    "value": 300,
+    "unit": null,
+    "si_value": null,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 340.0,
+       "y0": 316.0,
+       "x1": 358.0,
+       "y1": 325.0
+      }
+     ],
+     "word_ids": [
+      84
+     ],
+     "text": "300"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "rating_system": {
+    "value": "ASME",
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.8,
+    "method": "inferred",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   },
+   "facing": {
+    "value": "RF",
+    "unit": null,
+    "si_value": null,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 340.0,
+       "y0": 328.0,
+       "x1": 352.0,
+       "y1": 337.0
+      }
+     ],
+     "word_ids": [
+      85
+     ],
+     "text": "RF"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "flange_type": {
+    "value": "WN",
+    "unit": null,
+    "si_value": null,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 340.0,
+       "y0": 340.0,
+       "x1": 352.0,
+       "y1": 349.0
+      }
+     ],
+     "word_ids": [
+      86
+     ],
+     "text": "WN"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "schedule": {
+    "value": null,
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.5,
+    "method": "vector_text",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   },
+   "service": {
+    "value": "BOCA DE HOMBRE",
+    "unit": null,
+    "si_value": null,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 340.0,
+       "y0": 352.0,
+       "x1": 424.0,
+       "y1": 361.0
+      }
+     ],
+     "word_ids": [
+      87
+     ],
+     "text": "BOCA DE HOMBRE"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "location": {
+    "value": "shell",
+    "unit": null,
+    "si_value": null,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 340.0,
+       "y0": 364.0,
+       "x1": 460.0,
+       "y1": 373.0
+      }
+     ],
+     "word_ids": [
+      88
+     ],
+     "text": "NozzleLocation.SHELL"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "direction": {
+    "value": null,
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.5,
+    "method": "vector_text",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   },
+   "direction_vector": null,
+   "elevation": {
+    "value": 6000.0,
+    "unit": "mm",
+    "si_value": 6.0,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 340.0,
+       "y0": 376.0,
+       "x1": 394.0,
+       "y1": 385.0
+      }
+     ],
+     "word_ids": [
+      89
+     ],
+     "text": "6000.0 mm"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "orientation": {
+    "value": 0.0,
+    "unit": "deg",
+    "si_value": 0.0,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 340.0,
+       "y0": 388.0,
+       "x1": 382.0,
+       "y1": 397.0
+      }
+     ],
+     "word_ids": [
+      90
+     ],
+     "text": "0.0 deg"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "projection": {
+    "value": 1300.0,
+    "unit": "mm",
+    "si_value": 1.3,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 340.0,
+       "y0": 400.0,
+       "x1": 394.0,
+       "y1": 409.0
+      }
+     ],
+     "word_ids": [
+      91
+     ],
+     "text": "1300.0 mm"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "radial_offset": {
+    "value": null,
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.5,
+    "method": "vector_text",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   },
+   "position_x": {
+    "value": null,
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.5,
+    "method": "vector_text",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   },
+   "position_y": {
+    "value": null,
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.5,
+    "method": "vector_text",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   },
+   "neck_outside_diameter": {
+    "value": null,
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.5,
+    "method": "vector_text",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   }
+  },
+  {
+   "mark": {
+    "value": "M2",
+    "unit": null,
+    "si_value": null,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 340.0,
+       "y0": 412.0,
+       "x1": 352.0,
+       "y1": 421.0
+      }
+     ],
+     "word_ids": [
+      92
+     ],
+     "text": "M2"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "size": {
+    "value": 24.0,
+    "unit": "in",
+    "si_value": 0.6095999999999999,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 340.0,
+       "y0": 424.0,
+       "x1": 382.0,
+       "y1": 433.0
+      }
+     ],
+     "word_ids": [
+      93
+     ],
+     "text": "24.0 in"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "size_system": {
+    "value": "NPS",
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.8,
+    "method": "inferred",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   },
+   "rating": {
+    "value": 300,
+    "unit": null,
+    "si_value": null,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 340.0,
+       "y0": 436.0,
+       "x1": 358.0,
+       "y1": 445.0
+      }
+     ],
+     "word_ids": [
+      94
+     ],
+     "text": "300"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "rating_system": {
+    "value": "ASME",
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.8,
+    "method": "inferred",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   },
+   "facing": {
+    "value": "RF",
+    "unit": null,
+    "si_value": null,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 340.0,
+       "y0": 448.0,
+       "x1": 352.0,
+       "y1": 457.0
+      }
+     ],
+     "word_ids": [
+      95
+     ],
+     "text": "RF"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "flange_type": {
+    "value": "WN",
+    "unit": null,
+    "si_value": null,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 340.0,
+       "y0": 460.0,
+       "x1": 352.0,
+       "y1": 469.0
+      }
+     ],
+     "word_ids": [
+      96
+     ],
+     "text": "WN"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "schedule": {
+    "value": null,
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.5,
+    "method": "vector_text",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   },
+   "service": {
+    "value": "BOCA DE HOMBRE",
+    "unit": null,
+    "si_value": null,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 340.0,
+       "y0": 472.0,
+       "x1": 424.0,
+       "y1": 481.0
+      }
+     ],
+     "word_ids": [
+      97
+     ],
+     "text": "BOCA DE HOMBRE"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "location": {
+    "value": "shell",
+    "unit": null,
+    "si_value": null,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 340.0,
+       "y0": 484.0,
+       "x1": 460.0,
+       "y1": 493.0
+      }
+     ],
+     "word_ids": [
+      98
+     ],
+     "text": "NozzleLocation.SHELL"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "direction": {
+    "value": null,
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.5,
+    "method": "vector_text",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   },
+   "direction_vector": null,
+   "elevation": {
+    "value": 20000.0,
+    "unit": "mm",
+    "si_value": 20.0,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 340.0,
+       "y0": 496.0,
+       "x1": 400.0,
+       "y1": 505.0
+      }
+     ],
+     "word_ids": [
+      99
+     ],
+     "text": "20000.0 mm"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "orientation": {
+    "value": 0.0,
+    "unit": "deg",
+    "si_value": 0.0,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 340.0,
+       "y0": 508.0,
+       "x1": 382.0,
+       "y1": 517.0
+      }
+     ],
+     "word_ids": [
+      100
+     ],
+     "text": "0.0 deg"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "projection": {
+    "value": 1000.0,
+    "unit": "mm",
+    "si_value": 1.0,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 340.0,
+       "y0": 520.0,
+       "x1": 394.0,
+       "y1": 529.0
+      }
+     ],
+     "word_ids": [
+      101
+     ],
+     "text": "1000.0 mm"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "radial_offset": {
+    "value": null,
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.5,
+    "method": "vector_text",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   },
+   "position_x": {
+    "value": null,
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.5,
+    "method": "vector_text",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   },
+   "position_y": {
+    "value": null,
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.5,
+    "method": "vector_text",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   },
+   "neck_outside_diameter": {
+    "value": null,
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.5,
+    "method": "vector_text",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   }
+  },
+  {
+   "mark": {
+    "value": "LT1",
+    "unit": null,
+    "si_value": null,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 340.0,
+       "y0": 532.0,
+       "x1": 358.0,
+       "y1": 541.0
+      }
+     ],
+     "word_ids": [
+      102
+     ],
+     "text": "LT1"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "size": {
+    "value": 2.0,
+    "unit": "in",
+    "si_value": 0.0508,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 340.0,
+       "y0": 544.0,
+       "x1": 376.0,
+       "y1": 553.0
+      }
+     ],
+     "word_ids": [
+      103
+     ],
+     "text": "2.0 in"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "size_system": {
+    "value": "NPS",
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.8,
+    "method": "inferred",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   },
+   "rating": {
+    "value": 300,
+    "unit": null,
+    "si_value": null,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 340.0,
+       "y0": 556.0,
+       "x1": 358.0,
+       "y1": 565.0
+      }
+     ],
+     "word_ids": [
+      104
+     ],
+     "text": "300"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "rating_system": {
+    "value": "ASME",
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.8,
+    "method": "inferred",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   },
+   "facing": {
+    "value": "RF",
+    "unit": null,
+    "si_value": null,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 340.0,
+       "y0": 568.0,
+       "x1": 352.0,
+       "y1": 577.0
+      }
+     ],
+     "word_ids": [
+      105
+     ],
+     "text": "RF"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "flange_type": {
+    "value": "WN",
+    "unit": null,
+    "si_value": null,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 340.0,
+       "y0": 580.0,
+       "x1": 352.0,
+       "y1": 589.0
+      }
+     ],
+     "word_ids": [
+      106
+     ],
+     "text": "WN"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "schedule": {
+    "value": null,
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.5,
+    "method": "vector_text",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   },
+   "service": {
+    "value": "TRANSMISOR DE NIVEL",
+    "unit": null,
+    "si_value": null,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 340.0,
+       "y0": 592.0,
+       "x1": 454.0,
+       "y1": 601.0
+      }
+     ],
+     "word_ids": [
+      107
+     ],
+     "text": "TRANSMISOR DE NIVEL"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "location": {
+    "value": "shell",
+    "unit": null,
+    "si_value": null,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 340.0,
+       "y0": 604.0,
+       "x1": 460.0,
+       "y1": 613.0
+      }
+     ],
+     "word_ids": [
+      108
+     ],
+     "text": "NozzleLocation.SHELL"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "direction": {
+    "value": null,
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.5,
+    "method": "vector_text",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   },
+   "direction_vector": null,
+   "elevation": {
+    "value": 3800.0,
+    "unit": "mm",
+    "si_value": 3.8000000000000003,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 340.0,
+       "y0": 616.0,
+       "x1": 394.0,
+       "y1": 625.0
+      }
+     ],
+     "word_ids": [
+      109
+     ],
+     "text": "3800.0 mm"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "orientation": {
+    "value": 135.0,
+    "unit": "deg",
+    "si_value": 135.0,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 340.0,
+       "y0": 628.0,
+       "x1": 394.0,
+       "y1": 637.0
+      }
+     ],
+     "word_ids": [
+      110
+     ],
+     "text": "135.0 deg"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "projection": {
+    "value": 1150.0,
+    "unit": "mm",
+    "si_value": 1.1500000000000001,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 340.0,
+       "y0": 640.0,
+       "x1": 394.0,
+       "y1": 649.0
+      }
+     ],
+     "word_ids": [
+      111
+     ],
+     "text": "1150.0 mm"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "radial_offset": {
+    "value": null,
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.5,
+    "method": "vector_text",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   },
+   "position_x": {
+    "value": null,
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.5,
+    "method": "vector_text",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   },
+   "position_y": {
+    "value": null,
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.5,
+    "method": "vector_text",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   },
+   "neck_outside_diameter": {
+    "value": null,
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.5,
+    "method": "vector_text",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   }
+  },
+  {
+   "mark": {
+    "value": "LT2",
+    "unit": null,
+    "si_value": null,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 340.0,
+       "y0": 652.0,
+       "x1": 358.0,
+       "y1": 661.0
+      }
+     ],
+     "word_ids": [
+      112
+     ],
+     "text": "LT2"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "size": {
+    "value": 2.0,
+    "unit": "in",
+    "si_value": 0.0508,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 340.0,
+       "y0": 664.0,
+       "x1": 376.0,
+       "y1": 673.0
+      }
+     ],
+     "word_ids": [
+      113
+     ],
+     "text": "2.0 in"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "size_system": {
+    "value": "NPS",
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.8,
+    "method": "inferred",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   },
+   "rating": {
+    "value": 300,
+    "unit": null,
+    "si_value": null,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 340.0,
+       "y0": 676.0,
+       "x1": 358.0,
+       "y1": 685.0
+      }
+     ],
+     "word_ids": [
+      114
+     ],
+     "text": "300"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "rating_system": {
+    "value": "ASME",
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.8,
+    "method": "inferred",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   },
+   "facing": {
+    "value": "RF",
+    "unit": null,
+    "si_value": null,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 340.0,
+       "y0": 688.0,
+       "x1": 352.0,
+       "y1": 697.0
+      }
+     ],
+     "word_ids": [
+      115
+     ],
+     "text": "RF"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "flange_type": {
+    "value": "WN",
+    "unit": null,
+    "si_value": null,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 340.0,
+       "y0": 700.0,
+       "x1": 352.0,
+       "y1": 709.0
+      }
+     ],
+     "word_ids": [
+      116
+     ],
+     "text": "WN"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "schedule": {
+    "value": null,
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.5,
+    "method": "vector_text",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   },
+   "service": {
+    "value": "TRANSMISOR DE NIVEL",
+    "unit": null,
+    "si_value": null,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 340.0,
+       "y0": 712.0,
+       "x1": 454.0,
+       "y1": 721.0
+      }
+     ],
+     "word_ids": [
+      117
+     ],
+     "text": "TRANSMISOR DE NIVEL"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "location": {
+    "value": "shell",
+    "unit": null,
+    "si_value": null,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 340.0,
+       "y0": 724.0,
+       "x1": 460.0,
+       "y1": 733.0
+      }
+     ],
+     "word_ids": [
+      118
+     ],
+     "text": "NozzleLocation.SHELL"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "direction": {
+    "value": null,
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.5,
+    "method": "vector_text",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   },
+   "direction_vector": null,
+   "elevation": {
+    "value": 6800.0,
+    "unit": "mm",
+    "si_value": 6.8,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 340.0,
+       "y0": 736.0,
+       "x1": 394.0,
+       "y1": 745.0
+      }
+     ],
+     "word_ids": [
+      119
+     ],
+     "text": "6800.0 mm"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "orientation": {
+    "value": 135.0,
+    "unit": "deg",
+    "si_value": 135.0,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 340.0,
+       "y0": 748.0,
+       "x1": 394.0,
+       "y1": 757.0
+      }
+     ],
+     "word_ids": [
+      120
+     ],
+     "text": "135.0 deg"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "projection": {
+    "value": 1150.0,
+    "unit": "mm",
+    "si_value": 1.1500000000000001,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 620.0,
+       "y0": 40.0,
+       "x1": 674.0,
+       "y1": 49.0
+      }
+     ],
+     "word_ids": [
+      121
+     ],
+     "text": "1150.0 mm"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "radial_offset": {
+    "value": null,
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.5,
+    "method": "vector_text",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   },
+   "position_x": {
+    "value": null,
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.5,
+    "method": "vector_text",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   },
+   "position_y": {
+    "value": null,
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.5,
+    "method": "vector_text",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   },
+   "neck_outside_diameter": {
+    "value": null,
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.5,
+    "method": "vector_text",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   }
+  },
+  {
+   "mark": {
+    "value": "TI1",
+    "unit": null,
+    "si_value": null,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 620.0,
+       "y0": 52.0,
+       "x1": 638.0,
+       "y1": 61.0
+      }
+     ],
+     "word_ids": [
+      122
+     ],
+     "text": "TI1"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "size": {
+    "value": 1.0,
+    "unit": "in",
+    "si_value": 0.0254,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 620.0,
+       "y0": 64.0,
+       "x1": 656.0,
+       "y1": 73.0
+      }
+     ],
+     "word_ids": [
+      123
+     ],
+     "text": "1.0 in"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "size_system": {
+    "value": "NPS",
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.8,
+    "method": "inferred",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   },
+   "rating": {
+    "value": 300,
+    "unit": null,
+    "si_value": null,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 620.0,
+       "y0": 76.0,
+       "x1": 638.0,
+       "y1": 85.0
+      }
+     ],
+     "word_ids": [
+      124
+     ],
+     "text": "300"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "rating_system": {
+    "value": "ASME",
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.8,
+    "method": "inferred",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   },
+   "facing": {
+    "value": "RF",
+    "unit": null,
+    "si_value": null,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 620.0,
+       "y0": 88.0,
+       "x1": 632.0,
+       "y1": 97.0
+      }
+     ],
+     "word_ids": [
+      125
+     ],
+     "text": "RF"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "flange_type": {
+    "value": "WN",
+    "unit": null,
+    "si_value": null,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 620.0,
+       "y0": 100.0,
+       "x1": 632.0,
+       "y1": 109.0
+      }
+     ],
+     "word_ids": [
+      126
+     ],
+     "text": "WN"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "schedule": {
+    "value": null,
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.5,
+    "method": "vector_text",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   },
+   "service": {
+    "value": "TEMPERATURA",
+    "unit": null,
+    "si_value": null,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 620.0,
+       "y0": 112.0,
+       "x1": 686.0,
+       "y1": 121.0
+      }
+     ],
+     "word_ids": [
+      127
+     ],
+     "text": "TEMPERATURA"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "location": {
+    "value": "shell",
+    "unit": null,
+    "si_value": null,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 620.0,
+       "y0": 124.0,
+       "x1": 740.0,
+       "y1": 133.0
+      }
+     ],
+     "word_ids": [
+      128
+     ],
+     "text": "NozzleLocation.SHELL"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "direction": {
+    "value": null,
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.5,
+    "method": "vector_text",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   },
+   "direction_vector": null,
+   "elevation": {
+    "value": 16000.0,
+    "unit": "mm",
+    "si_value": 16.0,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 620.0,
+       "y0": 136.0,
+       "x1": 680.0,
+       "y1": 145.0
+      }
+     ],
+     "word_ids": [
+      129
+     ],
+     "text": "16000.0 mm"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "orientation": {
+    "value": 45.0,
+    "unit": "deg",
+    "si_value": 45.0,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 620.0,
+       "y0": 148.0,
+       "x1": 668.0,
+       "y1": 157.0
+      }
+     ],
+     "word_ids": [
+      130
+     ],
+     "text": "45.0 deg"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "projection": {
+    "value": 1150.0,
+    "unit": "mm",
+    "si_value": 1.1500000000000001,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 620.0,
+       "y0": 160.0,
+       "x1": 674.0,
+       "y1": 169.0
+      }
+     ],
+     "word_ids": [
+      131
+     ],
+     "text": "1150.0 mm"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "radial_offset": {
+    "value": null,
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.5,
+    "method": "vector_text",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   },
+   "position_x": {
+    "value": null,
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.5,
+    "method": "vector_text",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   },
+   "position_y": {
+    "value": null,
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.5,
+    "method": "vector_text",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   },
+   "neck_outside_diameter": {
+    "value": null,
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.5,
+    "method": "vector_text",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   }
+  },
+  {
+   "mark": {
+    "value": "PSV",
+    "unit": null,
+    "si_value": null,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 620.0,
+       "y0": 172.0,
+       "x1": 638.0,
+       "y1": 181.0
+      }
+     ],
+     "word_ids": [
+      132
+     ],
+     "text": "PSV"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "size": {
+    "value": 4.0,
+    "unit": "in",
+    "si_value": 0.1016,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 620.0,
+       "y0": 184.0,
+       "x1": 656.0,
+       "y1": 193.0
+      }
+     ],
+     "word_ids": [
+      133
+     ],
+     "text": "4.0 in"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "size_system": {
+    "value": "NPS",
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.8,
+    "method": "inferred",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   },
+   "rating": {
+    "value": 300,
+    "unit": null,
+    "si_value": null,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 620.0,
+       "y0": 196.0,
+       "x1": 638.0,
+       "y1": 205.0
+      }
+     ],
+     "word_ids": [
+      134
+     ],
+     "text": "300"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "rating_system": {
+    "value": "ASME",
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.8,
+    "method": "inferred",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   },
+   "facing": {
+    "value": "RF",
+    "unit": null,
+    "si_value": null,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 620.0,
+       "y0": 208.0,
+       "x1": 632.0,
+       "y1": 217.0
+      }
+     ],
+     "word_ids": [
+      135
+     ],
+     "text": "RF"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "flange_type": {
+    "value": "WN",
+    "unit": null,
+    "si_value": null,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 620.0,
+       "y0": 220.0,
+       "x1": 632.0,
+       "y1": 229.0
+      }
+     ],
+     "word_ids": [
+      136
+     ],
+     "text": "WN"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "schedule": {
+    "value": null,
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.5,
+    "method": "vector_text",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   },
+   "service": {
+    "value": "VÁLVULA DE SEGURIDAD",
+    "unit": null,
+    "si_value": null,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 620.0,
+       "y0": 232.0,
+       "x1": 740.0,
+       "y1": 241.0
+      }
+     ],
+     "word_ids": [
+      137
+     ],
+     "text": "VÁLVULA DE SEGURIDAD"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "location": {
+    "value": "top_head",
+    "unit": null,
+    "si_value": null,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 620.0,
+       "y0": 244.0,
+       "x1": 758.0,
+       "y1": 253.0
+      }
+     ],
+     "word_ids": [
+      138
+     ],
+     "text": "NozzleLocation.TOP_HEAD"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "direction": {
+    "value": null,
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.5,
+    "method": "vector_text",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   },
+   "direction_vector": null,
+   "elevation": {
+    "value": null,
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.5,
+    "method": "vector_text",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   },
+   "orientation": {
+    "value": 180.0,
+    "unit": "deg",
+    "si_value": 180.0,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 620.0,
+       "y0": 256.0,
+       "x1": 674.0,
+       "y1": 265.0
+      }
+     ],
+     "word_ids": [
+      139
+     ],
+     "text": "180.0 deg"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "projection": {
+    "value": 650.0,
+    "unit": "mm",
+    "si_value": 0.65,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 620.0,
+       "y0": 268.0,
+       "x1": 668.0,
+       "y1": 277.0
+      }
+     ],
+     "word_ids": [
+      140
+     ],
+     "text": "650.0 mm"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "radial_offset": {
+    "value": 350.0,
+    "unit": "mm",
+    "si_value": 0.35000000000000003,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 2,
+     "boxes": [
+      {
+       "x0": 620.0,
+       "y0": 280.0,
+       "x1": 668.0,
+       "y1": 289.0
+      }
+     ],
+     "word_ids": [
+      141
+     ],
+     "text": "350.0 mm"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "position_x": {
+    "value": null,
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.5,
+    "method": "vector_text",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   },
+   "position_y": {
+    "value": null,
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.5,
+    "method": "vector_text",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   },
+   "neck_outside_diameter": {
+    "value": null,
+    "unit": null,
+    "si_value": null,
+    "source": null,
+    "also_in": [],
+    "confidence": 0.5,
+    "method": "vector_text",
+    "status": "borrador",
+    "reason": null,
+    "signals": {},
+    "conflicts": []
+   }
+  }
+ ],
+ "weights": {
+  "empty": {
+   "value": 38500.0,
+   "unit": "kg",
+   "si_value": 38500.0,
+   "source": {
+    "doc": "SYNTH-GA-C-301.pdf",
+    "doc_type": "GA",
+    "rev": "A",
+    "page": 1,
+    "boxes": [
+     {
+      "x0": 620.0,
+      "y0": 292.0,
+      "x1": 680.0,
+      "y1": 301.0
+     }
+    ],
+    "word_ids": [
+     142
+    ],
+    "text": "38500.0 kg"
+   },
+   "also_in": [],
+   "confidence": 0.95,
+   "method": "synthetic",
+   "status": "borrador",
+   "reason": null,
+   "signals": {
+    "vector_text": 1.0,
+    "exact_word_match": 1.0
+   },
+   "conflicts": []
+  },
+  "operating": {
+   "value": 61000.0,
+   "unit": "kg",
+   "si_value": 61000.0,
+   "source": {
+    "doc": "SYNTH-GA-C-301.pdf",
+    "doc_type": "GA",
+    "rev": "A",
+    "page": 1,
+    "boxes": [
+     {
+      "x0": 620.0,
+      "y0": 304.0,
+      "x1": 680.0,
+      "y1": 313.0
+     }
+    ],
+    "word_ids": [
+     143
+    ],
+    "text": "61000.0 kg"
+   },
+   "also_in": [],
+   "confidence": 0.95,
+   "method": "synthetic",
+   "status": "borrador",
+   "reason": null,
+   "signals": {
+    "vector_text": 1.0,
+    "exact_word_match": 1.0
+   },
+   "conflicts": []
+  },
+  "test": {
+   "value": 87000.0,
+   "unit": "kg",
+   "si_value": 87000.0,
+   "source": {
+    "doc": "SYNTH-GA-C-301.pdf",
+    "doc_type": "GA",
+    "rev": "A",
+    "page": 1,
+    "boxes": [
+     {
+      "x0": 620.0,
+      "y0": 316.0,
+      "x1": 680.0,
+      "y1": 325.0
+     }
+    ],
+    "word_ids": [
+     144
+    ],
+    "text": "87000.0 kg"
+   },
+   "also_in": [],
+   "confidence": 0.95,
+   "method": "synthetic",
+   "status": "borrador",
+   "reason": null,
+   "signals": {
+    "vector_text": 1.0,
+    "exact_word_match": 1.0
+   },
+   "conflicts": []
+  },
+  "shipping": {
+   "value": null,
+   "unit": null,
+   "si_value": null,
+   "source": null,
+   "also_in": [],
+   "confidence": 0.5,
+   "method": "vector_text",
+   "status": "borrador",
+   "reason": null,
+   "signals": {},
+   "conflicts": []
+  }
+ },
+ "cog": {
+  "elevation": {
+   "value": null,
+   "unit": null,
+   "si_value": null,
+   "source": null,
+   "also_in": [],
+   "confidence": 0.5,
+   "method": "vector_text",
+   "status": "borrador",
+   "reason": null,
+   "signals": {},
+   "conflicts": []
+  },
+  "x": {
+   "value": null,
+   "unit": null,
+   "si_value": null,
+   "source": null,
+   "also_in": [],
+   "confidence": 0.5,
+   "method": "vector_text",
+   "status": "borrador",
+   "reason": null,
+   "signals": {},
+   "conflicts": []
+  },
+  "y": {
+   "value": null,
+   "unit": null,
+   "si_value": null,
+   "source": null,
+   "also_in": [],
+   "confidence": 0.5,
+   "method": "vector_text",
+   "status": "borrador",
+   "reason": null,
+   "signals": {},
+   "conflicts": []
+  }
+ },
+ "design": {
+  "code": {
+   "value": null,
+   "unit": null,
+   "si_value": null,
+   "source": null,
+   "also_in": [],
+   "confidence": 0.5,
+   "method": "vector_text",
+   "status": "borrador",
+   "reason": null,
+   "signals": {},
+   "conflicts": []
+  },
+  "design_pressure": {
+   "value": 16.0,
+   "unit": "barg",
+   "si_value": 1600000.0,
+   "source": {
+    "doc": "SYNTH-GA-C-301.pdf",
+    "doc_type": "GA",
+    "rev": "A",
+    "page": 1,
+    "boxes": [
+     {
+      "x0": 620.0,
+      "y0": 328.0,
+      "x1": 674.0,
+      "y1": 337.0
+     }
+    ],
+    "word_ids": [
+     145
+    ],
+    "text": "16.0 barg"
+   },
+   "also_in": [],
+   "confidence": 0.95,
+   "method": "synthetic",
+   "status": "borrador",
+   "reason": null,
+   "signals": {
+    "vector_text": 1.0,
+    "exact_word_match": 1.0
+   },
+   "conflicts": []
+  },
+  "external_pressure": {
+   "value": null,
+   "unit": null,
+   "si_value": null,
+   "source": null,
+   "also_in": [],
+   "confidence": 0.5,
+   "method": "vector_text",
+   "status": "borrador",
+   "reason": null,
+   "signals": {},
+   "conflicts": []
+  },
+  "design_temperature": {
+   "value": 230.0,
+   "unit": "°C",
+   "si_value": 230.0,
+   "source": {
+    "doc": "SYNTH-GA-C-301.pdf",
+    "doc_type": "GA",
+    "rev": "A",
+    "page": 1,
+    "boxes": [
+     {
+      "x0": 620.0,
+      "y0": 340.0,
+      "x1": 668.0,
+      "y1": 349.0
+     }
+    ],
+    "word_ids": [
+     146
+    ],
+    "text": "230.0 °C"
+   },
+   "also_in": [],
+   "confidence": 0.95,
+   "method": "synthetic",
+   "status": "borrador",
+   "reason": null,
+   "signals": {
+    "vector_text": 1.0,
+    "exact_word_match": 1.0
+   },
+   "conflicts": []
+  },
+  "min_design_temperature": {
+   "value": null,
+   "unit": null,
+   "si_value": null,
+   "source": null,
+   "also_in": [],
+   "confidence": 0.5,
+   "method": "vector_text",
+   "status": "borrador",
+   "reason": null,
+   "signals": {},
+   "conflicts": []
+  },
+  "operating_pressure": {
+   "value": null,
+   "unit": null,
+   "si_value": null,
+   "source": null,
+   "also_in": [],
+   "confidence": 0.5,
+   "method": "vector_text",
+   "status": "borrador",
+   "reason": null,
+   "signals": {},
+   "conflicts": []
+  },
+  "operating_temperature": {
+   "value": null,
+   "unit": null,
+   "si_value": null,
+   "source": null,
+   "also_in": [],
+   "confidence": 0.5,
+   "method": "vector_text",
+   "status": "borrador",
+   "reason": null,
+   "signals": {},
+   "conflicts": []
+  },
+  "test_pressure": {
+   "value": null,
+   "unit": null,
+   "si_value": null,
+   "source": null,
+   "also_in": [],
+   "confidence": 0.5,
+   "method": "vector_text",
+   "status": "borrador",
+   "reason": null,
+   "signals": {},
+   "conflicts": []
+  },
+  "corrosion_allowance": {
+   "value": 3.0,
+   "unit": "mm",
+   "si_value": 0.003,
+   "source": {
+    "doc": "SYNTH-GA-C-301.pdf",
+    "doc_type": "GA",
+    "rev": "A",
+    "page": 1,
+    "boxes": [
+     {
+      "x0": 620.0,
+      "y0": 352.0,
+      "x1": 656.0,
+      "y1": 361.0
+     }
+    ],
+    "word_ids": [
+     147
+    ],
+    "text": "3.0 mm"
+   },
+   "also_in": [],
+   "confidence": 0.95,
+   "method": "synthetic",
+   "status": "borrador",
+   "reason": null,
+   "signals": {
+    "vector_text": 1.0,
+    "exact_word_match": 1.0
+   },
+   "conflicts": []
+  },
+  "joint_efficiency": {
+   "value": null,
+   "unit": null,
+   "si_value": null,
+   "source": null,
+   "also_in": [],
+   "confidence": 0.5,
+   "method": "vector_text",
+   "status": "borrador",
+   "reason": null,
+   "signals": {},
+   "conflicts": []
+  },
+  "material_shell": {
+   "value": "SA-516-70",
+   "unit": null,
+   "si_value": null,
+   "source": {
+    "doc": "SYNTH-GA-C-301.pdf",
+    "doc_type": "GA",
+    "rev": "A",
+    "page": 1,
+    "boxes": [
+     {
+      "x0": 620.0,
+      "y0": 364.0,
+      "x1": 674.0,
+      "y1": 373.0
+     }
+    ],
+    "word_ids": [
+     148
+    ],
+    "text": "SA-516-70"
+   },
+   "also_in": [],
+   "confidence": 0.95,
+   "method": "synthetic",
+   "status": "borrador",
+   "reason": null,
+   "signals": {
+    "vector_text": 1.0,
+    "exact_word_match": 1.0
+   },
+   "conflicts": []
+  },
+  "material_heads": {
+   "value": null,
+   "unit": null,
+   "si_value": null,
+   "source": null,
+   "also_in": [],
+   "confidence": 0.5,
+   "method": "vector_text",
+   "status": "borrador",
+   "reason": null,
+   "signals": {},
+   "conflicts": []
+  },
+  "material_nozzles": {
+   "value": null,
+   "unit": null,
+   "si_value": null,
+   "source": null,
+   "also_in": [],
+   "confidence": 0.5,
+   "method": "vector_text",
+   "status": "borrador",
+   "reason": null,
+   "signals": {},
+   "conflicts": []
+  },
+  "material_skirt": {
+   "value": null,
+   "unit": null,
+   "si_value": null,
+   "source": null,
+   "also_in": [],
+   "confidence": 0.5,
+   "method": "vector_text",
+   "status": "borrador",
+   "reason": null,
+   "signals": {},
+   "conflicts": []
+  },
+  "fluid": {
+   "value": null,
+   "unit": null,
+   "si_value": null,
+   "source": null,
+   "also_in": [],
+   "confidence": 0.5,
+   "method": "vector_text",
+   "status": "borrador",
+   "reason": null,
+   "signals": {},
+   "conflicts": []
+  },
+  "fluid_density": {
+   "value": null,
+   "unit": null,
+   "si_value": null,
+   "source": null,
+   "also_in": [],
+   "confidence": 0.5,
+   "method": "vector_text",
+   "status": "borrador",
+   "reason": null,
+   "signals": {},
+   "conflicts": []
+  },
+  "capacity": {
+   "value": 46.0,
+   "unit": "m3",
+   "si_value": 46.0,
+   "source": {
+    "doc": "SYNTH-GA-C-301.pdf",
+    "doc_type": "GA",
+    "rev": "A",
+    "page": 1,
+    "boxes": [
+     {
+      "x0": 620.0,
+      "y0": 376.0,
+      "x1": 662.0,
+      "y1": 385.0
+     }
+    ],
+    "word_ids": [
+     149
+    ],
+    "text": "46.0 m3"
+   },
+   "also_in": [],
+   "confidence": 0.95,
+   "method": "synthetic",
+   "status": "borrador",
+   "reason": null,
+   "signals": {
+    "vector_text": 1.0,
+    "exact_word_match": 1.0
+   },
+   "conflicts": []
+  },
+  "insulation_thickness": {
+   "value": null,
+   "unit": null,
+   "si_value": null,
+   "source": null,
+   "also_in": [],
+   "confidence": 0.5,
+   "method": "vector_text",
+   "status": "borrador",
+   "reason": null,
+   "signals": {},
+   "conflicts": []
+  },
+  "radiography": {
+   "value": null,
+   "unit": null,
+   "si_value": null,
+   "source": null,
+   "also_in": [],
+   "confidence": 0.5,
+   "method": "vector_text",
+   "status": "borrador",
+   "reason": null,
+   "signals": {},
+   "conflicts": []
+  },
+  "pwht": {
+   "value": null,
+   "unit": null,
+   "si_value": null,
+   "source": null,
+   "also_in": [],
+   "confidence": 0.5,
+   "method": "vector_text",
+   "status": "borrador",
+   "reason": null,
+   "signals": {},
+   "conflicts": []
+  }
+ },
+ "platforms": [
+  {
+   "elevation": {
+    "value": 7500.0,
+    "unit": "mm",
+    "si_value": 7.5,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 1,
+     "boxes": [
+      {
+       "x0": 620.0,
+       "y0": 388.0,
+       "x1": 674.0,
+       "y1": 397.0
+      }
+     ],
+     "word_ids": [
+      150
+     ],
+     "text": "7500.0 mm"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "orientation_from": {
+    "value": 300.0,
+    "unit": "deg",
+    "si_value": 300.0,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 1,
+     "boxes": [
+      {
+       "x0": 620.0,
+       "y0": 400.0,
+       "x1": 674.0,
+       "y1": 409.0
+      }
+     ],
+     "word_ids": [
+      151
+     ],
+     "text": "300.0 deg"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "orientation_to": {
+    "value": 60.0,
+    "unit": "deg",
+    "si_value": 60.0,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 1,
+     "boxes": [
+      {
+       "x0": 620.0,
+       "y0": 412.0,
+       "x1": 668.0,
+       "y1": 421.0
+      }
+     ],
+     "word_ids": [
+      152
+     ],
+     "text": "60.0 deg"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "width": {
+    "value": 1200.0,
+    "unit": "mm",
+    "si_value": 1.2,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 1,
+     "boxes": [
+      {
+       "x0": 620.0,
+       "y0": 424.0,
+       "x1": 674.0,
+       "y1": 433.0
+      }
+     ],
+     "word_ids": [
+      153
+     ],
+     "text": "1200.0 mm"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   }
+  },
+  {
+   "elevation": {
+    "value": 21000.0,
+    "unit": "mm",
+    "si_value": 21.0,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 1,
+     "boxes": [
+      {
+       "x0": 620.0,
+       "y0": 436.0,
+       "x1": 680.0,
+       "y1": 445.0
+      }
+     ],
+     "word_ids": [
+      154
+     ],
+     "text": "21000.0 mm"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "orientation_from": {
+    "value": 300.0,
+    "unit": "deg",
+    "si_value": 300.0,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 1,
+     "boxes": [
+      {
+       "x0": 620.0,
+       "y0": 448.0,
+       "x1": 674.0,
+       "y1": 457.0
+      }
+     ],
+     "word_ids": [
+      155
+     ],
+     "text": "300.0 deg"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "orientation_to": {
+    "value": 120.0,
+    "unit": "deg",
+    "si_value": 120.0,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 1,
+     "boxes": [
+      {
+       "x0": 620.0,
+       "y0": 460.0,
+       "x1": 674.0,
+       "y1": 469.0
+      }
+     ],
+     "word_ids": [
+      156
+     ],
+     "text": "120.0 deg"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   },
+   "width": {
+    "value": 1200.0,
+    "unit": "mm",
+    "si_value": 1.2,
+    "source": {
+     "doc": "SYNTH-GA-C-301.pdf",
+     "doc_type": "GA",
+     "rev": "A",
+     "page": 1,
+     "boxes": [
+      {
+       "x0": 620.0,
+       "y0": 472.0,
+       "x1": 674.0,
+       "y1": 481.0
+      }
+     ],
+     "word_ids": [
+      157
+     ],
+     "text": "1200.0 mm"
+    },
+    "also_in": [],
+    "confidence": 0.95,
+    "method": "synthetic",
+    "status": "borrador",
+    "reason": null,
+    "signals": {
+     "vector_text": 1.0,
+     "exact_word_match": 1.0
+    },
+    "conflicts": []
+   }
+  }
+ ],
+ "extraction": {
+  "pipeline_version": null,
+  "model": null,
+  "prompt_version": null,
+  "run_id": null,
+  "created_at": null
+ }
+}

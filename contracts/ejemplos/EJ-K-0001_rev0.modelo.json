@@ -1,0 +1,173 @@
+{
+  "schema": "ga2model.model/1.0",
+  "equipment": {
+    "tag": "EJ-K-0001", "rev": 0, "rev_label": "Rev0",
+    "family": "ROTATING", "class": "COMPRESSOR",
+    "profile_id": "ROTATING_GENERIC", "template": "rotating", "label_version": 1
+  },
+  "inputs": {
+    "extraction_ids": ["ex-EJ-K-0001-r0-llm"],
+    "readings_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "resolver_version": "res-1.0.0",
+    "rules_version": "rules-1.0.0",
+    "std_tables_version": "std-asme-1.0.0",
+    "as_of": "2026-11-26T00:00:00Z"
+  },
+  "frame": {
+    "kind": "CARTESIAN", "origin": "DRAWING_DATUM",
+    "origin_note": "Origen de los terminal points del plano: X a lo largo del eje del tren (hacia el motor), Y horizontal y Z = 0 en la cara inferior de la bancada.",
+    "world": {
+      "x":       { "v": 0.0, "b": "DEFAULT", "rule": "FRAME.WORLD_XY_DEFAULT@1", "conf": 0 },
+      "y":       { "v": 0.0, "b": "DEFAULT", "rule": "FRAME.WORLD_XY_DEFAULT@1", "conf": 0 },
+      "z":       { "v": 0.0, "b": "DEFAULT", "rule": "FRAME.Z_DEFAULT_CARTESIAN@1", "conf": 0 },
+      "azimuth": { "v": 0.0, "b": "DEFAULT", "rule": "FRAME.AZIMUTH_DEFAULT@1", "conf": 0 }
+    }
+  },
+  "components": [
+    {
+      "id": "NOZZLE:TP1", "type": "NOZZLE", "kind": "NOZZLE", "mount": "CARTESIAN", "host": "CASING:K1",
+      "evidence": { "b": "READ", "src": ["r:101"], "conf": 0.95 },
+      "params": {
+        "nps":                   { "v": 24.0,  "b": "READ", "src": ["r:102"], "conf": 0.95 },
+        "dn":                    { "v": 600.0, "b": "STANDARD", "src": ["NOZZLE:TP1.nps"], "rule": "STD.NPS_TO_DN@1", "conf": 0.95 },
+        "rating_class":          { "v": 300.0, "b": "READ", "src": ["r:103"], "conf": 0.95 },
+        "rating_system":         { "v": "ASME_B16_5", "b": "DERIVED", "src": ["r:103"], "rule": "STD.RATING_NOTATION_POUND_IS_ASME@1", "conf": 0.95 },
+        "flange_type":           { "v": "WN",  "b": "INFERRED", "src": ["NOZZLE:TP1.nps"], "rule": "NOZ.FLANGE_TYPE_BY_SIZE@1", "conf": 0.7 },
+        "facing":                { "v": "RF",  "b": "READ", "src": ["r:104"], "conf": 0.95 },
+        "service":               { "v": "SUCTION", "b": "READ", "src": ["r:101"], "conf": 0.95 },
+        "neck_outer_diameter":   { "v": 609.6, "b": "STANDARD", "src": ["NOZZLE:TP1.nps"], "rule": "STD.ASME_B36_10M@2018", "conf": 0.95 },
+        "neck_thickness":        { "v": 9.5,   "b": "INFERRED", "src": ["NOZZLE:TP1.nps"], "rule": "NOZ.SCHEDULE_STD_IF_UNKNOWN@1", "conf": 0.5 },
+        "flange_outer_diameter": { "v": 914.4, "b": "STANDARD", "src": ["NOZZLE:TP1.nps", "NOZZLE:TP1.rating_class"], "rule": "STD.ASME_B16_5@2020", "conf": 0.95 },
+        "flange_thickness":      { "v": 68.3,  "b": "STANDARD", "src": ["NOZZLE:TP1.nps", "NOZZLE:TP1.rating_class"], "rule": "STD.ASME_B16_5@2020", "conf": 0.95 },
+        "x":                     { "v": 1250.0, "b": "READ", "src": ["r:105"], "conf": 0.9 },
+        "y":                     { "v": 0.0,    "b": "READ", "src": ["r:106"], "conf": 0.9 },
+        "z":                     { "v": 2650.0, "b": "READ", "src": ["r:107"], "conf": 0.9 },
+        "dir_x":                 { "v": 0.0, "b": "READ", "src": ["r:108"], "conf": 0.8 },
+        "dir_y":                 { "v": 0.0, "b": "READ", "src": ["r:108"], "conf": 0.8 },
+        "dir_z":                 { "v": 1.0, "b": "READ", "src": ["r:108"], "conf": 0.8 },
+        "neck_length":           { "v": 400.0, "b": "INFERRED", "src": ["NOZZLE:TP1.z", "CASING:K1.z", "CASING:K1.diameter"], "rule": "NOZ.NECK_TO_CASING_SURFACE@1", "conf": 0.6 }
+      }
+    },
+    {
+      "id": "NOZZLE:TP2", "type": "NOZZLE", "kind": "NOZZLE", "mount": "CARTESIAN", "host": "CASING:K1",
+      "evidence": { "b": "READ", "src": ["r:111"], "conf": 0.95 },
+      "params": {
+        "nps":                   { "v": 18.0,  "b": "READ", "src": ["r:112"], "conf": 0.95 },
+        "dn":                    { "v": 450.0, "b": "STANDARD", "src": ["NOZZLE:TP2.nps"], "rule": "STD.NPS_TO_DN@1", "conf": 0.95 },
+        "rating_class":          { "v": 300.0, "b": "READ", "src": ["r:113"], "conf": 0.95 },
+        "rating_system":         { "v": "ASME_B16_5", "b": "DERIVED", "src": ["r:113"], "rule": "STD.RATING_NOTATION_POUND_IS_ASME@1", "conf": 0.95 },
+        "flange_type":           { "v": "WN",  "b": "INFERRED", "src": ["NOZZLE:TP2.nps"], "rule": "NOZ.FLANGE_TYPE_BY_SIZE@1", "conf": 0.7 },
+        "facing":                { "v": "RF",  "b": "READ", "src": ["r:114"], "conf": 0.95 },
+        "service":               { "v": "DISCHARGE", "b": "READ", "src": ["r:111"], "conf": 0.95 },
+        "neck_outer_diameter":   { "v": 457.0, "b": "STANDARD", "src": ["NOZZLE:TP2.nps"], "rule": "STD.ASME_B36_10M@2018", "conf": 0.95 },
+        "neck_thickness":        { "v": 9.5,   "b": "INFERRED", "src": ["NOZZLE:TP2.nps"], "rule": "NOZ.SCHEDULE_STD_IF_UNKNOWN@1", "conf": 0.5 },
+        "flange_outer_diameter": { "v": 787.4, "b": "STANDARD", "src": ["NOZZLE:TP2.nps", "NOZZLE:TP2.rating_class"], "rule": "STD.ASME_B16_5@2020", "conf": 0.95 },
+        "flange_thickness":      { "v": 60.5,  "b": "STANDARD", "src": ["NOZZLE:TP2.nps", "NOZZLE:TP2.rating_class"], "rule": "STD.ASME_B16_5@2020", "conf": 0.95 },
+        "x":                     { "v": 2150.0, "b": "READ", "src": ["r:115"], "conf": 0.9 },
+        "y":                     { "v": 0.0,    "b": "READ", "src": ["r:116"], "conf": 0.9 },
+        "z":                     { "v": 2600.0, "b": "READ", "src": ["r:117"], "conf": 0.9 },
+        "dir_x":                 { "v": 0.0, "b": "READ", "src": ["r:118"], "conf": 0.8 },
+        "dir_y":                 { "v": 0.0, "b": "READ", "src": ["r:118"], "conf": 0.8 },
+        "dir_z":                 { "v": 1.0, "b": "READ", "src": ["r:118"], "conf": 0.8 },
+        "neck_length":           { "v": 350.0, "b": "INFERRED", "src": ["NOZZLE:TP2.z", "CASING:K1.z", "CASING:K1.diameter"], "rule": "NOZ.NECK_TO_CASING_SURFACE@1", "conf": 0.6 }
+      }
+    },
+    {
+      "id": "NOZZLE:TP3", "type": "NOZZLE", "kind": "NOZZLE", "mount": "CARTESIAN", "host": "BODY:LUBE_OIL",
+      "evidence": { "b": "READ", "src": ["r:121"], "conf": 0.9 },
+      "params": {
+        "nps":                   { "v": 2.0,   "b": "READ", "src": ["r:122"], "conf": 0.9 },
+        "dn":                    { "v": 50.0,  "b": "STANDARD", "src": ["NOZZLE:TP3.nps"], "rule": "STD.NPS_TO_DN@1", "conf": 0.9 },
+        "rating_class":          { "v": 300.0, "b": "READ", "src": ["r:123"], "conf": 0.9 },
+        "rating_system":         { "v": "ASME_B16_5", "b": "DERIVED", "src": ["r:123"], "rule": "STD.RATING_NOTATION_POUND_IS_ASME@1", "conf": 0.9 },
+        "flange_type":           { "v": "WN",  "b": "INFERRED", "src": ["NOZZLE:TP3.nps"], "rule": "NOZ.FLANGE_TYPE_BY_SIZE@1", "conf": 0.7 },
+        "facing":                { "v": "RF",  "b": "READ", "src": ["r:124"], "conf": 0.9 },
+        "service":               { "v": "LUBE OIL SUPPLY", "b": "READ", "src": ["r:121"], "conf": 0.9 },
+        "neck_outer_diameter":   { "v": 60.3,  "b": "STANDARD", "src": ["NOZZLE:TP3.nps"], "rule": "STD.ASME_B36_10M@2018", "conf": 0.9 },
+        "neck_thickness":        { "v": 5.5,   "b": "INFERRED", "src": ["NOZZLE:TP3.nps"], "rule": "NOZ.SCHEDULE_80_SMALL_BORE@1", "conf": 0.5 },
+        "flange_outer_diameter": { "v": 165.1, "b": "STANDARD", "src": ["NOZZLE:TP3.nps", "NOZZLE:TP3.rating_class"], "rule": "STD.ASME_B16_5@2020", "conf": 0.9 },
+        "flange_thickness":      { "v": 22.4,  "b": "STANDARD", "src": ["NOZZLE:TP3.nps", "NOZZLE:TP3.rating_class"], "rule": "STD.ASME_B16_5@2020", "conf": 0.9 },
+        "x":                     { "v": -800.0,  "b": "READ", "src": ["r:125"], "conf": 0.85 },
+        "y":                     { "v": -1500.0, "b": "READ", "src": ["r:126"], "conf": 0.85 },
+        "z":                     { "v": 600.0,   "b": "READ", "src": ["r:127"], "conf": 0.85 },
+        "dir_x":                 { "v": 0.0,  "b": "READ", "src": ["r:128"], "conf": 0.6 },
+        "dir_y":                 { "v": -1.0, "b": "READ", "src": ["r:128"], "conf": 0.6 },
+        "dir_z":                 { "v": 0.0,  "b": "READ", "src": ["r:128"], "conf": 0.6 },
+        "neck_length":           { "v": 100.0, "b": "DEFAULT", "rule": "NOZ.NECK_LENGTH_DEFAULT@1", "conf": 0 }
+      }
+    },
+    {
+      "id": "BASEPLATE:BP", "type": "BASEPLATE", "kind": "BOX",
+      "evidence": { "b": "READ", "src": ["r:130"], "conf": 0.85 },
+      "params": {
+        "x":      { "v": -1500.0, "b": "READ", "src": ["r:131"], "conf": 0.8 },
+        "y":      { "v": -1500.0, "b": "READ", "src": ["r:132"], "conf": 0.8 },
+        "z":      { "v": 0.0,     "b": "DERIVED", "src": ["r:130"], "rule": "FRAME.CARTESIAN_Z0_AT_BASEPLATE@1", "conf": 0.9 },
+        "length": { "v": 6500.0,  "b": "READ", "src": ["r:133"], "conf": 0.85 },
+        "width":  { "v": 3000.0,  "b": "READ", "src": ["r:134"], "conf": 0.85 },
+        "height": { "v": 300.0,   "b": "READ", "src": ["r:135"], "conf": 0.7 }
+      }
+    },
+    {
+      "id": "CASING:K1", "type": "CASING", "kind": "CYLINDER",
+      "evidence": { "b": "READ", "src": ["r:140"], "conf": 0.8 },
+      "params": {
+        "x":        { "v": 700.0,  "b": "READ", "src": ["r:141"], "conf": 0.6 },
+        "y":        { "v": 0.0,    "b": "READ", "src": ["r:141"], "conf": 0.6 },
+        "z":        { "v": 1600.0, "b": "READ", "src": ["r:142"], "conf": 0.7 },
+        "axis":     { "v": "X",    "b": "READ", "src": ["r:140"], "conf": 0.9 },
+        "diameter": { "v": 1800.0, "b": "READ", "src": ["r:143"], "conf": 0.6 },
+        "length":   { "v": 2000.0, "b": "READ", "src": ["r:144"], "conf": 0.6 }
+      }
+    },
+    {
+      "id": "DRIVER:M1", "type": "DRIVER", "kind": "BOX",
+      "evidence": { "b": "READ", "src": ["r:150"], "conf": 0.85 },
+      "params": {
+        "x":      { "v": 3600.0, "b": "READ", "src": ["r:151"], "conf": 0.6 },
+        "y":      { "v": -900.0, "b": "READ", "src": ["r:152"], "conf": 0.6 },
+        "z":      { "v": 300.0,  "b": "DERIVED", "src": ["BASEPLATE:BP.z", "BASEPLATE:BP.height"], "rule": "GEO.ON_TOP_OF_BASEPLATE@1", "conf": 0.8 },
+        "length": { "v": 2400.0, "b": "READ", "src": ["r:153"], "conf": 0.6 },
+        "width":  { "v": 1800.0, "b": "READ", "src": ["r:154"], "conf": 0.6 },
+        "height": { "v": 1900.0, "b": "READ", "src": ["r:155"], "conf": 0.6 }
+      }
+    },
+    {
+      "id": "BODY:COUPLING", "type": "BODY", "kind": "CYLINDER",
+      "evidence": { "b": "READ", "src": ["r:160"], "conf": 0.8 },
+      "params": {
+        "x":        { "v": 2700.0, "b": "DERIVED", "src": ["CASING:K1.x", "CASING:K1.length"], "rule": "GEO.COUPLING_AFTER_CASING@1", "conf": 0.6 },
+        "y":        { "v": 0.0,    "b": "DERIVED", "src": ["CASING:K1.y"], "rule": "GEO.COUPLING_ON_TRAIN_AXIS@1", "conf": 0.8 },
+        "z":        { "v": 1600.0, "b": "DERIVED", "src": ["CASING:K1.z"], "rule": "GEO.COUPLING_ON_TRAIN_AXIS@1", "conf": 0.8 },
+        "axis":     { "v": "X",    "b": "DERIVED", "src": ["CASING:K1.axis"], "rule": "GEO.COUPLING_ON_TRAIN_AXIS@1", "conf": 0.8 },
+        "diameter": { "v": 600.0,  "b": "DEFAULT", "rule": "GEO.COUPLING_GUARD_DEFAULT@1", "conf": 0 },
+        "length":   { "v": 900.0,  "b": "DERIVED", "src": ["DRIVER:M1.x", "BODY:COUPLING.x"], "rule": "GEO.COUPLING_FILLS_GAP@1", "conf": 0.6 }
+      }
+    },
+    {
+      "id": "BODY:LUBE_OIL", "type": "BODY", "kind": "BOX",
+      "evidence": { "b": "READ", "src": ["r:170"], "conf": 0.8 },
+      "params": {
+        "x":      { "v": -1400.0, "b": "READ", "src": ["r:171"], "conf": 0.5 },
+        "y":      { "v": -1400.0, "b": "READ", "src": ["r:172"], "conf": 0.5 },
+        "z":      { "v": 300.0,   "b": "DERIVED", "src": ["BASEPLATE:BP.z", "BASEPLATE:BP.height"], "rule": "GEO.ON_TOP_OF_BASEPLATE@1", "conf": 0.8 },
+        "length": { "v": 1200.0,  "b": "READ", "src": ["r:173"], "conf": 0.5 },
+        "width":  { "v": 800.0,   "b": "READ", "src": ["r:174"], "conf": 0.5 },
+        "height": { "v": 900.0,   "b": "READ", "src": ["r:175"], "conf": 0.5 }
+      }
+    }
+  ],
+  "attributes": {
+    "weights": {
+      "total": { "v": 38500.0, "u": "kg", "raw": "38 500 kg", "b": "READ", "src": ["r:180"], "conf": 0.9 }
+    }
+  },
+  "issues": [
+    { "code": "LOW_CONFIDENCE", "severity": "MINOR", "component": "NOZZLE:TP3", "param": "dir_y",
+      "message": "Dirección de TP3 deducida de la planta (no viene en la tabla de terminal points).", "src": ["r:128"] },
+    { "code": "DEFAULT_USED", "severity": "MINOR", "component": "BODY:COUPLING", "param": "diameter",
+      "message": "Diámetro de la protección del acoplamiento por defecto.", "src": [] },
+    { "code": "DEFAULT_USED", "severity": "INFO", "component": "frame", "param": "world",
+      "message": "Sin plot plan: el origen de los terminal points coincide con el origen del mundo.", "src": [] }
+  ]
+}
