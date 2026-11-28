@@ -9,10 +9,12 @@ El fichero se guarda en el bucket ``ifc`` con la clave ``<snapshot_id>/<artifact
 ``ifc_artifacts.uri``) y los informes en ``reports`` bajo la misma carpeta: ``equipment.json``, ``faults.json``,
 ``ifc_component_map.json`` y ``piping_ports.json``.
 
+Con revisión anterior, el delta (``RevisionDelta``) lo calcula la fase 06 y entra por ``diferenciar``: se escribe en
+el IFC y la revisión anterior entra en ``artifact_id``. El IFC de cambios (``model_diff.ifc``, junto al IFC) lo
+escribe ``cambios.escribir_ifc_cambios`` cuando la fase 05 ya validó, como en el original.
+
 Viene de hack-tc03: la parte de compilación de ``compile_and_inspect_bundle`` (``ga2model/ifc/tables.py``),
-``_compile_job`` del notebook ``11_12_ifc_pipeline.py`` y ``engine_version`` de ``ga2model/ifc/queue_worker.py``. El
-delta con la revisión anterior (diff semántico, IFC de cambios y BCF) es de la fase 06: aquí solo se acepta, ya hecho,
-para escribirlo en el IFC como hacía el original.
+``_compile_job`` del notebook ``11_12_ifc_pipeline.py`` y ``engine_version`` de ``ga2model/ifc/queue_worker.py``.
 """
 from __future__ import annotations
 
@@ -37,8 +39,11 @@ from .faults import detect_faults
 from .geometria import Assembly, build_assembly
 from .ifc import export_component_map, export_piping_ports, write_ifc
 
-# Lo que cambia el IFC o su validación: si cambia cualquiera de estos ficheros, cambia la versión del motor.
-_CARPETAS_MOTOR = ("core/contrato", "core/normas", "fase04_motor_ifc", "fase05_validacion_ifc")
+# Lo que cambia el IFC o su validación: si cambia cualquiera de estos ficheros, cambia la versión del motor. Además
+# del motor y los controles, los validadores y reglas de la fase 03 (sus faults van al IFC), el delta de la fase 06
+# (va al IFC de una revisión con anterior) y el tramo IFC del orquestador que los encadena.
+_CARPETAS_MOTOR = ("core/contrato", "core/normas", "core/orquestador/ifc", "fase03_inferencia/validadores",
+                   "fase03_inferencia/reglas", "fase04_motor_ifc", "fase05_validacion_ifc", "fase06_revision/delta")
 _ENGINE_PATTERNS = ("*.py", "*.ids", "*.yaml", "*.json")
 
 
@@ -79,6 +84,13 @@ class Compilacion(BaseModel):
     assembly: Assembly                    # la geometría esperada: la usa G10
     ifc_template: str | None = None
     origin: str = "datum"
+    timestamp: str = ""                   # el que va en la cabecera del IFC (lo reutiliza el IFC de cambios)
+    ifc_schema: str = "IFC4"
+    geometry: str = "parametric"
+    previous_model: S.EquipmentModel | None = None   # revisión anterior, si la hay
+    revision_delta: Any = None            # RevisionDelta de la fase 06 escrito en el IFC
+    diff_ifc_path: str | None = None      # model_diff.ifc local (cambios.escribir_ifc_cambios)
+    diff_uri: str | None = None           # su clave en el bucket ifc
 
 
 def _ts_utc(ts: str) -> str:
@@ -103,14 +115,15 @@ def compilar(
     extra_faults: list[Fault] | None = None,
     revision_delta: Any = None,
     previous_content_hash: str | None = None,
+    previous_model: S.EquipmentModel | None = None,
 ) -> Compilacion:
     """Compila el IFC determinista y prepara sus filas. No toca el almacén (eso es ``guardar_compilacion``).
 
     ``validacion`` y ``comprobaciones``: resultados ya ejecutados de los validadores y las reglas de la fase 03 (ver
     ``faults.detect_faults``). ``compiler_version`` (p. ej. ``engine_version()``) entra en ``artifact_id`` y en
-    ``ifc_artifacts.compiler_version``: recompilar con un motor nuevo da otro artefacto. ``revision_delta`` y
-    ``previous_content_hash`` los pone la fase 06 cuando hay revisión anterior (el delta se escribe en el IFC y la
-    revisión anterior entra en ``artifact_id``, como en el original)."""
+    ``ifc_artifacts.compiler_version``: recompilar con un motor nuevo da otro artefacto. Con revisión anterior
+    (``previous_model``), su ``content_hash`` entra en ``artifact_id`` (o ``previous_content_hash`` si solo se tiene
+    el hash) y ``revision_delta`` (el diff de la fase 06) se escribe en el IFC, como en el original."""
     model, model_tpl = load_equipment_payload(model)
     effective_tpl = ifc_template or model_tpl
 
@@ -120,6 +133,8 @@ def compilar(
     seed_ver = compiler_version or __version__
     comp_ver = compiler_version or f"vellum-{__version__}"
     seed = f"{snapshot_id}|{chash}|{schema}|{seed_ver}"
+    if previous_model is not None and previous_content_hash is None:
+        previous_content_hash = S.content_hash(previous_model)
     if previous_content_hash is not None:
         seed = f"{seed}|prev:{previous_content_hash}"
     artifact_id = hashlib.sha256(seed.encode()).hexdigest()[:16]
@@ -163,14 +178,19 @@ def compilar(
         ifc_path=str(ifc_path), uri=uri, artifact_id=artifact_id, snapshot_id=snapshot_id, created_at=ts_utc,
         ifc_artifact=ifc_artifact, ifc_component_map=comp_map, piping_ports=export_piping_ports(reopened),
         fault_report=fault_rep, model=model, assembly=asm, ifc_template=effective_tpl, origin=origin,
+        timestamp=ts, ifc_schema=schema, geometry=geometry, previous_model=previous_model,
+        revision_delta=revision_delta,
     )
 
 
 def guardar_compilacion(db: Almacen, comp: Compilacion, *, informes: bool = True) -> None:
-    """Sube el IFC (bucket ``ifc``) y los informes (bucket ``reports``) y guarda sus filas en una transacción.
+    """Sube el IFC (bucket ``ifc``, con el IFC de cambios si se escribió) y los informes (bucket ``reports``) y guarda
+    sus filas en una transacción.
 
     Recompilar el mismo artefacto lo deja otra vez en DRAFT y sin G08/G09 hasta que la fase 05 vuelva a validarlo."""
     db.subir("ifc", comp.uri, Path(comp.ifc_path), tipo="application/x-step")
+    if comp.diff_ifc_path and comp.diff_uri:
+        db.subir("ifc", comp.diff_uri, Path(comp.diff_ifc_path), tipo="application/x-step")
     if informes:
         carpeta = comp.uri.rsplit("/", 1)[0]
         with tempfile.TemporaryDirectory() as tmp:
@@ -203,12 +223,18 @@ def compilar_version(
     validar: Callable[[S.EquipmentModel], Any] | None = None,
     comprobar: Callable[[S.EquipmentModel], Iterable[Any]] | None = None,
     guardar: bool = True,
+    revision_anterior: S.EquipmentModel | None = None,
+    diferenciar: Callable[[S.EquipmentModel, S.EquipmentModel], Any] | None = None,
 ) -> Compilacion:
     """Compila una versión guardada (VALIDATED o MODIFIED) y, con ``guardar``, deja el IFC y sus filas en el almacén.
 
     ``snapshot_id`` es el ``json_id`` de la versión y ``extraction_id`` su JSON original. La plantilla IFC sale del
     JSON o, si no la trae, del perfil del equipo. ``validar`` y ``comprobar`` son los validadores y las reglas de la
-    fase 03 (se ejecutan sobre el modelo ya enriquecido): los pasa quien encadena las fases."""
+    fase 03 (se ejecutan sobre el modelo ya enriquecido): los pasa quien encadena las fases.
+
+    ``revision_anterior`` es el modelo de la revisión anterior ya compilada (tal como se leyó, sin enriquecer) y
+    ``diferenciar(anterior, modelo)`` el delta de la fase 06 (``delta_revision``): el delta se calcula sobre el modelo enriquecido y
+    se escribe en el IFC."""
     ver = leer_version(db, source_table, json_id, json_sha256)
     eq_meta, prof_meta = leer_metadatos(db, equipment_id=ver.equipment_id, tag=ver.tag or ver.model.tag_value,
                                         profile_id=ver.profile_id)
@@ -226,6 +252,9 @@ def compilar_version(
         compiler_version=compiler_version or engine_version(),
         validacion=validar(model) if validar is not None else None,
         comprobaciones=comprobar(model) if comprobar is not None else None,
+        previous_model=revision_anterior,
+        revision_delta=(diferenciar(revision_anterior, model)
+                        if revision_anterior is not None and diferenciar is not None else None),
     )
     if guardar:
         guardar_compilacion(db, comp)

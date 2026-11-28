@@ -9,6 +9,7 @@ campos desglosados de las versiones que no los tengan (``extracted_fields``).
     ifc          escritura del IFC4 / IFC4X3, mapa de componentes y puertos
     faults       faults del equipo (los validadores y reglas de la fase 03 llegan ya ejecutados)
     compilacion  compilar, compilar_version y guardar_compilacion; engine_version
+    cambios      IFC de cambios (model_diff.ifc) e IFC de la revisión anterior, cuando hay revisión anterior
     campos       relleno de extracted_fields para las versiones sin fila
 
 Uso::
@@ -17,5 +18,6 @@ Uso::
     comp = compilar_version(db, "VALIDATED", validated_extraction_id)
 
 Lo que necesita la fase 05 para validar (el modelo, el ``Assembly`` y el informe de faults) va en la ``Compilacion``.
-La cola de órdenes del motor (``ga2model/ifc_jobs.py`` y ``ga2model/ifc/queue_worker.py``) llega con el orquestador.
+Las órdenes del motor (``ga2model/ifc_jobs.py`` y ``ga2model/ifc/queue_worker.py``) y el encadenado con las fases 05 y
+06 están en ``vellum.core.orquestador.ifc``.
 """

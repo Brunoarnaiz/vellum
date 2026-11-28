@@ -12,6 +12,7 @@ compilación de `tables.py`), `ga2model/faults.py` (`detect_faults`), la comprob
 |---|---|
 | Entra | Una versión del JSON definitivo: `validated_extractions` (VALIDATED) o `modified_extractions` (MODIFIED), con su `json_sha256`. Las etiquetas del equipo (`equipment`) y la plantilla de su perfil (`processing_profiles`) |
 | Sale | El IFC en el bucket `ifc` (`<json_id>/<artifact_id>/model.ifc`), su fila en `ifc_artifacts` en **DRAFT** y sin G08/G09, el mapa en `ifc_component_map` y los informes en `reports` (`equipment.json`, `faults.json`, `ifc_component_map.json`, `piping_ports.json`) |
+| Con revisión anterior | El delta (fase 06) escrito en el IFC (pset `GA2M_RevisionDiff`) y el IFC de cambios `model_diff.ifc` junto al IFC (añadido verde, modificado ámbar, eliminado y posición anterior en rojo fantasma) |
 | Además | `extracted_fields` de las versiones que no tienen fila (las MODIFIED o un relleno; la VALIDATED la escribe la fase 03) |
 
 ## Módulos
@@ -22,7 +23,8 @@ compilación de `tables.py`), `ga2model/faults.py` (`detect_faults`), la comprob
 | `geometria` | Familias paramétricas: vertical/columna/tanque, horizontal/intercambiador, máquinas y caja genérica; boquillas con bridas ASME. Todo valor por defecto queda como `Assumption` |
 | `ifc` | Escritor IFC4/IFC4X3 con psets `GA2M_*`, puertos en la cara de brida, materiales y traza por pieza |
 | `faults` | `detect_faults`: lo del propio JSON y la geometría. Los validadores y reglas de la fase 03 llegan ya ejecutados (`validacion=`, `comprobaciones=`) |
-| `compilacion` | `compilar` (sin almacén), `guardar_compilacion`, `compilar_version` (lee, compila y guarda) y `engine_version` (versión + huella del código de `core/contrato`, `core/normas`, fase 04 y fase 05) |
+| `compilacion` | `compilar` (sin almacén), `guardar_compilacion`, `compilar_version` (lee, compila y guarda; con `revision_anterior` y `diferenciar` mete el delta) y `engine_version` (versión + huella de todo lo que cambia el IFC: `core/contrato`, `core/normas`, validadores y reglas de la fase 03, fases 04 y 05, delta de la fase 06 y el tramo IFC del orquestador) |
+| `cambios` | `escribir_ifc_cambios` (`model_diff.ifc`, con los faults ya validados por la fase 05) e `ifc_revision_anterior` (el IFC del artefacto anterior o uno escrito desde su modelo, para el IFC↔IFC de la fase 06) |
 | `campos` | `rellenar`: las filas de `extracted_fields` que faltan, con `core.contrato.capas.desglose.extracted_fields_row` |
 
 Los GlobalId deterministas están en `vellum.core.contrato.guids`: los usan el escritor, G08 y el delta (fase 06).
@@ -33,24 +35,29 @@ Los GlobalId deterministas están en `vellum.core.contrato.guids`: los usan el e
 from vellum.fase04_motor_ifc.compilacion import compilar_version
 comp = compilar_version(db, "VALIDATED", validated_extraction_id,
                         validar=validadores.validate_model,                         # fase 03
-                        comprobar=lambda m: reglas.run_checks(m, include_validators=False))
+                        comprobar=lambda m: reglas.run_checks(m, include_validators=False),
+                        revision_anterior=modelo_rev_anterior,                      # si la hay
+                        diferenciar=delta.delta_revision)                           # fase 06
 # comp.model, comp.assembly y comp.fault_report → controles de la fase 05
 ```
 
-Ninguna fase importa de otra: quien encadena (el orquestador) pasa los validadores de la fase 03 y entrega la
-`Compilacion` a la fase 05.
+Ninguna fase importa de otra: el tramo IFC del orquestador (`vellum.core.orquestador.ifc`, ver
+[`../orquestador.md`](../orquestador.md)) pasa los validadores de la fase 03 y el delta de la fase 06, entrega la
+`Compilacion` a la fase 05 y escribe el IFC de cambios cuando la fase 05 ya validó.
 
 ## Diferencias con hack-tc03
 
 - El IFC es el mismo byte a byte con el mismo informe de faults; solo cambia la cabecera (generador, autor y proyecto
   «Vellum»). Los psets `GA2M_*` y el espacio de nombres de los GUID se mantienen.
 - La compilación ya no ejecuta los controles: deja el artefacto en DRAFT y la fase 05 lo valida.
-- El delta con la revisión anterior (diff, IFC de cambios, BCF) es de la fase 06; `compilar` acepta el delta ya hecho
-  (`revision_delta`, `previous_content_hash`) para escribirlo en el IFC como antes.
+- El delta con la revisión anterior (diff, resumen, BCF) es de la fase 06; `compilar_version` lo recibe por
+  `diferenciar` y lo escribe en el IFC como antes. El IFC de cambios sigue saliendo de aquí (`cambios`), igual byte a
+  byte que el original.
 - No se migran `silver_to_equipment` (tablas Silver por atributo que vellum no tiene) ni la conversión de reserva de
   la capa B (sin `compat`), que nunca se usa.
 
-## Pendiente (con el orquestador)
+## Pendiente
 
-La cola del motor (`ops.ifc_jobs`: encolar cada versión, reservar, reintentar, revisión anterior) y el disparo al
-escribir una versión nueva.
+Las órdenes del motor y la revisión anterior ya están en el orquestador, calculadas al vuelo. Falta la cola persistente
+(`ops.ifc_jobs`: reservas, reintentos, DEAD_LETTER) y el disparo al escribir una versión nueva, que llegan con la
+migración `ops`.

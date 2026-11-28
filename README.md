@@ -15,7 +15,10 @@ Functions) en lugar de Databricks.
 > | 01 · Ingesta | Migrada: [`docs/fases/01-ingesta.md`](docs/fases/01-ingesta.md) (`python -m vellum ingesta …`) |
 > | 02 · Extracción | Migrada: [`docs/fases/02-extraccion.md`](docs/fases/02-extraccion.md) (`python -m vellum extraccion …`) |
 > | 03 · Inferencia | Migrada: [`docs/fases/03-inferencia.md`](docs/fases/03-inferencia.md) (`python -m vellum inferencia …`) |
-> | 04 a 06, Jobs y orquestador | Pendientes |
+> | 04 · Motor IFC | Migrada: [`docs/fases/04-motor-ifc.md`](docs/fases/04-motor-ifc.md) |
+> | 05 · Validación IFC | Migrada (G08–G11 y publicación): [`docs/fases/05-validacion-ifc.md`](docs/fases/05-validacion-ifc.md) |
+> | 06 · Revisión | Delta migrado (`python -m vellum revision …`); Datum, API y MCP pendientes: [`docs/fases/06-revision.md`](docs/fases/06-revision.md) |
+> | Orquestador | Tramo IFC 04 → 06 hasta `ifc_models` (`python -m vellum ifc …`): [`docs/orquestador.md`](docs/orquestador.md). Cola `ops` y encadenado 01 → 03 pendientes |
 
 ## Configuración
 
