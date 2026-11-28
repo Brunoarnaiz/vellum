@@ -4,6 +4,8 @@
     python -m vellum ingesta …     fase 01 (vellum.fase01_ingesta.cli)
     python -m vellum extraccion …  fase 02 (vellum.fase02_extraccion.cli)
     python -m vellum inferencia …  fase 03 (vellum.fase03_inferencia.cli)
+    python -m vellum ifc …         fases 04–06 encadenadas hasta ifc_models (vellum.core.orquestador.ifc.cli)
+    python -m vellum revision …    fase 06: diff entre revisiones (vellum.fase06_revision.cli)
 """
 
 from __future__ import annotations
@@ -16,6 +18,8 @@ GRUPOS = {
     "ingesta": ("vellum.fase01_ingesta.cli", "fase 01: subida, registro, preprocesado y clasificación de documentos"),
     "extraccion": ("vellum.fase02_extraccion.cli", "fase 02: extractor determinista → JSON crudo (capa A)"),
     "inferencia": ("vellum.fase03_inferencia.cli", "fase 03: JSON crudo → JSON definitivo (capa B) y preguntas"),
+    "ifc": ("vellum.core.orquestador.ifc.cli", "fases 04–06: JSON definitivo → IFC validado y publicado (ifc_models)"),
+    "revision": ("vellum.fase06_revision.cli", "fase 06: diff entre revisiones, IFC↔IFC y resumen de impacto"),
 }
 
 
