@@ -76,6 +76,48 @@ export function Acceso() {
   );
 }
 
+/** Tras entrar con el enlace de una invitación o de recuperación: la contraseña con la que entrarás las próximas veces. */
+export function PonerClave({ email, onHecho }: { email: string; onHecho: () => void }) {
+  const [clave, setClave] = useState("");
+  const [otra, setOtra] = useState("");
+  const [ocupado, setOcupado] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const guardar = async (e: FormEvent) => {
+    e.preventDefault();
+    if (clave !== otra) { setError("Las dos contraseñas no coinciden"); return; }
+    setOcupado(true);
+    setError(null);
+    const { error: err } = await supabase.auth.updateUser({ password: clave });
+    setOcupado(false);
+    if (err) setError(err.message);
+    else onHecho();
+  };
+
+  return (
+    <div className="acceso">
+      <form className="card pad acceso-card" onSubmit={guardar}>
+        <span className="mark">vellum<i /></span>
+        <h1 className="h2" style={{ margin: "18px 0 6px" }}>Pon tu contraseña</h1>
+        <p className="label" style={{ fontWeight: 400, margin: "0 0 20px" }}>Has entrado como <b>{email}</b>. Con esta contraseña entrarás las próximas veces.</p>
+        <label className="label" htmlFor="pc-clave">Contraseña (8 caracteres o más)</label>
+        <input id="pc-clave" className="input" type="password" required minLength={8} autoComplete="new-password" autoFocus
+          value={clave} onChange={(e) => setClave(e.target.value)} />
+        <label className="label" htmlFor="pc-otra" style={{ marginTop: 12 }}>Repítela</label>
+        <input id="pc-otra" className="input" type="password" required minLength={8} autoComplete="new-password"
+          value={otra} onChange={(e) => setOtra(e.target.value)} />
+        {error && <div className="aviso err" style={{ marginTop: 14 }}><Icon n="alerta" s={16} /><span>{error}</span></div>}
+        <button className="btn pri lg" type="submit" disabled={ocupado} style={{ marginTop: 20, width: "100%", justifyContent: "center" }}>
+          {ocupado ? <span className="spin" /> : <Icon n="check" s={17} />} Guardar y entrar
+        </button>
+        <button className="btn ghost sm" type="button" onClick={onHecho} style={{ marginTop: 10, alignSelf: "center" }}>
+          Ahora no (podrás entrar con un enlace por correo)
+        </button>
+      </form>
+    </div>
+  );
+}
+
 /** Falta VITE_SUPABASE_URL o VITE_SUPABASE_PUBLISHABLE_KEY: explica dónde se ponen en vez de una página en blanco. */
 export function SinConfigurar() {
   return (
