@@ -35,14 +35,25 @@ clave `Publishable` que imprime `supabase status`. Las subidas necesitan además
 
 ## En Vercel
 
-1. Proyecto nuevo desde el repo, con **Root Directory = `apps/web`**. `vercel.json` ya fija Vite, `npm ci`,
-   `npm run build` y `dist/`.
-2. Variables de entorno (Production y Preview): `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` y, cuando Datum
-   esté desplegado, `VITE_DATUM_API_URL`. Son públicas: Vite las mete en el JavaScript.
-3. En Supabase, Authentication → URL Configuration: la URL de Vercel como Site URL y en Redirect URLs (para el enlace
-   por correo y la confirmación de cuenta).
-4. En Supabase, que estén aplicadas las migraciones (`make db-push`) y desplegada la Edge Function:
-   `supabase functions deploy documents-upload`.
+Desplegada en **https://vellum-five-orcin.vercel.app** (proyecto `vellum` del equipo `brunoarnaizs-projects`).
+
+- Variables del proyecto (Production, Preview y Development): `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY`;
+  cuando Datum esté desplegado, también `VITE_DATUM_API_URL`. Son públicas: Vite las mete en el JavaScript.
+- Supabase, Authentication → URL Configuration: esa URL como Site URL, y en Redirect URLs junto a
+  `http://localhost:5173/**` (enlace por correo y confirmación de cuenta).
+- Supabase: migraciones aplicadas (`make db-push`) y Edge Function desplegada (`supabase functions deploy documents-upload`).
+
+El proyecto **no está conectado a GitHub**: se despliega con la CLI desde esta carpeta (sube `apps/web`, sin lo que
+lista `.vercelignore`, y Vercel instala y compila):
+
+```bash
+cd apps/web
+vercel link --project vellum --scope brunoarnaizs-projects   # una vez: deja .vercel/ (no va a git)
+vercel deploy --prod                                         # con VERCEL_TOKEN del .env: añade --token "$VERCEL_TOKEN"
+```
+
+Para desplegar solo al hacer push hay que conectar el repo (Project Settings → Git) y poner **Root Directory =
+`apps/web`**; `vercel.json` ya fija Vite, `npm ci`, `npm run build` y `dist/`.
 
 ## Lo que no está (todavía)
 
