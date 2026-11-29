@@ -57,8 +57,8 @@ Para desplegar solo al hacer push hay que conectar el repo (Project Settings →
 
 ## Lo que no está (todavía)
 
-- **Datum** necesita su API desplegada (`apps/datum-api`, ver `docs/fases/06-revision.md`) y su URL en
-  `VITE_DATUM_API_URL`; sin ella, el chat se abre y avisa. Rutas `/api/chat*` con `Authorization: Bearer <JWT de
+- **Datum** necesita su API desplegada (`apps/datum-api`, en https://vellum-datum.vercel.app; ver
+  `docs/fases/06-revision.md`) y su URL en `VITE_DATUM_API_URL`; sin ella, el chat se abre y avisa. Rutas `/api/chat*` con `Authorization: Bearer <JWT de
   Supabase>`; los PDF adjuntos suben directo a Storage con la URL firmada que da la API.
 - **Colas y orquestador**: un documento subido queda `UPLOADED` hasta que la fase 01 lo procesa
   (`python -m vellum ingesta …`); el progreso sale de las filas que ya han escrito las fases.

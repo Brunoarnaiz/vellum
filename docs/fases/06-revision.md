@@ -130,7 +130,8 @@ cada 15 s sin eventos, un `: latido`. Si la web corta el stream (Esc), el turno 
 - **El «Aplicar» del chat** va por la API de Datum (recalcula el plan y lo valida con el contrato en Python);
   `review-apply` queda para las respuestas a preguntas de la pantalla de revisión.
 
-Despliegue: proyecto de Vercel `vellum-datum` (Python, región `dub1`, al lado de Supabase en eu-west-1) con
+Despliegue: proyecto de Vercel `vellum-datum`, en **https://vellum-datum.vercel.app** (Python, región `dub1`, al
+lado de Supabase en eu-west-1), con
 `apps/datum-api/desplegar.sh`, que monta solo `core` y `fase06_revision/{api,datum}` (sin ifcopenshell ni numpy).
 Variables del proyecto: `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `SUPABASE_PUBLISHABLE_KEY`,
 `VERCEL_AI_GATEWAY`, `VELLUM_DATUM_MODELO` y `VELLUM_CACHE_DIR=/tmp/vellum`; en la web, `VITE_DATUM_API_URL` con su
