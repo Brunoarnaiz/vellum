@@ -23,9 +23,10 @@ __pycache__/
 .coverage
 htmlcov/
 
-# Node / web
+# Node / web (y el enlace local de la CLI de Vercel)
 node_modules/
 dist/
+.vercel/
 *.tsbuildinfo
 
 # Supabase CLI (estado local)
