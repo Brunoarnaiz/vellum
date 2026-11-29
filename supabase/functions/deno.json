@@ -1,0 +1,9 @@
+{
+  "compilerOptions": { "strict": true },
+  "lock": false,
+  "lint": { "rules": { "exclude": ["no-explicit-any"] } },
+  "tasks": {
+    "check": "deno check documents-upload/index.ts _shared/*.ts",
+    "test": "deno test --allow-read _shared/"
+  }
+}

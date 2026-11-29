@@ -1,3 +1,18 @@
 # documents-upload
 
-Da una URL firmada de subida a Storage, da de alta el documento y lo encola para el worker.
+Los botones «subir revisión» y «subir plano» de la web (`apps/web/src/datos/altas.ts`). POST con el JWT del usuario:
+
+| `accion` | Qué hace |
+|---|---|
+| `plan` | Qué pasará (revisión, clave en Storage, a cuál sustituye, planos parecidos, duplicados). No escribe nada |
+| `subir` | Vuelve a planificar con datos frescos y devuelve `{bucket, path, token}`: el navegador sube el fichero directo a Storage |
+| `confirmar` | Baja el fichero subido, comprueba tamaño y SHA-256 y lo registra con `public.registrar_subida` (documento, equipo y acceso del plano si son nuevos, linaje de las revisiones) en una transacción |
+
+`tipo: "revision"` con `doc_id` (hace falta poder escribir en el plano: ADMIN, su dueño o un miembro con WRITE) o
+`tipo: "plano"` con `tag`, `doc_type` y `rev` (abre un plano propio, PRIVATE de quien lo sube). Siempre `file_name`,
+`sha256`, `size` y `page_count`.
+
+Los mensajes nunca hablan de un plano que el usuario no ve: lo visible se lee con su JWT (RLS). Aún no hay cola: el
+documento queda `UPLOADED` y la fase 01 lo recoge en su siguiente pasada.
+
+Viene de hack-tc03: `dashboard/server.py` (rutas `/api/planos/…`) y `dashboard/altas.py`.

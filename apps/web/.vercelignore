@@ -1,0 +1,6 @@
+# Lo que no se sube a Vercel con `vercel deploy` desde apps/web (Vercel instala y compila allí)
+node_modules
+dist
+.env
+.env.*
+!.env.example

@@ -19,6 +19,7 @@ Functions) en lugar de Databricks.
 > | 05 · Validación IFC | Migrada (G08–G11 y publicación): [`docs/fases/05-validacion-ifc.md`](docs/fases/05-validacion-ifc.md) |
 > | 06 · Revisión | Delta migrado (`python -m vellum revision …`); Datum, consulta y modificaciones (`python -m vellum datum …`); API y MCP pendientes: [`docs/fases/06-revision.md`](docs/fases/06-revision.md) |
 > | Orquestador | Tramo IFC 04 → 06 hasta `ifc_models` (`python -m vellum ifc …`): [`docs/orquestador.md`](docs/orquestador.md). Cola `ops` y encadenado 01 → 03 pendientes |
+> | Web (dashboard) | Migrada: [`apps/web`](apps/web/README.md), para Vercel, contra Supabase (Auth, RLS, Storage y la Edge Function `documents-upload`). El chat espera a la API de Datum |
 
 ## Configuración
 
