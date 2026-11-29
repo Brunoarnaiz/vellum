@@ -13,6 +13,7 @@ Estructura de salida (la misma que el dataset del reto, para que la ingesta la r
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from pathlib import Path
 
@@ -21,13 +22,13 @@ from .comprobar import problemas
 from .equipos import catalogo
 
 
-def _generar(out: Path, tags: set[str] | None) -> int:
+def _generar(out: Path, tags: set[str] | None, con_trampas: bool = True) -> int:
     fallos = 0
-    for tag, revisiones, plantilla in catalogo():
+    for tag, revisiones, plantilla, esperados in catalogo(trampas=con_trampas):
         if tags and tag not in tags:
             continue
         for n, e in enumerate(revisiones, 1):
-            p = problemas(e)
+            p = [] if e.trampa else problemas(e)
             if p:
                 print(f"{tag} rev{n}: el modelo limpio tiene problemas:\n  " + "\n  ".join(p), file=sys.stderr)
                 fallos += 1
@@ -41,6 +42,9 @@ def _generar(out: Path, tags: set[str] | None) -> int:
                               "modDate": f"D:{e.fecha.replace('-', '')}000000Z"})
             doc.save(destino, garbage=4, deflate=True, no_new_id=True)
             modelo = verdad.escribir(out, e, n, destino.name, h.palabras)
+            if esperados:
+                (out / "verdad" / f"{tag}_rev{n}.faults_esperados.json").write_text(
+                    json.dumps(esperados, ensure_ascii=False, indent=1), encoding="utf-8")
             print(f"{destino}  ({len(h.palabras)} textos, {len(e.boquillas)} boquillas)")
             if n == len(revisiones):
                 ref = verdad.ifc_referencia(modelo, out / "Vessels" / tag / f"{tag}.ifc")
@@ -54,13 +58,14 @@ def main(argv: list[str] | None = None) -> int:
     g = sub.add_parser("generar", help="genera los PDF")
     g.add_argument("--out", type=Path, required=True)
     g.add_argument("--tag", action="append")
+    g.add_argument("--sin-trampas", action="store_true", help="solo los equipos limpios")
     p = sub.add_parser("puntuar", help="compara lo que sacó el pipeline con la verdad")
     p.add_argument("--out", type=Path, required=True, help="carpeta generada (con verdad/)")
     p.add_argument("--almacen", type=Path, required=True, help="carpeta del almacén local del pipeline")
     p.add_argument("--informe", type=Path, help="Markdown de salida (por defecto, a la pantalla)")
     a = ap.parse_args(argv)
     if a.orden == "generar":
-        return _generar(a.out, set(a.tag) if a.tag else None)
+        return _generar(a.out, set(a.tag) if a.tag else None, not a.sin_trampas)
     if a.orden == "puntuar":
         from .puntuar import informe, puntuar
 

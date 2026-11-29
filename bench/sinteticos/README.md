@@ -75,3 +75,63 @@ código, mismos bytes.
 ToUnicode convierte «-» en guion blando y el espacio en espacio duro, y rompería las cotas negativas.
 
 En Debian o Ubuntu: `fonts-urw-base35` y `fonts-dejavu-core`.
+
+## Trampas
+
+`equipos/trampas.py` genera siete variantes de la columna (`SYN-C-1191` … `SYN-C-1197`). Cada una tiene un solo
+fallo de ingeniería inyectado y su `faults_esperados.json`:
+
+| Variante | Fallo inyectado |
+|---|---|
+| T1 | Rating de bridas insuficiente: 17 bar con #150. |
+| T2 | Choque de boquillas: N7 metida en la huella de M3. |
+| T3 | Boquilla de virola por encima de la tangencia superior. |
+| T4 | Rótulo de ángulo que contradice el dibujo: M4 dibujada a 225° y rotulada «135º». |
+| T5 | Peso de operación menor que el vacío. |
+| T6 | Prueba hidráulica insuficiente. |
+| T7 | Brida dentro de la virola. |
+
+Una trampa cuenta como detectada solo si el fault esperado aparece más veces que en el plano limpio.
+
+## Primera medición (29-nov-2026, `main` en c873275)
+
+| | Rev 1 | Rev 2 |
+|---|---|---|
+| Extracción (`extraccion evaluate`) | tamaño, clase y elevación 33/33; orientación 29/33; Ø, TL-TL y fondos bien | igual (34 boquillas) |
+| Modelo final, campos correctos | 221/275 | 227/282 |
+| G11 frente al IFC de referencia | FAIL, 22,9 | FAIL, 23,7 |
+| Estado del IFC | VALIDATED | VALIDATED |
+
+Trampas detectadas: **1 de 7** (solo `VAL:WEIGHT_ORDER`).
+
+**Envolvente y tramos**
+- Dos rótulos «I.D.» (columna de dos diámetros) dan 2 tramos sin longitud: los 5 tramos reales se pierden, la TL
+  sale el doble (G11: +27300 mm) y el diámetro +812 mm.
+- Con el radio equivocado, las proyecciones de la sección superior («1500», medidas desde el eje) se toman como
+  medidas desde la virola: 3022 mm en diez boquillas.
+
+**Datos que el plano escribe y no se usan**
+- Faldón: 6000 mm por defecto en vez de 3500 (B.O.B.R. se lee y se descarta).
+- Pernos: no se usan «B.C.D. = Ø 3300» ni «n = 24 M42 ANCHOR BOLTS».
+- Espesor del fondo superior: se copia el de la virola (22 en vez de 14).
+- Datos de diseño: con las etiquetas de una EPC («INTERNAL DESIGN PRESSURE…») no se leen ni la presión de diseño,
+  ni la temperatura, ni la MDMT, ni la corrosión. Por eso FLANGE_RATING y TEST_PRESSURE no pueden saltar (T1, T6).
+- Prueba hidráulica: se toma la de campo (15,3) en vez de la de taller (17,8).
+- Capacidad, peso de prueba y plataformas: nunca llegan al modelo.
+
+**Boquillas**
+- N4 (salida por el faldón) y D1 (drenaje de fondo) acaban con ubicación `casing`, la de las máquinas.
+- S1 pierde la orientación y el desplazamiento radial.
+- M2 sale a 335° en vez de 225°.
+- Aparece una marca inventada, «REV1».
+
+**Trampas que se tapan en vez de señalarse**
+- T2: `NOZZLE_SPACING` no salta. `NOZ.NUDGE_NO_CLASH` gira M3 (24") de 45° a 60° sin avisar.
+- T3: la boquilla por encima de la TL se convierte en boquilla de fondo superior.
+- T4: se queda con el rótulo (135°) sin señalar que el dibujo dice 225°.
+- T7: la proyección menor que el radio se reinterpreta desde la virola.
+
+**Fallos del resto del pipeline**
+- G10 solo compara el IFC con su propio modelo. Un IFC con G11 en 23 sale VALIDATED.
+- Todo plano sale con unos 107 `NO_CITATION` mayores: la capa de compatibilidad pierde los `word_ids`.
+- `vellum ingesta run` falla en el registro: el `Namespace` no trae `owner`.

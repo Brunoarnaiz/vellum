@@ -8,6 +8,7 @@ from ..lienzo import simbolos as S
 from ..lienzo.hoja import Hoja
 from ..lienzo.marco import Cajetin, cajetin, marco
 from ..modelo import Equipo
+from ..vistas import detalles
 from ..vistas import tablas_tr as T
 from ..vistas.alzado import alzado
 from ..vistas.planta import anillo_base, seccion
@@ -80,10 +81,13 @@ def dibujar(e: Equipo, doc: pymupdf.Document | None = None) -> tuple[pymupdf.Doc
     T.materiales(h, e, x2, y + 3, 222)
     x3 = 423
     _, y = T.cargas_boquillas(h, e, x3, y_t, 228)
-    T.boquillas(h, e, x3, y + 2, 228, nubes=nubes)
+    _, y_boq = T.boquillas(h, e, x3, y + 2, 228, nubes=nubes)
     x4 = 655
     _, y = T.notas(h, e, x4, y_t, 171)
     T.documentos(h, e, x4, y + 3, 171)
+    # detalles en la franja libre entre las tablas de la izquierda y el cajetín
+    y_det = max(y_t + 152, 500.0)
+    detalles.banda(h, e, 15, y_det, 420, 579)
     cajetin(h, Cajetin(e.denominacion, e.tag, "GENERAL ARRANGEMENT", e.numero_plano, e.rev, f"1:{escala:.0f}",
                        proyecto=e.proyecto, cliente=e.cliente, unidad=e.unidad, revisiones=e.revisiones),
             826, 579, ancho=171)

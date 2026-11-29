@@ -119,6 +119,7 @@ class Boquilla:
     observaciones: str = ""
     descripcion_es: str = ""
     grupo: str | None = None  # agrupación en la tabla: «L1-3-5», «M3, M5-6»
+    orient_rotulo: float | None = None  # trampas: ángulo escrito distinto del dibujado
     cantidad: int = 1
     pescante: bool = False
     ciega: bool = False
@@ -224,6 +225,10 @@ class Equipo:
     material_internos: str = "SS410S"
     peso_internos: float = 0.0  # kg extra (bandejas, distribuidores)
     nubes: list[str] = field(default_factory=list)  # claves de lo que cambia respecto a la revisión anterior
+    # trampas: valores que el plano escribe aunque no cuadren con el modelo (los faults que se esperan)
+    pesos_forzados: dict[str, float] | None = None
+    p_prueba_forzada: float | None = None
+    trampa: str | None = None
 
     # ----------------------------------------------------------------- geometría
     @property
@@ -313,6 +318,8 @@ class Equipo:
 
     def p_prueba(self) -> float:
         """UG-99(b): 1,3 · MAWP · S_frío / S_caliente, en la cota más alta."""
+        if self.p_prueba_forzada is not None:
+            return self.p_prueba_forzada
         m = self.tramos[0].material
         s_frio = materiales.allowable_stress(m, 40) or 138.0
         s_cal = materiales.allowable_stress(m, self.diseno.t_diseno) or 138.0
@@ -416,6 +423,8 @@ class Equipo:
 
     def pesos(self) -> dict[str, float]:
         """Pesos redondeados a kg, como los da un GA."""
+        if self.pesos_forzados:
+            return dict(self.pesos_forzados)
         ms = self.masas()
         fab = sum(m for k, (m, _) in ms.items() if k not in ("internals", "fireproofing"))
         vacio = fab + sum(ms[k][0] for k in ("internals",) if k in ms)
