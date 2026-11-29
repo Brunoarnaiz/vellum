@@ -58,6 +58,6 @@ Ninguna fase importa de otra: el tramo IFC del orquestador (`vellum.core.orquest
 
 ## Pendiente
 
-Las órdenes del motor y la revisión anterior ya están en el orquestador, calculadas al vuelo. Falta la cola persistente
-(`ops.ifc_jobs`: reservas, reintentos, DEAD_LETTER) y el disparo al escribir una versión nueva, que llegan con la
-migración `ops`.
+Nada de la cola: las órdenes del motor y la revisión anterior están en el orquestador, y el worker las lleva por
+`ops.jobs` (etapa IFC: reservas, reintentos, DEAD_LETTER y disparo al escribir una versión nueva; ver
+[`../orquestador.md`](../orquestador.md#worker)).

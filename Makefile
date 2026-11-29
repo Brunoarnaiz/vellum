@@ -1,6 +1,6 @@
 PY ?= .venv/bin/python
 
-.PHONY: install test lint test-db test-functions web-build ci db-push functions-deploy
+.PHONY: install test lint test-db test-functions web-build ci worker worker-image db-push functions-deploy
 
 install:                ## entorno local con todo
 	python3 -m venv .venv
@@ -22,6 +22,12 @@ web-build:              ## tsc + vite build de la web
 	cd apps/web && npm ci --no-audit --no-fund && npm run build
 
 ci: lint test test-functions web-build   ## lo del CI que no necesita Docker (.github/workflows/ci.yml)
+
+worker:                 ## el worker en marcha contra el proyecto del .env (ver infra/README.md)
+	$(PY) -m vellum worker run
+
+worker-image:           ## imagen del worker (Tesseract + fases 01–06)
+	docker build -f infra/worker.Dockerfile -t vellum-worker .
 
 db-push:                ## aplica supabase/migrations al proyecto enlazado (supabase link)
 	supabase db push

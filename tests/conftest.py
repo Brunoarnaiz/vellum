@@ -18,8 +18,10 @@ from vellum.core.almacen import AlmacenLocal, AlmacenSupabase
 from vellum.core.almacen.esquema import carpeta_migraciones
 
 PG_URL = os.environ.get("VELLUM_TEST_DATABASE_URL")
-# En el orden en que se pueden borrar (las claves foráneas mandan): primero lo que escriben las fases 03 y 02
-TABLAS_DATOS = ["extracted_fields", "review_questions", "modified_extractions", "validated_extractions", "extractions",
+# En el orden en que se pueden borrar (las claves foráneas mandan): primero lo que escribe el tramo IFC (fases 04–06),
+# después lo de las fases 03 y 02
+TABLAS_DATOS = ["revision_diffs", "reference_comparisons", "ifc_inspections", "ifc_component_map", "ifc_models",
+                "ifc_artifacts", "extracted_fields", "review_questions", "modified_extractions", "validated_extractions", "extractions",
                 "table_cells", "text_spans", "page_tiles", "page_regions", "detected_tables", "classifications",
                 "pages", "documents", "plan_members", "plan_acl", "equipment", "app_users"]
 
@@ -59,7 +61,7 @@ def preparar_postgres(url: str) -> None:
     import psycopg
     with psycopg.connect(url, autocommit=True) as c:
         c.execute("DROP SCHEMA IF EXISTS public CASCADE; CREATE SCHEMA public; DROP SCHEMA IF EXISTS storage CASCADE; "
-                  "DROP SCHEMA IF EXISTS auth CASCADE; DROP SCHEMA IF EXISTS sec CASCADE")
+                  "DROP SCHEMA IF EXISTS auth CASCADE; DROP SCHEMA IF EXISTS sec CASCADE; DROP SCHEMA IF EXISTS ops CASCADE")
         for rol in ("anon", "authenticated", "service_role"):
             c.execute(f"DO $$ BEGIN CREATE ROLE {rol} NOLOGIN; EXCEPTION WHEN duplicate_object THEN NULL; END $$")
         c.execute("GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role")

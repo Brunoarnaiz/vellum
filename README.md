@@ -18,7 +18,7 @@ Functions) en lugar de Databricks.
 > | 04 · Motor IFC | Migrada: [`docs/fases/04-motor-ifc.md`](docs/fases/04-motor-ifc.md) |
 > | 05 · Validación IFC | Migrada (G08–G11 y publicación): [`docs/fases/05-validacion-ifc.md`](docs/fases/05-validacion-ifc.md) |
 > | 06 · Revisión | Delta migrado (`python -m vellum revision …`); Datum entero: consulta, modificaciones, adjuntos y la API de la web (`python -m vellum datum …`, `apps/datum-api`); sin MCP: [`docs/fases/06-revision.md`](docs/fases/06-revision.md) |
-> | Orquestador | Tramo IFC 04 → 06 hasta `ifc_models` (`python -m vellum ifc …`): [`docs/orquestador.md`](docs/orquestador.md). Cola `ops` y encadenado 01 → 03 pendientes |
+> | Orquestador | Tramo IFC 04 → 06 hasta `ifc_models` (`python -m vellum ifc …`) y el **worker**: cola `ops.jobs` y las fases 01 → 06 encadenadas, del PDF subido al IFC publicado (`python -m vellum worker …`, imagen en [`infra/`](infra/README.md)): [`docs/orquestador.md`](docs/orquestador.md) |
 > | CLI de ficheros | `python -m vellum ficheros …`: las fases sobre JSON e IFC en disco, sin almacén (la de `ga2model/cli.py`): [`docs/ficheros.md`](docs/ficheros.md) |
 > | Web (dashboard) | Migrada: [`apps/web`](apps/web/README.md), para Vercel, contra Supabase (Auth, RLS, Storage y la Edge Function `documents-upload`). El chat habla con la API de Datum (`VITE_DATUM_API_URL`) |
 
