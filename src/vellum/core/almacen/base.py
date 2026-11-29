@@ -15,6 +15,7 @@ from collections.abc import Iterable, Iterator
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from pathlib import Path
+from typing import Any
 
 BUCKETS = ("documents", "pages", "extractions", "ifc", "reports")
 
@@ -69,6 +70,23 @@ class Almacen(ABC):
     def transaccion(self) -> Iterator[None]:
         """Agrupa escrituras: o entran todas o ninguna. Se puede anidar."""
 
+    def anadir(self, tabla: str, igual: dict, *, listas: dict[str, list] | None = None,
+               sumar: dict[str, Any] | None = None, poner: dict | None = None) -> int:
+        """En las filas que cumplen ``igual`` y de una vez: añade elementos al final de columnas jsonb que son listas
+        (``listas``), suma a columnas numéricas (``sumar``) y pone valores (``poner``). Devuelve cuántas filas cambió.
+
+        Aquí se lee y se reescribe dentro de una transacción (vale para un proceso); ``AlmacenSupabase`` lo hace en
+        un solo UPDATE, así que dos procesos que añaden a la misma fila no se pisan."""
+        listas, sumar, poner = listas or {}, sumar or {}, poner or {}
+        comprobar_columnas(tabla, [{**listas, **sumar, **poner}], self.columnas(tabla))
+        with self.transaccion():
+            filas = self.leer(tabla, igual=igual)
+            for f in filas:
+                cambio = {c: list(f.get(c) or []) + list(v) for c, v in listas.items()}
+                cambio |= {c: _sumar(f.get(c), v) for c, v in sumar.items()}
+                self.actualizar(tabla, [{**{k: f[k] for k in igual}, **cambio, **poner}], list(igual))
+            return len(filas)
+
     # ------------------------------------------------------------ ficheros
 
     @abstractmethod
@@ -120,6 +138,14 @@ def json_default(v):
     if hasattr(v, "tolist"):
         return v.tolist()
     raise TypeError(f"No se puede guardar un {type(v).__name__}")
+
+
+def _sumar(actual: Any, mas: Any) -> Any:
+    """actual + mas en una columna numérica (NULL cuenta como 0); con Decimal (numeric), en Decimal."""
+    from decimal import Decimal
+    if isinstance(mas, Decimal) or isinstance(actual, Decimal):
+        return Decimal(str(actual or 0)) + Decimal(str(mas))
+    return (actual or 0) + mas
 
 
 def comprobar_columnas(tabla: str, filas: list[dict], conocidas: list[str]) -> list[str]:
