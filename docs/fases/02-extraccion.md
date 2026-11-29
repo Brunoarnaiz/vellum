@@ -80,4 +80,3 @@ el extractor original sobre la misma evidencia: las 20 extracciones son idéntic
 ## Pendiente
 
 - La cola `extraction_jobs`/`extraction_attempts`, los reintentos y el worker (orquestador).
-- Generar los JSON Schema de `contracts/` con `python -m vellum schemas`.

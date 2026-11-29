@@ -1,0 +1,5241 @@
+{
+ "$defs": {
+  "Angle": {
+   "additionalProperties": false,
+   "allOf": [
+    {
+     "if": {
+      "properties": {
+       "value_state": {
+        "const": "VALUE"
+       }
+      },
+      "required": [
+       "value_state"
+      ]
+     },
+     "then": {
+      "properties": {
+       "value": {
+        "not": {
+         "type": "null"
+        }
+       }
+      },
+      "required": [
+       "value"
+      ]
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "value_state": {
+        "enum": [
+         "HOLD",
+         "TBD",
+         "NOT_APPLICABLE",
+         "NOT_OBSERVED"
+        ]
+       }
+      },
+      "required": [
+       "value_state"
+      ]
+     },
+     "then": {
+      "properties": {
+       "value": {
+        "type": "null"
+       },
+       "si_value": {
+        "type": "null"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "inference": {
+        "type": "object"
+       }
+      },
+      "required": [
+       "inference"
+      ]
+     },
+     "then": {
+      "properties": {
+       "value": {
+        "not": {
+         "type": "null"
+        }
+       },
+       "method": {
+        "enum": [
+         "inferred",
+         "computed"
+        ]
+       }
+      },
+      "required": [
+       "value",
+       "method"
+      ]
+     }
+    }
+   ],
+   "properties": {
+    "value": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Value"
+    },
+    "unit": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Unit"
+    },
+    "si_value": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Si Value"
+    },
+    "source": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Source"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "also_in": {
+     "items": {
+      "$ref": "#/$defs/Source"
+     },
+     "title": "Also In",
+     "type": "array"
+    },
+    "confidence": {
+     "default": 0.5,
+     "maximum": 1.0,
+     "minimum": 0.0,
+     "title": "Confidence",
+     "type": "number"
+    },
+    "method": {
+     "$ref": "#/$defs/Method",
+     "default": "vector_text"
+    },
+    "status": {
+     "$ref": "#/$defs/Status",
+     "default": "borrador"
+    },
+    "reason": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Reason"
+    },
+    "signals": {
+     "additionalProperties": {
+      "type": "number"
+     },
+     "title": "Signals",
+     "type": "object"
+    },
+    "conflicts": {
+     "items": {
+      "$ref": "#/$defs/Conflict"
+     },
+     "title": "Conflicts",
+     "type": "array"
+    },
+    "value_state": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/ValueState"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "inference": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Inference"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    }
+   },
+   "title": "Angle",
+   "type": "object"
+  },
+  "Box": {
+   "description": "Caja en coordenadas de página PDF (puntos, origen arriba-izquierda, como PyMuPDF).",
+   "properties": {
+    "x0": {
+     "title": "X0",
+     "type": "number"
+    },
+    "y0": {
+     "title": "Y0",
+     "type": "number"
+    },
+    "x1": {
+     "title": "X1",
+     "type": "number"
+    },
+    "y1": {
+     "title": "Y1",
+     "type": "number"
+    }
+   },
+   "required": [
+    "x0",
+    "y0",
+    "x1",
+    "y1"
+   ],
+   "title": "Box",
+   "type": "object"
+  },
+  "CenterOfGravity": {
+   "additionalProperties": false,
+   "properties": {
+    "elevation": {
+     "$ref": "#/$defs/Length"
+    },
+    "x": {
+     "$ref": "#/$defs/Length"
+    },
+    "y": {
+     "$ref": "#/$defs/Length"
+    }
+   },
+   "title": "CenterOfGravity",
+   "type": "object"
+  },
+  "Conflict": {
+   "description": "Lectura alternativa que discrepa (otro documento, otra pasada, otro modelo).",
+   "properties": {
+    "value": {
+     "title": "Value"
+    },
+    "unit": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Unit"
+    },
+    "si_value": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Si Value"
+    },
+    "source": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Source"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "note": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Note"
+    }
+   },
+   "required": [
+    "value"
+   ],
+   "title": "Conflict",
+   "type": "object"
+  },
+  "Conventions": {
+   "additionalProperties": false,
+   "description": "Convenciones del plano. Se leen de cada plano, no se asumen.",
+   "properties": {
+    "elevation_datum": {
+     "$ref": "#/$defs/ElevationDatumField"
+    },
+    "datum_elevation": {
+     "$ref": "#/$defs/Length"
+    },
+    "orientation_zero": {
+     "$ref": "#/$defs/Angle"
+    },
+    "orientation_clockwise": {
+     "$ref": "#/$defs/Flag"
+    },
+    "projection_reference": {
+     "$ref": "#/$defs/ProjectionReferenceField"
+    },
+    "head_projection_reference": {
+     "$ref": "#/$defs/ProjectionReferenceField"
+    }
+   },
+   "title": "Conventions",
+   "type": "object"
+  },
+  "Density": {
+   "additionalProperties": false,
+   "allOf": [
+    {
+     "if": {
+      "properties": {
+       "value_state": {
+        "const": "VALUE"
+       }
+      },
+      "required": [
+       "value_state"
+      ]
+     },
+     "then": {
+      "properties": {
+       "value": {
+        "not": {
+         "type": "null"
+        }
+       }
+      },
+      "required": [
+       "value"
+      ]
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "value_state": {
+        "enum": [
+         "HOLD",
+         "TBD",
+         "NOT_APPLICABLE",
+         "NOT_OBSERVED"
+        ]
+       }
+      },
+      "required": [
+       "value_state"
+      ]
+     },
+     "then": {
+      "properties": {
+       "value": {
+        "type": "null"
+       },
+       "si_value": {
+        "type": "null"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "inference": {
+        "type": "object"
+       }
+      },
+      "required": [
+       "inference"
+      ]
+     },
+     "then": {
+      "properties": {
+       "value": {
+        "not": {
+         "type": "null"
+        }
+       },
+       "method": {
+        "enum": [
+         "inferred",
+         "computed"
+        ]
+       }
+      },
+      "required": [
+       "value",
+       "method"
+      ]
+     }
+    }
+   ],
+   "properties": {
+    "value": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Value"
+    },
+    "unit": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Unit"
+    },
+    "si_value": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Si Value"
+    },
+    "source": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Source"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "also_in": {
+     "items": {
+      "$ref": "#/$defs/Source"
+     },
+     "title": "Also In",
+     "type": "array"
+    },
+    "confidence": {
+     "default": 0.5,
+     "maximum": 1.0,
+     "minimum": 0.0,
+     "title": "Confidence",
+     "type": "number"
+    },
+    "method": {
+     "$ref": "#/$defs/Method",
+     "default": "vector_text"
+    },
+    "status": {
+     "$ref": "#/$defs/Status",
+     "default": "borrador"
+    },
+    "reason": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Reason"
+    },
+    "signals": {
+     "additionalProperties": {
+      "type": "number"
+     },
+     "title": "Signals",
+     "type": "object"
+    },
+    "conflicts": {
+     "items": {
+      "$ref": "#/$defs/Conflict"
+     },
+     "title": "Conflicts",
+     "type": "array"
+    },
+    "value_state": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/ValueState"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "inference": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Inference"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    }
+   },
+   "title": "Density",
+   "type": "object"
+  },
+  "Design": {
+   "additionalProperties": false,
+   "properties": {
+    "code": {
+     "$ref": "#/$defs/Text"
+    },
+    "design_pressure": {
+     "$ref": "#/$defs/Pressure"
+    },
+    "external_pressure": {
+     "$ref": "#/$defs/Pressure"
+    },
+    "design_temperature": {
+     "$ref": "#/$defs/Temperature"
+    },
+    "min_design_temperature": {
+     "$ref": "#/$defs/Temperature"
+    },
+    "operating_pressure": {
+     "$ref": "#/$defs/Pressure"
+    },
+    "operating_temperature": {
+     "$ref": "#/$defs/Temperature"
+    },
+    "test_pressure": {
+     "$ref": "#/$defs/Pressure"
+    },
+    "corrosion_allowance": {
+     "$ref": "#/$defs/Length"
+    },
+    "joint_efficiency": {
+     "$ref": "#/$defs/Ratio"
+    },
+    "material_shell": {
+     "$ref": "#/$defs/Text"
+    },
+    "material_heads": {
+     "$ref": "#/$defs/Text"
+    },
+    "material_nozzles": {
+     "$ref": "#/$defs/Text"
+    },
+    "material_skirt": {
+     "$ref": "#/$defs/Text"
+    },
+    "fluid": {
+     "$ref": "#/$defs/Text"
+    },
+    "fluid_density": {
+     "$ref": "#/$defs/Density"
+    },
+    "capacity": {
+     "$ref": "#/$defs/Volume"
+    },
+    "insulation_thickness": {
+     "$ref": "#/$defs/Length"
+    },
+    "radiography": {
+     "$ref": "#/$defs/Text"
+    },
+    "pwht": {
+     "$ref": "#/$defs/Flag"
+    }
+   },
+   "title": "Design",
+   "type": "object"
+  },
+  "DocType": {
+   "enum": [
+    "GA",
+    "HDM",
+    "VESOR",
+    "DATASHEET",
+    "VENDOR",
+    "ESTRUCTURA",
+    "OTHER"
+   ],
+   "title": "DocType",
+   "type": "string"
+  },
+  "DocumentRef": {
+   "additionalProperties": false,
+   "properties": {
+    "doc": {
+     "title": "Doc",
+     "type": "string"
+    },
+    "doc_type": {
+     "$ref": "#/$defs/DocType",
+     "default": "OTHER"
+    },
+    "number": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Number"
+    },
+    "rev": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Rev"
+    },
+    "title": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Title"
+    },
+    "sha256": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Sha256"
+    },
+    "pages": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Pages"
+    },
+    "vector": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Vector"
+    }
+   },
+   "required": [
+    "doc"
+   ],
+   "title": "DocumentRef",
+   "type": "object"
+  },
+  "ElevationDatum": {
+   "enum": [
+    "btl",
+    "base",
+    "grade",
+    "axis"
+   ],
+   "title": "ElevationDatum",
+   "type": "string"
+  },
+  "ElevationDatumField": {
+   "additionalProperties": false,
+   "allOf": [
+    {
+     "if": {
+      "properties": {
+       "value_state": {
+        "const": "VALUE"
+       }
+      },
+      "required": [
+       "value_state"
+      ]
+     },
+     "then": {
+      "properties": {
+       "value": {
+        "not": {
+         "type": "null"
+        }
+       }
+      },
+      "required": [
+       "value"
+      ]
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "value_state": {
+        "enum": [
+         "HOLD",
+         "TBD",
+         "NOT_APPLICABLE",
+         "NOT_OBSERVED"
+        ]
+       }
+      },
+      "required": [
+       "value_state"
+      ]
+     },
+     "then": {
+      "properties": {
+       "value": {
+        "type": "null"
+       },
+       "si_value": {
+        "type": "null"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "inference": {
+        "type": "object"
+       }
+      },
+      "required": [
+       "inference"
+      ]
+     },
+     "then": {
+      "properties": {
+       "value": {
+        "not": {
+         "type": "null"
+        }
+       },
+       "method": {
+        "enum": [
+         "inferred",
+         "computed"
+        ]
+       }
+      },
+      "required": [
+       "value",
+       "method"
+      ]
+     }
+    }
+   ],
+   "properties": {
+    "value": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/ElevationDatum"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "unit": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Unit"
+    },
+    "si_value": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Si Value"
+    },
+    "source": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Source"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "also_in": {
+     "items": {
+      "$ref": "#/$defs/Source"
+     },
+     "title": "Also In",
+     "type": "array"
+    },
+    "confidence": {
+     "default": 0.5,
+     "maximum": 1.0,
+     "minimum": 0.0,
+     "title": "Confidence",
+     "type": "number"
+    },
+    "method": {
+     "$ref": "#/$defs/Method",
+     "default": "vector_text"
+    },
+    "status": {
+     "$ref": "#/$defs/Status",
+     "default": "borrador"
+    },
+    "reason": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Reason"
+    },
+    "signals": {
+     "additionalProperties": {
+      "type": "number"
+     },
+     "title": "Signals",
+     "type": "object"
+    },
+    "conflicts": {
+     "items": {
+      "$ref": "#/$defs/Conflict"
+     },
+     "title": "Conflicts",
+     "type": "array"
+    },
+    "value_state": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/ValueState"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "inference": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Inference"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    }
+   },
+   "title": "ElevationDatumField",
+   "type": "object"
+  },
+  "EquipmentType": {
+   "enum": [
+    "vertical_vessel",
+    "horizontal_vessel",
+    "column",
+    "storage_tank",
+    "heat_exchanger",
+    "pump",
+    "compressor",
+    "other"
+   ],
+   "title": "EquipmentType",
+   "type": "string"
+  },
+  "EquipmentTypeField": {
+   "additionalProperties": false,
+   "allOf": [
+    {
+     "if": {
+      "properties": {
+       "value_state": {
+        "const": "VALUE"
+       }
+      },
+      "required": [
+       "value_state"
+      ]
+     },
+     "then": {
+      "properties": {
+       "value": {
+        "not": {
+         "type": "null"
+        }
+       }
+      },
+      "required": [
+       "value"
+      ]
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "value_state": {
+        "enum": [
+         "HOLD",
+         "TBD",
+         "NOT_APPLICABLE",
+         "NOT_OBSERVED"
+        ]
+       }
+      },
+      "required": [
+       "value_state"
+      ]
+     },
+     "then": {
+      "properties": {
+       "value": {
+        "type": "null"
+       },
+       "si_value": {
+        "type": "null"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "inference": {
+        "type": "object"
+       }
+      },
+      "required": [
+       "inference"
+      ]
+     },
+     "then": {
+      "properties": {
+       "value": {
+        "not": {
+         "type": "null"
+        }
+       },
+       "method": {
+        "enum": [
+         "inferred",
+         "computed"
+        ]
+       }
+      },
+      "required": [
+       "value",
+       "method"
+      ]
+     }
+    }
+   ],
+   "properties": {
+    "value": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/EquipmentType"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "unit": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Unit"
+    },
+    "si_value": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Si Value"
+    },
+    "source": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Source"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "also_in": {
+     "items": {
+      "$ref": "#/$defs/Source"
+     },
+     "title": "Also In",
+     "type": "array"
+    },
+    "confidence": {
+     "default": 0.5,
+     "maximum": 1.0,
+     "minimum": 0.0,
+     "title": "Confidence",
+     "type": "number"
+    },
+    "method": {
+     "$ref": "#/$defs/Method",
+     "default": "vector_text"
+    },
+    "status": {
+     "$ref": "#/$defs/Status",
+     "default": "borrador"
+    },
+    "reason": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Reason"
+    },
+    "signals": {
+     "additionalProperties": {
+      "type": "number"
+     },
+     "title": "Signals",
+     "type": "object"
+    },
+    "conflicts": {
+     "items": {
+      "$ref": "#/$defs/Conflict"
+     },
+     "title": "Conflicts",
+     "type": "array"
+    },
+    "value_state": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/ValueState"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "inference": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Inference"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    }
+   },
+   "title": "EquipmentTypeField",
+   "type": "object"
+  },
+  "EvidenceRef": {
+   "additionalProperties": false,
+   "description": "Localizador de evidencia documental en su generación de preprocesado.",
+   "else": {
+    "properties": {
+     "row": {
+      "type": "null"
+     },
+     "col": {
+      "type": "null"
+     }
+    }
+   },
+   "if": {
+    "properties": {
+     "ref_type": {
+      "const": "TABLE_CELL"
+     }
+    }
+   },
+   "properties": {
+    "ref_type": {
+     "$ref": "#/$defs/RefType"
+    },
+    "ref_id": {
+     "pattern": "\\S",
+     "title": "Ref Id",
+     "type": "string"
+    },
+    "page_id": {
+     "anyOf": [
+      {
+       "pattern": "\\S",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Page Id"
+    },
+    "preproc_version": {
+     "anyOf": [
+      {
+       "pattern": "\\S",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Preproc Version"
+    },
+    "box": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Box"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "row": {
+     "anyOf": [
+      {
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Row"
+    },
+    "col": {
+     "anyOf": [
+      {
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Col"
+    }
+   },
+   "required": [
+    "ref_type",
+    "ref_id"
+   ],
+   "then": {
+    "properties": {
+     "row": {
+      "type": "integer"
+     },
+     "col": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "row",
+     "col"
+    ]
+   },
+   "title": "EvidenceRef",
+   "type": "object"
+  },
+  "ExtractionMeta": {
+   "additionalProperties": false,
+   "properties": {
+    "pipeline_version": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Pipeline Version"
+    },
+    "model": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Model"
+    },
+    "prompt_version": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Prompt Version"
+    },
+    "run_id": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Run Id"
+    },
+    "created_at": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Created At"
+    }
+   },
+   "title": "ExtractionMeta",
+   "type": "object"
+  },
+  "Flag": {
+   "additionalProperties": false,
+   "allOf": [
+    {
+     "if": {
+      "properties": {
+       "value_state": {
+        "const": "VALUE"
+       }
+      },
+      "required": [
+       "value_state"
+      ]
+     },
+     "then": {
+      "properties": {
+       "value": {
+        "not": {
+         "type": "null"
+        }
+       }
+      },
+      "required": [
+       "value"
+      ]
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "value_state": {
+        "enum": [
+         "HOLD",
+         "TBD",
+         "NOT_APPLICABLE",
+         "NOT_OBSERVED"
+        ]
+       }
+      },
+      "required": [
+       "value_state"
+      ]
+     },
+     "then": {
+      "properties": {
+       "value": {
+        "type": "null"
+       },
+       "si_value": {
+        "type": "null"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "inference": {
+        "type": "object"
+       }
+      },
+      "required": [
+       "inference"
+      ]
+     },
+     "then": {
+      "properties": {
+       "value": {
+        "not": {
+         "type": "null"
+        }
+       },
+       "method": {
+        "enum": [
+         "inferred",
+         "computed"
+        ]
+       }
+      },
+      "required": [
+       "value",
+       "method"
+      ]
+     }
+    }
+   ],
+   "properties": {
+    "value": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Value"
+    },
+    "unit": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Unit"
+    },
+    "si_value": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Si Value"
+    },
+    "source": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Source"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "also_in": {
+     "items": {
+      "$ref": "#/$defs/Source"
+     },
+     "title": "Also In",
+     "type": "array"
+    },
+    "confidence": {
+     "default": 0.5,
+     "maximum": 1.0,
+     "minimum": 0.0,
+     "title": "Confidence",
+     "type": "number"
+    },
+    "method": {
+     "$ref": "#/$defs/Method",
+     "default": "vector_text"
+    },
+    "status": {
+     "$ref": "#/$defs/Status",
+     "default": "borrador"
+    },
+    "reason": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Reason"
+    },
+    "signals": {
+     "additionalProperties": {
+      "type": "number"
+     },
+     "title": "Signals",
+     "type": "object"
+    },
+    "conflicts": {
+     "items": {
+      "$ref": "#/$defs/Conflict"
+     },
+     "title": "Conflicts",
+     "type": "array"
+    },
+    "value_state": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/ValueState"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "inference": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Inference"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    }
+   },
+   "title": "Flag",
+   "type": "object"
+  },
+  "Head": {
+   "additionalProperties": false,
+   "properties": {
+    "type": {
+     "$ref": "#/$defs/HeadTypeField"
+    },
+    "thickness": {
+     "$ref": "#/$defs/Length"
+    },
+    "crown_radius": {
+     "$ref": "#/$defs/Length"
+    },
+    "knuckle_radius": {
+     "$ref": "#/$defs/Length"
+    },
+    "cone_half_angle": {
+     "$ref": "#/$defs/Angle"
+    },
+    "small_end_diameter": {
+     "$ref": "#/$defs/Length"
+    },
+    "straight_flange": {
+     "$ref": "#/$defs/Length"
+    },
+    "depth": {
+     "$ref": "#/$defs/Length"
+    }
+   },
+   "title": "Head",
+   "type": "object"
+  },
+  "HeadType": {
+   "enum": [
+    "ellipsoidal_2_1",
+    "hemispherical",
+    "torispherical_asme",
+    "torispherical_80_10",
+    "klopper",
+    "korbbogen",
+    "conical",
+    "flat",
+    "cone_roof",
+    "dome_roof",
+    "none"
+   ],
+   "title": "HeadType",
+   "type": "string"
+  },
+  "HeadTypeField": {
+   "additionalProperties": false,
+   "allOf": [
+    {
+     "if": {
+      "properties": {
+       "value_state": {
+        "const": "VALUE"
+       }
+      },
+      "required": [
+       "value_state"
+      ]
+     },
+     "then": {
+      "properties": {
+       "value": {
+        "not": {
+         "type": "null"
+        }
+       }
+      },
+      "required": [
+       "value"
+      ]
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "value_state": {
+        "enum": [
+         "HOLD",
+         "TBD",
+         "NOT_APPLICABLE",
+         "NOT_OBSERVED"
+        ]
+       }
+      },
+      "required": [
+       "value_state"
+      ]
+     },
+     "then": {
+      "properties": {
+       "value": {
+        "type": "null"
+       },
+       "si_value": {
+        "type": "null"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "inference": {
+        "type": "object"
+       }
+      },
+      "required": [
+       "inference"
+      ]
+     },
+     "then": {
+      "properties": {
+       "value": {
+        "not": {
+         "type": "null"
+        }
+       },
+       "method": {
+        "enum": [
+         "inferred",
+         "computed"
+        ]
+       }
+      },
+      "required": [
+       "value",
+       "method"
+      ]
+     }
+    }
+   ],
+   "properties": {
+    "value": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/HeadType"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "unit": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Unit"
+    },
+    "si_value": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Si Value"
+    },
+    "source": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Source"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "also_in": {
+     "items": {
+      "$ref": "#/$defs/Source"
+     },
+     "title": "Also In",
+     "type": "array"
+    },
+    "confidence": {
+     "default": 0.5,
+     "maximum": 1.0,
+     "minimum": 0.0,
+     "title": "Confidence",
+     "type": "number"
+    },
+    "method": {
+     "$ref": "#/$defs/Method",
+     "default": "vector_text"
+    },
+    "status": {
+     "$ref": "#/$defs/Status",
+     "default": "borrador"
+    },
+    "reason": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Reason"
+    },
+    "signals": {
+     "additionalProperties": {
+      "type": "number"
+     },
+     "title": "Signals",
+     "type": "object"
+    },
+    "conflicts": {
+     "items": {
+      "$ref": "#/$defs/Conflict"
+     },
+     "title": "Conflicts",
+     "type": "array"
+    },
+    "value_state": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/ValueState"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "inference": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Inference"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    }
+   },
+   "title": "HeadTypeField",
+   "type": "object"
+  },
+  "Inference": {
+   "additionalProperties": false,
+   "description": "Por qué un valor no leído tiene el valor que tiene (capa de inferencia, ``vellum.fase03_inferencia.reglas``).\n\n``grade``: A derivado exacto · B tabla o regla del plano/proyecto · C cálculo (cota o mínimo)\n· D prior o herencia. ``scope``: capa de conocimiento que fijó la regla (equipo, proyecto,\ncliente, empresa, público, física). Un valor inferido nace siempre en ``borrador``.",
+   "properties": {
+    "grade": {
+     "enum": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "title": "Grade",
+     "type": "string"
+    },
+    "rule_id": {
+     "pattern": "\\S",
+     "title": "Rule Id",
+     "type": "string"
+    },
+    "scope": {
+     "default": "physics",
+     "title": "Scope",
+     "type": "string"
+    },
+    "source": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Source"
+    },
+    "inputs": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Inputs",
+     "type": "array"
+    },
+    "inputs_hash": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Inputs Hash"
+    },
+    "p05": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "P05"
+    },
+    "p95": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "P95"
+    },
+    "alternatives": {
+     "additionalProperties": {
+      "type": "number"
+     },
+     "title": "Alternatives",
+     "type": "object"
+    },
+    "explanation": {
+     "default": "",
+     "title": "Explanation",
+     "type": "string"
+    }
+   },
+   "required": [
+    "grade",
+    "rule_id"
+   ],
+   "title": "Inference",
+   "type": "object"
+  },
+  "Integer": {
+   "additionalProperties": false,
+   "allOf": [
+    {
+     "if": {
+      "properties": {
+       "value_state": {
+        "const": "VALUE"
+       }
+      },
+      "required": [
+       "value_state"
+      ]
+     },
+     "then": {
+      "properties": {
+       "value": {
+        "not": {
+         "type": "null"
+        }
+       }
+      },
+      "required": [
+       "value"
+      ]
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "value_state": {
+        "enum": [
+         "HOLD",
+         "TBD",
+         "NOT_APPLICABLE",
+         "NOT_OBSERVED"
+        ]
+       }
+      },
+      "required": [
+       "value_state"
+      ]
+     },
+     "then": {
+      "properties": {
+       "value": {
+        "type": "null"
+       },
+       "si_value": {
+        "type": "null"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "inference": {
+        "type": "object"
+       }
+      },
+      "required": [
+       "inference"
+      ]
+     },
+     "then": {
+      "properties": {
+       "value": {
+        "not": {
+         "type": "null"
+        }
+       },
+       "method": {
+        "enum": [
+         "inferred",
+         "computed"
+        ]
+       }
+      },
+      "required": [
+       "value",
+       "method"
+      ]
+     }
+    }
+   ],
+   "properties": {
+    "value": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Value"
+    },
+    "unit": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Unit"
+    },
+    "si_value": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Si Value"
+    },
+    "source": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Source"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "also_in": {
+     "items": {
+      "$ref": "#/$defs/Source"
+     },
+     "title": "Also In",
+     "type": "array"
+    },
+    "confidence": {
+     "default": 0.5,
+     "maximum": 1.0,
+     "minimum": 0.0,
+     "title": "Confidence",
+     "type": "number"
+    },
+    "method": {
+     "$ref": "#/$defs/Method",
+     "default": "vector_text"
+    },
+    "status": {
+     "$ref": "#/$defs/Status",
+     "default": "borrador"
+    },
+    "reason": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Reason"
+    },
+    "signals": {
+     "additionalProperties": {
+      "type": "number"
+     },
+     "title": "Signals",
+     "type": "object"
+    },
+    "conflicts": {
+     "items": {
+      "$ref": "#/$defs/Conflict"
+     },
+     "title": "Conflicts",
+     "type": "array"
+    },
+    "value_state": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/ValueState"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "inference": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Inference"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    }
+   },
+   "title": "Integer",
+   "type": "object"
+  },
+  "Legs": {
+   "additionalProperties": false,
+   "properties": {
+    "count": {
+     "$ref": "#/$defs/Integer"
+    },
+    "height": {
+     "$ref": "#/$defs/Length"
+    },
+    "size": {
+     "$ref": "#/$defs/Length"
+    },
+    "profile": {
+     "$ref": "#/$defs/Text"
+    },
+    "circle_diameter": {
+     "$ref": "#/$defs/Length"
+    },
+    "start_orientation": {
+     "$ref": "#/$defs/Angle"
+    }
+   },
+   "title": "Legs",
+   "type": "object"
+  },
+  "Length": {
+   "additionalProperties": false,
+   "allOf": [
+    {
+     "if": {
+      "properties": {
+       "value_state": {
+        "const": "VALUE"
+       }
+      },
+      "required": [
+       "value_state"
+      ]
+     },
+     "then": {
+      "properties": {
+       "value": {
+        "not": {
+         "type": "null"
+        }
+       }
+      },
+      "required": [
+       "value"
+      ]
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "value_state": {
+        "enum": [
+         "HOLD",
+         "TBD",
+         "NOT_APPLICABLE",
+         "NOT_OBSERVED"
+        ]
+       }
+      },
+      "required": [
+       "value_state"
+      ]
+     },
+     "then": {
+      "properties": {
+       "value": {
+        "type": "null"
+       },
+       "si_value": {
+        "type": "null"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "inference": {
+        "type": "object"
+       }
+      },
+      "required": [
+       "inference"
+      ]
+     },
+     "then": {
+      "properties": {
+       "value": {
+        "not": {
+         "type": "null"
+        }
+       },
+       "method": {
+        "enum": [
+         "inferred",
+         "computed"
+        ]
+       }
+      },
+      "required": [
+       "value",
+       "method"
+      ]
+     }
+    }
+   ],
+   "properties": {
+    "value": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Value"
+    },
+    "unit": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Unit"
+    },
+    "si_value": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Si Value"
+    },
+    "source": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Source"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "also_in": {
+     "items": {
+      "$ref": "#/$defs/Source"
+     },
+     "title": "Also In",
+     "type": "array"
+    },
+    "confidence": {
+     "default": 0.5,
+     "maximum": 1.0,
+     "minimum": 0.0,
+     "title": "Confidence",
+     "type": "number"
+    },
+    "method": {
+     "$ref": "#/$defs/Method",
+     "default": "vector_text"
+    },
+    "status": {
+     "$ref": "#/$defs/Status",
+     "default": "borrador"
+    },
+    "reason": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Reason"
+    },
+    "signals": {
+     "additionalProperties": {
+      "type": "number"
+     },
+     "title": "Signals",
+     "type": "object"
+    },
+    "conflicts": {
+     "items": {
+      "$ref": "#/$defs/Conflict"
+     },
+     "title": "Conflicts",
+     "type": "array"
+    },
+    "value_state": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/ValueState"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "inference": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Inference"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    }
+   },
+   "title": "Length",
+   "type": "object"
+  },
+  "Mass": {
+   "additionalProperties": false,
+   "allOf": [
+    {
+     "if": {
+      "properties": {
+       "value_state": {
+        "const": "VALUE"
+       }
+      },
+      "required": [
+       "value_state"
+      ]
+     },
+     "then": {
+      "properties": {
+       "value": {
+        "not": {
+         "type": "null"
+        }
+       }
+      },
+      "required": [
+       "value"
+      ]
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "value_state": {
+        "enum": [
+         "HOLD",
+         "TBD",
+         "NOT_APPLICABLE",
+         "NOT_OBSERVED"
+        ]
+       }
+      },
+      "required": [
+       "value_state"
+      ]
+     },
+     "then": {
+      "properties": {
+       "value": {
+        "type": "null"
+       },
+       "si_value": {
+        "type": "null"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "inference": {
+        "type": "object"
+       }
+      },
+      "required": [
+       "inference"
+      ]
+     },
+     "then": {
+      "properties": {
+       "value": {
+        "not": {
+         "type": "null"
+        }
+       },
+       "method": {
+        "enum": [
+         "inferred",
+         "computed"
+        ]
+       }
+      },
+      "required": [
+       "value",
+       "method"
+      ]
+     }
+    }
+   ],
+   "properties": {
+    "value": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Value"
+    },
+    "unit": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Unit"
+    },
+    "si_value": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Si Value"
+    },
+    "source": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Source"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "also_in": {
+     "items": {
+      "$ref": "#/$defs/Source"
+     },
+     "title": "Also In",
+     "type": "array"
+    },
+    "confidence": {
+     "default": 0.5,
+     "maximum": 1.0,
+     "minimum": 0.0,
+     "title": "Confidence",
+     "type": "number"
+    },
+    "method": {
+     "$ref": "#/$defs/Method",
+     "default": "vector_text"
+    },
+    "status": {
+     "$ref": "#/$defs/Status",
+     "default": "borrador"
+    },
+    "reason": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Reason"
+    },
+    "signals": {
+     "additionalProperties": {
+      "type": "number"
+     },
+     "title": "Signals",
+     "type": "object"
+    },
+    "conflicts": {
+     "items": {
+      "$ref": "#/$defs/Conflict"
+     },
+     "title": "Conflicts",
+     "type": "array"
+    },
+    "value_state": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/ValueState"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "inference": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Inference"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    }
+   },
+   "title": "Mass",
+   "type": "object"
+  },
+  "Method": {
+   "enum": [
+    "vector_text",
+    "ocr",
+    "table",
+    "excel",
+    "vlm",
+    "manual",
+    "inferred",
+    "computed",
+    "reference_ifc",
+    "synthetic"
+   ],
+   "title": "Method",
+   "type": "string"
+  },
+  "Nozzle": {
+   "additionalProperties": false,
+   "properties": {
+    "mark": {
+     "$ref": "#/$defs/Text"
+    },
+    "size": {
+     "$ref": "#/$defs/Quantity"
+    },
+    "size_system": {
+     "$ref": "#/$defs/Text"
+    },
+    "rating": {
+     "$ref": "#/$defs/Integer"
+    },
+    "rating_system": {
+     "$ref": "#/$defs/Text"
+    },
+    "facing": {
+     "$ref": "#/$defs/Text"
+    },
+    "flange_type": {
+     "$ref": "#/$defs/Text"
+    },
+    "schedule": {
+     "$ref": "#/$defs/Text"
+    },
+    "service": {
+     "$ref": "#/$defs/Text"
+    },
+    "location": {
+     "$ref": "#/$defs/NozzleLocationField"
+    },
+    "direction": {
+     "$ref": "#/$defs/NozzleDirectionField"
+    },
+    "direction_vector": {
+     "anyOf": [
+      {
+       "items": {
+        "type": "number"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Direction Vector"
+    },
+    "elevation": {
+     "$ref": "#/$defs/Length"
+    },
+    "orientation": {
+     "$ref": "#/$defs/Angle"
+    },
+    "projection": {
+     "$ref": "#/$defs/Length"
+    },
+    "radial_offset": {
+     "$ref": "#/$defs/Length"
+    },
+    "position_x": {
+     "$ref": "#/$defs/Length"
+    },
+    "position_y": {
+     "$ref": "#/$defs/Length"
+    },
+    "neck_outside_diameter": {
+     "$ref": "#/$defs/Length"
+    }
+   },
+   "required": [
+    "mark"
+   ],
+   "title": "Nozzle",
+   "type": "object"
+  },
+  "NozzleDirection": {
+   "enum": [
+    "radial",
+    "axial",
+    "up",
+    "down",
+    "custom"
+   ],
+   "title": "NozzleDirection",
+   "type": "string"
+  },
+  "NozzleDirectionField": {
+   "additionalProperties": false,
+   "allOf": [
+    {
+     "if": {
+      "properties": {
+       "value_state": {
+        "const": "VALUE"
+       }
+      },
+      "required": [
+       "value_state"
+      ]
+     },
+     "then": {
+      "properties": {
+       "value": {
+        "not": {
+         "type": "null"
+        }
+       }
+      },
+      "required": [
+       "value"
+      ]
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "value_state": {
+        "enum": [
+         "HOLD",
+         "TBD",
+         "NOT_APPLICABLE",
+         "NOT_OBSERVED"
+        ]
+       }
+      },
+      "required": [
+       "value_state"
+      ]
+     },
+     "then": {
+      "properties": {
+       "value": {
+        "type": "null"
+       },
+       "si_value": {
+        "type": "null"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "inference": {
+        "type": "object"
+       }
+      },
+      "required": [
+       "inference"
+      ]
+     },
+     "then": {
+      "properties": {
+       "value": {
+        "not": {
+         "type": "null"
+        }
+       },
+       "method": {
+        "enum": [
+         "inferred",
+         "computed"
+        ]
+       }
+      },
+      "required": [
+       "value",
+       "method"
+      ]
+     }
+    }
+   ],
+   "properties": {
+    "value": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/NozzleDirection"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "unit": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Unit"
+    },
+    "si_value": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Si Value"
+    },
+    "source": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Source"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "also_in": {
+     "items": {
+      "$ref": "#/$defs/Source"
+     },
+     "title": "Also In",
+     "type": "array"
+    },
+    "confidence": {
+     "default": 0.5,
+     "maximum": 1.0,
+     "minimum": 0.0,
+     "title": "Confidence",
+     "type": "number"
+    },
+    "method": {
+     "$ref": "#/$defs/Method",
+     "default": "vector_text"
+    },
+    "status": {
+     "$ref": "#/$defs/Status",
+     "default": "borrador"
+    },
+    "reason": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Reason"
+    },
+    "signals": {
+     "additionalProperties": {
+      "type": "number"
+     },
+     "title": "Signals",
+     "type": "object"
+    },
+    "conflicts": {
+     "items": {
+      "$ref": "#/$defs/Conflict"
+     },
+     "title": "Conflicts",
+     "type": "array"
+    },
+    "value_state": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/ValueState"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "inference": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Inference"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    }
+   },
+   "title": "NozzleDirectionField",
+   "type": "object"
+  },
+  "NozzleLocation": {
+   "enum": [
+    "shell",
+    "top_head",
+    "bottom_head",
+    "roof",
+    "casing"
+   ],
+   "title": "NozzleLocation",
+   "type": "string"
+  },
+  "NozzleLocationField": {
+   "additionalProperties": false,
+   "allOf": [
+    {
+     "if": {
+      "properties": {
+       "value_state": {
+        "const": "VALUE"
+       }
+      },
+      "required": [
+       "value_state"
+      ]
+     },
+     "then": {
+      "properties": {
+       "value": {
+        "not": {
+         "type": "null"
+        }
+       }
+      },
+      "required": [
+       "value"
+      ]
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "value_state": {
+        "enum": [
+         "HOLD",
+         "TBD",
+         "NOT_APPLICABLE",
+         "NOT_OBSERVED"
+        ]
+       }
+      },
+      "required": [
+       "value_state"
+      ]
+     },
+     "then": {
+      "properties": {
+       "value": {
+        "type": "null"
+       },
+       "si_value": {
+        "type": "null"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "inference": {
+        "type": "object"
+       }
+      },
+      "required": [
+       "inference"
+      ]
+     },
+     "then": {
+      "properties": {
+       "value": {
+        "not": {
+         "type": "null"
+        }
+       },
+       "method": {
+        "enum": [
+         "inferred",
+         "computed"
+        ]
+       }
+      },
+      "required": [
+       "value",
+       "method"
+      ]
+     }
+    }
+   ],
+   "properties": {
+    "value": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/NozzleLocation"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "unit": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Unit"
+    },
+    "si_value": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Si Value"
+    },
+    "source": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Source"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "also_in": {
+     "items": {
+      "$ref": "#/$defs/Source"
+     },
+     "title": "Also In",
+     "type": "array"
+    },
+    "confidence": {
+     "default": 0.5,
+     "maximum": 1.0,
+     "minimum": 0.0,
+     "title": "Confidence",
+     "type": "number"
+    },
+    "method": {
+     "$ref": "#/$defs/Method",
+     "default": "vector_text"
+    },
+    "status": {
+     "$ref": "#/$defs/Status",
+     "default": "borrador"
+    },
+    "reason": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Reason"
+    },
+    "signals": {
+     "additionalProperties": {
+      "type": "number"
+     },
+     "title": "Signals",
+     "type": "object"
+    },
+    "conflicts": {
+     "items": {
+      "$ref": "#/$defs/Conflict"
+     },
+     "title": "Conflicts",
+     "type": "array"
+    },
+    "value_state": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/ValueState"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "inference": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Inference"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    }
+   },
+   "title": "NozzleLocationField",
+   "type": "object"
+  },
+  "Package": {
+   "additionalProperties": false,
+   "description": "Envolvente simplificada de bomba o compresor.",
+   "properties": {
+    "baseplate_length": {
+     "$ref": "#/$defs/Length"
+    },
+    "baseplate_width": {
+     "$ref": "#/$defs/Length"
+    },
+    "baseplate_height": {
+     "$ref": "#/$defs/Length"
+    },
+    "shaft_height": {
+     "$ref": "#/$defs/Length"
+    },
+    "casing_length": {
+     "$ref": "#/$defs/Length"
+    },
+    "casing_diameter": {
+     "$ref": "#/$defs/Length"
+    },
+    "driver_length": {
+     "$ref": "#/$defs/Length"
+    },
+    "driver_diameter": {
+     "$ref": "#/$defs/Length"
+    },
+    "coupling_length": {
+     "$ref": "#/$defs/Length"
+    }
+   },
+   "title": "Package",
+   "type": "object"
+  },
+  "Platform": {
+   "additionalProperties": false,
+   "properties": {
+    "elevation": {
+     "$ref": "#/$defs/Length"
+    },
+    "orientation_from": {
+     "$ref": "#/$defs/Angle"
+    },
+    "orientation_to": {
+     "$ref": "#/$defs/Angle"
+    },
+    "width": {
+     "$ref": "#/$defs/Length"
+    }
+   },
+   "title": "Platform",
+   "type": "object"
+  },
+  "Pressure": {
+   "additionalProperties": false,
+   "allOf": [
+    {
+     "if": {
+      "properties": {
+       "value_state": {
+        "const": "VALUE"
+       }
+      },
+      "required": [
+       "value_state"
+      ]
+     },
+     "then": {
+      "properties": {
+       "value": {
+        "not": {
+         "type": "null"
+        }
+       }
+      },
+      "required": [
+       "value"
+      ]
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "value_state": {
+        "enum": [
+         "HOLD",
+         "TBD",
+         "NOT_APPLICABLE",
+         "NOT_OBSERVED"
+        ]
+       }
+      },
+      "required": [
+       "value_state"
+      ]
+     },
+     "then": {
+      "properties": {
+       "value": {
+        "type": "null"
+       },
+       "si_value": {
+        "type": "null"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "inference": {
+        "type": "object"
+       }
+      },
+      "required": [
+       "inference"
+      ]
+     },
+     "then": {
+      "properties": {
+       "value": {
+        "not": {
+         "type": "null"
+        }
+       },
+       "method": {
+        "enum": [
+         "inferred",
+         "computed"
+        ]
+       }
+      },
+      "required": [
+       "value",
+       "method"
+      ]
+     }
+    }
+   ],
+   "properties": {
+    "value": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Value"
+    },
+    "unit": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Unit"
+    },
+    "si_value": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Si Value"
+    },
+    "source": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Source"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "also_in": {
+     "items": {
+      "$ref": "#/$defs/Source"
+     },
+     "title": "Also In",
+     "type": "array"
+    },
+    "confidence": {
+     "default": 0.5,
+     "maximum": 1.0,
+     "minimum": 0.0,
+     "title": "Confidence",
+     "type": "number"
+    },
+    "method": {
+     "$ref": "#/$defs/Method",
+     "default": "vector_text"
+    },
+    "status": {
+     "$ref": "#/$defs/Status",
+     "default": "borrador"
+    },
+    "reason": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Reason"
+    },
+    "signals": {
+     "additionalProperties": {
+      "type": "number"
+     },
+     "title": "Signals",
+     "type": "object"
+    },
+    "conflicts": {
+     "items": {
+      "$ref": "#/$defs/Conflict"
+     },
+     "title": "Conflicts",
+     "type": "array"
+    },
+    "value_state": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/ValueState"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "inference": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Inference"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    }
+   },
+   "title": "Pressure",
+   "type": "object"
+  },
+  "ProjectionReference": {
+   "enum": [
+    "axis",
+    "shell_od",
+    "tangent_line",
+    "head_apex"
+   ],
+   "title": "ProjectionReference",
+   "type": "string"
+  },
+  "ProjectionReferenceField": {
+   "additionalProperties": false,
+   "allOf": [
+    {
+     "if": {
+      "properties": {
+       "value_state": {
+        "const": "VALUE"
+       }
+      },
+      "required": [
+       "value_state"
+      ]
+     },
+     "then": {
+      "properties": {
+       "value": {
+        "not": {
+         "type": "null"
+        }
+       }
+      },
+      "required": [
+       "value"
+      ]
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "value_state": {
+        "enum": [
+         "HOLD",
+         "TBD",
+         "NOT_APPLICABLE",
+         "NOT_OBSERVED"
+        ]
+       }
+      },
+      "required": [
+       "value_state"
+      ]
+     },
+     "then": {
+      "properties": {
+       "value": {
+        "type": "null"
+       },
+       "si_value": {
+        "type": "null"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "inference": {
+        "type": "object"
+       }
+      },
+      "required": [
+       "inference"
+      ]
+     },
+     "then": {
+      "properties": {
+       "value": {
+        "not": {
+         "type": "null"
+        }
+       },
+       "method": {
+        "enum": [
+         "inferred",
+         "computed"
+        ]
+       }
+      },
+      "required": [
+       "value",
+       "method"
+      ]
+     }
+    }
+   ],
+   "properties": {
+    "value": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/ProjectionReference"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "unit": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Unit"
+    },
+    "si_value": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Si Value"
+    },
+    "source": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Source"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "also_in": {
+     "items": {
+      "$ref": "#/$defs/Source"
+     },
+     "title": "Also In",
+     "type": "array"
+    },
+    "confidence": {
+     "default": 0.5,
+     "maximum": 1.0,
+     "minimum": 0.0,
+     "title": "Confidence",
+     "type": "number"
+    },
+    "method": {
+     "$ref": "#/$defs/Method",
+     "default": "vector_text"
+    },
+    "status": {
+     "$ref": "#/$defs/Status",
+     "default": "borrador"
+    },
+    "reason": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Reason"
+    },
+    "signals": {
+     "additionalProperties": {
+      "type": "number"
+     },
+     "title": "Signals",
+     "type": "object"
+    },
+    "conflicts": {
+     "items": {
+      "$ref": "#/$defs/Conflict"
+     },
+     "title": "Conflicts",
+     "type": "array"
+    },
+    "value_state": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/ValueState"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "inference": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Inference"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    }
+   },
+   "title": "ProjectionReferenceField",
+   "type": "object"
+  },
+  "Quantity": {
+   "additionalProperties": false,
+   "allOf": [
+    {
+     "if": {
+      "properties": {
+       "value_state": {
+        "const": "VALUE"
+       }
+      },
+      "required": [
+       "value_state"
+      ]
+     },
+     "then": {
+      "properties": {
+       "value": {
+        "not": {
+         "type": "null"
+        }
+       }
+      },
+      "required": [
+       "value"
+      ]
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "value_state": {
+        "enum": [
+         "HOLD",
+         "TBD",
+         "NOT_APPLICABLE",
+         "NOT_OBSERVED"
+        ]
+       }
+      },
+      "required": [
+       "value_state"
+      ]
+     },
+     "then": {
+      "properties": {
+       "value": {
+        "type": "null"
+       },
+       "si_value": {
+        "type": "null"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "inference": {
+        "type": "object"
+       }
+      },
+      "required": [
+       "inference"
+      ]
+     },
+     "then": {
+      "properties": {
+       "value": {
+        "not": {
+         "type": "null"
+        }
+       },
+       "method": {
+        "enum": [
+         "inferred",
+         "computed"
+        ]
+       }
+      },
+      "required": [
+       "value",
+       "method"
+      ]
+     }
+    }
+   ],
+   "properties": {
+    "value": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Value"
+    },
+    "unit": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Unit"
+    },
+    "si_value": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Si Value"
+    },
+    "source": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Source"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "also_in": {
+     "items": {
+      "$ref": "#/$defs/Source"
+     },
+     "title": "Also In",
+     "type": "array"
+    },
+    "confidence": {
+     "default": 0.5,
+     "maximum": 1.0,
+     "minimum": 0.0,
+     "title": "Confidence",
+     "type": "number"
+    },
+    "method": {
+     "$ref": "#/$defs/Method",
+     "default": "vector_text"
+    },
+    "status": {
+     "$ref": "#/$defs/Status",
+     "default": "borrador"
+    },
+    "reason": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Reason"
+    },
+    "signals": {
+     "additionalProperties": {
+      "type": "number"
+     },
+     "title": "Signals",
+     "type": "object"
+    },
+    "conflicts": {
+     "items": {
+      "$ref": "#/$defs/Conflict"
+     },
+     "title": "Conflicts",
+     "type": "array"
+    },
+    "value_state": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/ValueState"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "inference": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Inference"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    }
+   },
+   "title": "Quantity",
+   "type": "object"
+  },
+  "Ratio": {
+   "additionalProperties": false,
+   "allOf": [
+    {
+     "if": {
+      "properties": {
+       "value_state": {
+        "const": "VALUE"
+       }
+      },
+      "required": [
+       "value_state"
+      ]
+     },
+     "then": {
+      "properties": {
+       "value": {
+        "not": {
+         "type": "null"
+        }
+       }
+      },
+      "required": [
+       "value"
+      ]
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "value_state": {
+        "enum": [
+         "HOLD",
+         "TBD",
+         "NOT_APPLICABLE",
+         "NOT_OBSERVED"
+        ]
+       }
+      },
+      "required": [
+       "value_state"
+      ]
+     },
+     "then": {
+      "properties": {
+       "value": {
+        "type": "null"
+       },
+       "si_value": {
+        "type": "null"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "inference": {
+        "type": "object"
+       }
+      },
+      "required": [
+       "inference"
+      ]
+     },
+     "then": {
+      "properties": {
+       "value": {
+        "not": {
+         "type": "null"
+        }
+       },
+       "method": {
+        "enum": [
+         "inferred",
+         "computed"
+        ]
+       }
+      },
+      "required": [
+       "value",
+       "method"
+      ]
+     }
+    }
+   ],
+   "properties": {
+    "value": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Value"
+    },
+    "unit": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Unit"
+    },
+    "si_value": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Si Value"
+    },
+    "source": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Source"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "also_in": {
+     "items": {
+      "$ref": "#/$defs/Source"
+     },
+     "title": "Also In",
+     "type": "array"
+    },
+    "confidence": {
+     "default": 0.5,
+     "maximum": 1.0,
+     "minimum": 0.0,
+     "title": "Confidence",
+     "type": "number"
+    },
+    "method": {
+     "$ref": "#/$defs/Method",
+     "default": "vector_text"
+    },
+    "status": {
+     "$ref": "#/$defs/Status",
+     "default": "borrador"
+    },
+    "reason": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Reason"
+    },
+    "signals": {
+     "additionalProperties": {
+      "type": "number"
+     },
+     "title": "Signals",
+     "type": "object"
+    },
+    "conflicts": {
+     "items": {
+      "$ref": "#/$defs/Conflict"
+     },
+     "title": "Conflicts",
+     "type": "array"
+    },
+    "value_state": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/ValueState"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "inference": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Inference"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    }
+   },
+   "title": "Ratio",
+   "type": "object"
+  },
+  "RefType": {
+   "enum": [
+    "SPAN",
+    "TABLE_CELL",
+    "REGION",
+    "TILE"
+   ],
+   "title": "RefType",
+   "type": "string"
+  },
+  "RevisionInfo": {
+   "additionalProperties": false,
+   "description": "Datos administrativos: no son cambios de ingeniería.",
+   "properties": {
+    "letter": {
+     "$ref": "#/$defs/Text"
+    },
+    "date": {
+     "$ref": "#/$defs/Text"
+    },
+    "description": {
+     "$ref": "#/$defs/Text"
+    },
+    "drawing_number": {
+     "$ref": "#/$defs/Text"
+    },
+    "purchase_order": {
+     "$ref": "#/$defs/Text"
+    },
+    "drawn_by": {
+     "$ref": "#/$defs/Text"
+    },
+    "checked_by": {
+     "$ref": "#/$defs/Text"
+    },
+    "approved_by": {
+     "$ref": "#/$defs/Text"
+    },
+    "notes": {
+     "items": {
+      "$ref": "#/$defs/Text"
+     },
+     "title": "Notes",
+     "type": "array"
+    }
+   },
+   "title": "RevisionInfo",
+   "type": "object"
+  },
+  "Saddles": {
+   "additionalProperties": false,
+   "properties": {
+    "count": {
+     "$ref": "#/$defs/Integer"
+    },
+    "positions": {
+     "items": {
+      "$ref": "#/$defs/Length"
+     },
+     "title": "Positions",
+     "type": "array"
+    },
+    "axis_height": {
+     "$ref": "#/$defs/Length"
+    },
+    "width": {
+     "$ref": "#/$defs/Length"
+    },
+    "base_length": {
+     "$ref": "#/$defs/Length"
+    },
+    "contact_angle": {
+     "$ref": "#/$defs/Angle"
+    }
+   },
+   "title": "Saddles",
+   "type": "object"
+  },
+  "Shell": {
+   "additionalProperties": false,
+   "properties": {
+    "inside_diameter": {
+     "$ref": "#/$defs/Length"
+    },
+    "outside_diameter": {
+     "$ref": "#/$defs/Length"
+    },
+    "thickness": {
+     "$ref": "#/$defs/Length"
+    },
+    "tangent_length": {
+     "$ref": "#/$defs/Length"
+    },
+    "sections": {
+     "items": {
+      "$ref": "#/$defs/ShellSection"
+     },
+     "title": "Sections",
+     "type": "array"
+    }
+   },
+   "title": "Shell",
+   "type": "object"
+  },
+  "ShellSection": {
+   "additionalProperties": false,
+   "description": "Tramo de envolvente (columnas con cambios de diámetro). De abajo arriba.",
+   "properties": {
+    "kind": {
+     "$ref": "#/$defs/Text"
+    },
+    "inside_diameter": {
+     "$ref": "#/$defs/Length"
+    },
+    "inside_diameter_top": {
+     "$ref": "#/$defs/Length"
+    },
+    "thickness": {
+     "$ref": "#/$defs/Length"
+    },
+    "length": {
+     "$ref": "#/$defs/Length"
+    }
+   },
+   "title": "ShellSection",
+   "type": "object"
+  },
+  "Skirt": {
+   "additionalProperties": false,
+   "properties": {
+    "height": {
+     "$ref": "#/$defs/Length"
+    },
+    "outside_diameter": {
+     "$ref": "#/$defs/Length"
+    },
+    "thickness": {
+     "$ref": "#/$defs/Length"
+    },
+    "base_ring_od": {
+     "$ref": "#/$defs/Length"
+    },
+    "base_ring_id": {
+     "$ref": "#/$defs/Length"
+    },
+    "base_ring_thickness": {
+     "$ref": "#/$defs/Length"
+    },
+    "bolt_circle": {
+     "$ref": "#/$defs/Length"
+    },
+    "bolt_count": {
+     "$ref": "#/$defs/Integer"
+    },
+    "bolt_size": {
+     "$ref": "#/$defs/Text"
+    }
+   },
+   "title": "Skirt",
+   "type": "object"
+  },
+  "Source": {
+   "properties": {
+    "doc": {
+     "title": "Doc",
+     "type": "string"
+    },
+    "doc_type": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/DocType"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "rev": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Rev"
+    },
+    "page": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Page"
+    },
+    "boxes": {
+     "items": {
+      "$ref": "#/$defs/Box"
+     },
+     "title": "Boxes",
+     "type": "array"
+    },
+    "word_ids": {
+     "items": {
+      "type": "integer"
+     },
+     "title": "Word Ids",
+     "type": "array"
+    },
+    "text": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Text"
+    },
+    "refs": {
+     "items": {
+      "$ref": "#/$defs/EvidenceRef"
+     },
+     "title": "Refs",
+     "type": "array"
+    }
+   },
+   "required": [
+    "doc"
+   ],
+   "title": "Source",
+   "type": "object"
+  },
+  "Status": {
+   "enum": [
+    "borrador",
+    "validado",
+    "corregido"
+   ],
+   "title": "Status",
+   "type": "string"
+  },
+  "Support": {
+   "additionalProperties": false,
+   "properties": {
+    "type": {
+     "$ref": "#/$defs/SupportTypeField"
+    },
+    "skirt": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Skirt"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "saddles": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Saddles"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "legs": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Legs"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    }
+   },
+   "title": "Support",
+   "type": "object"
+  },
+  "SupportType": {
+   "enum": [
+    "skirt",
+    "saddles",
+    "legs",
+    "lugs",
+    "flat_bottom",
+    "baseplate",
+    "none"
+   ],
+   "title": "SupportType",
+   "type": "string"
+  },
+  "SupportTypeField": {
+   "additionalProperties": false,
+   "allOf": [
+    {
+     "if": {
+      "properties": {
+       "value_state": {
+        "const": "VALUE"
+       }
+      },
+      "required": [
+       "value_state"
+      ]
+     },
+     "then": {
+      "properties": {
+       "value": {
+        "not": {
+         "type": "null"
+        }
+       }
+      },
+      "required": [
+       "value"
+      ]
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "value_state": {
+        "enum": [
+         "HOLD",
+         "TBD",
+         "NOT_APPLICABLE",
+         "NOT_OBSERVED"
+        ]
+       }
+      },
+      "required": [
+       "value_state"
+      ]
+     },
+     "then": {
+      "properties": {
+       "value": {
+        "type": "null"
+       },
+       "si_value": {
+        "type": "null"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "inference": {
+        "type": "object"
+       }
+      },
+      "required": [
+       "inference"
+      ]
+     },
+     "then": {
+      "properties": {
+       "value": {
+        "not": {
+         "type": "null"
+        }
+       },
+       "method": {
+        "enum": [
+         "inferred",
+         "computed"
+        ]
+       }
+      },
+      "required": [
+       "value",
+       "method"
+      ]
+     }
+    }
+   ],
+   "properties": {
+    "value": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/SupportType"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "unit": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Unit"
+    },
+    "si_value": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Si Value"
+    },
+    "source": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Source"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "also_in": {
+     "items": {
+      "$ref": "#/$defs/Source"
+     },
+     "title": "Also In",
+     "type": "array"
+    },
+    "confidence": {
+     "default": 0.5,
+     "maximum": 1.0,
+     "minimum": 0.0,
+     "title": "Confidence",
+     "type": "number"
+    },
+    "method": {
+     "$ref": "#/$defs/Method",
+     "default": "vector_text"
+    },
+    "status": {
+     "$ref": "#/$defs/Status",
+     "default": "borrador"
+    },
+    "reason": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Reason"
+    },
+    "signals": {
+     "additionalProperties": {
+      "type": "number"
+     },
+     "title": "Signals",
+     "type": "object"
+    },
+    "conflicts": {
+     "items": {
+      "$ref": "#/$defs/Conflict"
+     },
+     "title": "Conflicts",
+     "type": "array"
+    },
+    "value_state": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/ValueState"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "inference": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Inference"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    }
+   },
+   "title": "SupportTypeField",
+   "type": "object"
+  },
+  "Temperature": {
+   "additionalProperties": false,
+   "allOf": [
+    {
+     "if": {
+      "properties": {
+       "value_state": {
+        "const": "VALUE"
+       }
+      },
+      "required": [
+       "value_state"
+      ]
+     },
+     "then": {
+      "properties": {
+       "value": {
+        "not": {
+         "type": "null"
+        }
+       }
+      },
+      "required": [
+       "value"
+      ]
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "value_state": {
+        "enum": [
+         "HOLD",
+         "TBD",
+         "NOT_APPLICABLE",
+         "NOT_OBSERVED"
+        ]
+       }
+      },
+      "required": [
+       "value_state"
+      ]
+     },
+     "then": {
+      "properties": {
+       "value": {
+        "type": "null"
+       },
+       "si_value": {
+        "type": "null"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "inference": {
+        "type": "object"
+       }
+      },
+      "required": [
+       "inference"
+      ]
+     },
+     "then": {
+      "properties": {
+       "value": {
+        "not": {
+         "type": "null"
+        }
+       },
+       "method": {
+        "enum": [
+         "inferred",
+         "computed"
+        ]
+       }
+      },
+      "required": [
+       "value",
+       "method"
+      ]
+     }
+    }
+   ],
+   "properties": {
+    "value": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Value"
+    },
+    "unit": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Unit"
+    },
+    "si_value": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Si Value"
+    },
+    "source": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Source"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "also_in": {
+     "items": {
+      "$ref": "#/$defs/Source"
+     },
+     "title": "Also In",
+     "type": "array"
+    },
+    "confidence": {
+     "default": 0.5,
+     "maximum": 1.0,
+     "minimum": 0.0,
+     "title": "Confidence",
+     "type": "number"
+    },
+    "method": {
+     "$ref": "#/$defs/Method",
+     "default": "vector_text"
+    },
+    "status": {
+     "$ref": "#/$defs/Status",
+     "default": "borrador"
+    },
+    "reason": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Reason"
+    },
+    "signals": {
+     "additionalProperties": {
+      "type": "number"
+     },
+     "title": "Signals",
+     "type": "object"
+    },
+    "conflicts": {
+     "items": {
+      "$ref": "#/$defs/Conflict"
+     },
+     "title": "Conflicts",
+     "type": "array"
+    },
+    "value_state": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/ValueState"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "inference": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Inference"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    }
+   },
+   "title": "Temperature",
+   "type": "object"
+  },
+  "Text": {
+   "additionalProperties": false,
+   "allOf": [
+    {
+     "if": {
+      "properties": {
+       "value_state": {
+        "const": "VALUE"
+       }
+      },
+      "required": [
+       "value_state"
+      ]
+     },
+     "then": {
+      "properties": {
+       "value": {
+        "not": {
+         "type": "null"
+        }
+       }
+      },
+      "required": [
+       "value"
+      ]
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "value_state": {
+        "enum": [
+         "HOLD",
+         "TBD",
+         "NOT_APPLICABLE",
+         "NOT_OBSERVED"
+        ]
+       }
+      },
+      "required": [
+       "value_state"
+      ]
+     },
+     "then": {
+      "properties": {
+       "value": {
+        "type": "null"
+       },
+       "si_value": {
+        "type": "null"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "inference": {
+        "type": "object"
+       }
+      },
+      "required": [
+       "inference"
+      ]
+     },
+     "then": {
+      "properties": {
+       "value": {
+        "not": {
+         "type": "null"
+        }
+       },
+       "method": {
+        "enum": [
+         "inferred",
+         "computed"
+        ]
+       }
+      },
+      "required": [
+       "value",
+       "method"
+      ]
+     }
+    }
+   ],
+   "properties": {
+    "value": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Value"
+    },
+    "unit": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Unit"
+    },
+    "si_value": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Si Value"
+    },
+    "source": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Source"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "also_in": {
+     "items": {
+      "$ref": "#/$defs/Source"
+     },
+     "title": "Also In",
+     "type": "array"
+    },
+    "confidence": {
+     "default": 0.5,
+     "maximum": 1.0,
+     "minimum": 0.0,
+     "title": "Confidence",
+     "type": "number"
+    },
+    "method": {
+     "$ref": "#/$defs/Method",
+     "default": "vector_text"
+    },
+    "status": {
+     "$ref": "#/$defs/Status",
+     "default": "borrador"
+    },
+    "reason": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Reason"
+    },
+    "signals": {
+     "additionalProperties": {
+      "type": "number"
+     },
+     "title": "Signals",
+     "type": "object"
+    },
+    "conflicts": {
+     "items": {
+      "$ref": "#/$defs/Conflict"
+     },
+     "title": "Conflicts",
+     "type": "array"
+    },
+    "value_state": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/ValueState"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "inference": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Inference"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    }
+   },
+   "title": "Text",
+   "type": "object"
+  },
+  "ValueState": {
+   "description": "Estado de lo leído en el documento.",
+   "enum": [
+    "VALUE",
+    "HOLD",
+    "TBD",
+    "NOT_APPLICABLE",
+    "NOT_OBSERVED"
+   ],
+   "title": "ValueState",
+   "type": "string"
+  },
+  "Volume": {
+   "additionalProperties": false,
+   "allOf": [
+    {
+     "if": {
+      "properties": {
+       "value_state": {
+        "const": "VALUE"
+       }
+      },
+      "required": [
+       "value_state"
+      ]
+     },
+     "then": {
+      "properties": {
+       "value": {
+        "not": {
+         "type": "null"
+        }
+       }
+      },
+      "required": [
+       "value"
+      ]
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "value_state": {
+        "enum": [
+         "HOLD",
+         "TBD",
+         "NOT_APPLICABLE",
+         "NOT_OBSERVED"
+        ]
+       }
+      },
+      "required": [
+       "value_state"
+      ]
+     },
+     "then": {
+      "properties": {
+       "value": {
+        "type": "null"
+       },
+       "si_value": {
+        "type": "null"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "inference": {
+        "type": "object"
+       }
+      },
+      "required": [
+       "inference"
+      ]
+     },
+     "then": {
+      "properties": {
+       "value": {
+        "not": {
+         "type": "null"
+        }
+       },
+       "method": {
+        "enum": [
+         "inferred",
+         "computed"
+        ]
+       }
+      },
+      "required": [
+       "value",
+       "method"
+      ]
+     }
+    }
+   ],
+   "properties": {
+    "value": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Value"
+    },
+    "unit": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Unit"
+    },
+    "si_value": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Si Value"
+    },
+    "source": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Source"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "also_in": {
+     "items": {
+      "$ref": "#/$defs/Source"
+     },
+     "title": "Also In",
+     "type": "array"
+    },
+    "confidence": {
+     "default": 0.5,
+     "maximum": 1.0,
+     "minimum": 0.0,
+     "title": "Confidence",
+     "type": "number"
+    },
+    "method": {
+     "$ref": "#/$defs/Method",
+     "default": "vector_text"
+    },
+    "status": {
+     "$ref": "#/$defs/Status",
+     "default": "borrador"
+    },
+    "reason": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Reason"
+    },
+    "signals": {
+     "additionalProperties": {
+      "type": "number"
+     },
+     "title": "Signals",
+     "type": "object"
+    },
+    "conflicts": {
+     "items": {
+      "$ref": "#/$defs/Conflict"
+     },
+     "title": "Conflicts",
+     "type": "array"
+    },
+    "value_state": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/ValueState"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "inference": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Inference"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    }
+   },
+   "title": "Volume",
+   "type": "object"
+  },
+  "Weights": {
+   "additionalProperties": false,
+   "properties": {
+    "empty": {
+     "$ref": "#/$defs/Mass"
+    },
+    "operating": {
+     "$ref": "#/$defs/Mass"
+    },
+    "test": {
+     "$ref": "#/$defs/Mass"
+    },
+    "shipping": {
+     "$ref": "#/$defs/Mass"
+    }
+   },
+   "title": "Weights",
+   "type": "object"
+  }
+ },
+ "additionalProperties": false,
+ "properties": {
+  "schema_version": {
+   "const": "1.1.0",
+   "default": "1.1.0",
+   "title": "Schema Version",
+   "type": "string"
+  },
+  "tag": {
+   "$ref": "#/$defs/Text"
+  },
+  "rev": {
+   "title": "Rev",
+   "type": "string"
+  },
+  "equipment_type": {
+   "$ref": "#/$defs/EquipmentTypeField"
+  },
+  "title": {
+   "$ref": "#/$defs/Text"
+  },
+  "project": {
+   "$ref": "#/$defs/Text"
+  },
+  "documents": {
+   "items": {
+    "$ref": "#/$defs/DocumentRef"
+   },
+   "title": "Documents",
+   "type": "array"
+  },
+  "revision": {
+   "$ref": "#/$defs/RevisionInfo"
+  },
+  "conventions": {
+   "$ref": "#/$defs/Conventions"
+  },
+  "shell": {
+   "$ref": "#/$defs/Shell"
+  },
+  "bottom_head": {
+   "$ref": "#/$defs/Head"
+  },
+  "top_head": {
+   "$ref": "#/$defs/Head"
+  },
+  "support": {
+   "$ref": "#/$defs/Support"
+  },
+  "package": {
+   "anyOf": [
+    {
+     "$ref": "#/$defs/Package"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "default": null
+  },
+  "nozzles": {
+   "items": {
+    "$ref": "#/$defs/Nozzle"
+   },
+   "title": "Nozzles",
+   "type": "array"
+  },
+  "weights": {
+   "$ref": "#/$defs/Weights"
+  },
+  "cog": {
+   "$ref": "#/$defs/CenterOfGravity"
+  },
+  "design": {
+   "$ref": "#/$defs/Design"
+  },
+  "platforms": {
+   "items": {
+    "$ref": "#/$defs/Platform"
+   },
+   "title": "Platforms",
+   "type": "array"
+  },
+  "extraction": {
+   "$ref": "#/$defs/ExtractionMeta"
+  }
+ },
+ "required": [
+  "schema_version",
+  "tag",
+  "rev",
+  "equipment_type"
+ ],
+ "title": "EquipmentModel",
+ "type": "object"
+}

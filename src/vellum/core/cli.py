@@ -7,6 +7,7 @@
     python -m vellum ifc …         fases 04–06 encadenadas hasta ifc_models (vellum.core.orquestador.ifc.cli)
     python -m vellum revision …    fase 06: diff entre revisiones (vellum.fase06_revision.cli)
     python -m vellum datum …       fase 06: Datum, el asistente (vellum.fase06_revision.datum.cli)
+    python -m vellum ficheros …    JSON e IFC en disco, sin almacén (vellum.core.orquestador.ficheros.cli)
 """
 
 from __future__ import annotations
@@ -22,6 +23,8 @@ GRUPOS = {
     "ifc": ("vellum.core.orquestador.ifc.cli", "fases 04–06: JSON definitivo → IFC validado y publicado (ifc_models)"),
     "revision": ("vellum.fase06_revision.cli", "fase 06: diff entre revisiones, IFC↔IFC y resumen de impacto"),
     "datum": ("vellum.fase06_revision.datum.cli", "fase 06: Datum, el asistente (catálogo y preguntas)"),
+    "ficheros": ("vellum.core.orquestador.ficheros.cli",
+                 "JSON e IFC en disco, sin almacén: muestras, IFC, G08–G11, faults, esquemas e inferencia"),
 }
 
 

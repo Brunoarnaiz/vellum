@@ -1,0 +1,463 @@
+{
+ "$defs": {
+  "Arbitration": {
+   "description": "Varias lecturas del mismo campo: cuál deja el modelo coherente.",
+   "properties": {
+    "path": {
+     "title": "Path",
+     "type": "string"
+    },
+    "candidates": {
+     "items": {
+      "$ref": "#/$defs/Candidate"
+     },
+     "title": "Candidates",
+     "type": "array"
+    },
+    "winner": {
+     "default": null,
+     "title": "Winner"
+    },
+    "decidable": {
+     "default": false,
+     "title": "Decidable",
+     "type": "boolean"
+    },
+    "explanation": {
+     "default": "",
+     "title": "Explanation",
+     "type": "string"
+    }
+   },
+   "required": [
+    "path",
+    "candidates"
+   ],
+   "title": "Arbitration",
+   "type": "object"
+  },
+  "Candidate": {
+   "properties": {
+    "value": {
+     "title": "Value"
+    },
+    "source": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Source"
+    },
+    "failed_checks": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Failed Checks",
+     "type": "array"
+    }
+   },
+   "required": [
+    "value"
+   ],
+   "title": "Candidate",
+   "type": "object"
+  },
+  "CheckItem": {
+   "properties": {
+    "rule_id": {
+     "title": "Rule Id",
+     "type": "string"
+    },
+    "ok": {
+     "title": "Ok",
+     "type": "boolean"
+    },
+    "fields": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Fields",
+     "type": "array"
+    },
+    "message": {
+     "title": "Message",
+     "type": "string"
+    },
+    "scope": {
+     "title": "Scope",
+     "type": "string"
+    },
+    "severity": {
+     "title": "Severity",
+     "type": "string"
+    },
+    "source": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Source"
+    },
+    "expected": {
+     "default": null,
+     "title": "Expected"
+    },
+    "actual": {
+     "default": null,
+     "title": "Actual"
+    },
+    "hypothesis": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Hypothesis"
+    }
+   },
+   "required": [
+    "rule_id",
+    "ok",
+    "fields",
+    "message",
+    "scope",
+    "severity"
+   ],
+   "title": "CheckItem",
+   "type": "object"
+  },
+  "DerivedItem": {
+   "properties": {
+    "key": {
+     "title": "Key",
+     "type": "string"
+    },
+    "value": {
+     "default": null,
+     "title": "Value"
+    },
+    "unit": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Unit"
+    },
+    "grade": {
+     "title": "Grade",
+     "type": "string"
+    },
+    "rule_id": {
+     "title": "Rule Id",
+     "type": "string"
+    },
+    "scope": {
+     "title": "Scope",
+     "type": "string"
+    },
+    "source": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Source"
+    },
+    "inputs": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Inputs",
+     "type": "array"
+    },
+    "explanation": {
+     "default": "",
+     "title": "Explanation",
+     "type": "string"
+    }
+   },
+   "required": [
+    "key",
+    "grade",
+    "rule_id",
+    "scope"
+   ],
+   "title": "DerivedItem",
+   "type": "object"
+  },
+  "Diagnosis": {
+   "description": "Conjunto mínimo de lecturas que, si estuvieran mal, explicarían todas las incoherencias.",
+   "properties": {
+    "fields": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Fields",
+     "type": "array"
+    },
+    "probability": {
+     "title": "Probability",
+     "type": "number"
+    },
+    "explains": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Explains",
+     "type": "array"
+    }
+   },
+   "required": [
+    "fields",
+    "probability",
+    "explains"
+   ],
+   "title": "Diagnosis",
+   "type": "object"
+  },
+  "FilledField": {
+   "properties": {
+    "path": {
+     "title": "Path",
+     "type": "string"
+    },
+    "value": {
+     "title": "Value"
+    },
+    "unit": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Unit"
+    },
+    "grade": {
+     "title": "Grade",
+     "type": "string"
+    },
+    "rule_id": {
+     "title": "Rule Id",
+     "type": "string"
+    },
+    "scope": {
+     "title": "Scope",
+     "type": "string"
+    },
+    "source": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Source"
+    },
+    "inputs": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Inputs",
+     "type": "array"
+    },
+    "explanation": {
+     "default": "",
+     "title": "Explanation",
+     "type": "string"
+    },
+    "confidence": {
+     "title": "Confidence",
+     "type": "number"
+    },
+    "p05": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "P05"
+    },
+    "p95": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "P95"
+    },
+    "alternatives": {
+     "additionalProperties": {
+      "type": "number"
+     },
+     "title": "Alternatives",
+     "type": "object"
+    }
+   },
+   "required": [
+    "path",
+    "value",
+    "grade",
+    "rule_id",
+    "scope",
+    "confidence"
+   ],
+   "title": "FilledField",
+   "type": "object"
+  },
+  "Question": {
+   "properties": {
+    "path": {
+     "title": "Path",
+     "type": "string"
+    },
+    "prompt": {
+     "title": "Prompt",
+     "type": "string"
+    },
+    "where": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Where"
+    },
+    "closes": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Closes",
+     "type": "array"
+    }
+   },
+   "required": [
+    "path",
+    "prompt"
+   ],
+   "title": "Question",
+   "type": "object"
+  }
+ },
+ "properties": {
+  "tag": {
+   "title": "Tag",
+   "type": "string"
+  },
+  "rev": {
+   "title": "Rev",
+   "type": "string"
+  },
+  "filled": {
+   "items": {
+    "$ref": "#/$defs/FilledField"
+   },
+   "title": "Filled",
+   "type": "array"
+  },
+  "derived": {
+   "items": {
+    "$ref": "#/$defs/DerivedItem"
+   },
+   "title": "Derived",
+   "type": "array"
+  },
+  "checks": {
+   "items": {
+    "$ref": "#/$defs/CheckItem"
+   },
+   "title": "Checks",
+   "type": "array"
+  },
+  "arbitrations": {
+   "items": {
+    "$ref": "#/$defs/Arbitration"
+   },
+   "title": "Arbitrations",
+   "type": "array"
+  },
+  "diagnoses": {
+   "items": {
+    "$ref": "#/$defs/Diagnosis"
+   },
+   "title": "Diagnoses",
+   "type": "array"
+  },
+  "decidable": {
+   "default": true,
+   "title": "Decidable",
+   "type": "boolean"
+  },
+  "question": {
+   "anyOf": [
+    {
+     "$ref": "#/$defs/Question"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "default": null
+  },
+  "extracted_rules": {
+   "items": {
+    "additionalProperties": true,
+    "type": "object"
+   },
+   "title": "Extracted Rules",
+   "type": "array"
+  },
+  "kpis": {
+   "additionalProperties": true,
+   "title": "Kpis",
+   "type": "object"
+  }
+ },
+ "required": [
+  "tag",
+  "rev"
+ ],
+ "title": "InferenceReport",
+ "type": "object"
+}
