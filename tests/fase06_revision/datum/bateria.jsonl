@@ -1,0 +1,60 @@
+{"pregunta": "¿Cuál es la presión de diseño de 30V07 rev 2?", "estado": "RESUELTO", "conceptos": ["DESIGN_DATA.design_pressure"], "tag": "30V07", "rev": 2}
+{"pregunta": "design pressure 30V07 rev2", "estado": "RESUELTO", "conceptos": ["DESIGN_DATA.design_pressure"], "tag": "30V07", "rev": 2}
+{"pregunta": "¿A qué presión lo prueban? 30V07 rev 2", "estado": "RESUELTO", "conceptos": ["DESIGN_DATA.test_pressure"], "tag": "30V07", "rev": 2}
+{"pregunta": "presión de operación del 31V07 rev 1", "estado": "RESUELTO", "conceptos": ["DESIGN_DATA.operating_pressure"], "tag": "31V07", "rev": 1}
+{"pregunta": "presión de servicio de 30V07 rev 2", "estado": "RESUELTO", "conceptos": ["DESIGN_DATA.operating_pressure"], "tag": "30V07", "rev": 2}
+{"pregunta": "¿Cuál es la MAWP de KX-C-0001 rev 2?", "estado": "RESUELTO", "conceptos": ["DESIGN_DATA.mawp"], "tag": "KX-C-0001", "rev": 2}
+{"pregunta": "presión máxima admisible de trabajo de 30V07 rev 1", "estado": "RESUELTO", "conceptos": ["DESIGN_DATA.mawp"], "tag": "30V07", "rev": 1}
+{"pregunta": "presión de 30V07 rev 2", "estado": "VARIOS", "conceptos": ["DESIGN_DATA.design_pressure", "DESIGN_DATA.operating_pressure", "DESIGN_DATA.test_pressure", "DESIGN_DATA.mawp"], "tag": "30V07", "rev": 2}
+{"pregunta": "temperatura de diseño de KX-C-0003 rev 1", "estado": "RESUELTO", "conceptos": ["DESIGN_DATA.design_temperature"], "tag": "KX-C-0003", "rev": 1}
+{"pregunta": "temperatura mínima de diseño 30-V-07 rev 2", "estado": "RESUELTO", "conceptos": ["DESIGN_DATA.min_design_temperature"], "tag": "30V07", "rev": 2}
+{"pregunta": "MDMT de KW-C-0001 rev 1", "estado": "RESUELTO", "conceptos": ["DESIGN_DATA.min_design_temperature"], "tag": "KW-C-0001", "rev": 1}
+{"pregunta": "temperaturas de 47T05 rev 1", "estado": "VARIOS", "conceptos": ["DESIGN_DATA.design_temperature", "DESIGN_DATA.operating_temperature", "DESIGN_DATA.min_design_temperature"], "tag": "47T05", "rev": 1}
+{"pregunta": "sobreespesor de corrosión de KU-V-110 rev 2", "estado": "RESUELTO", "conceptos": ["DESIGN_DATA.corrosion_allowance"], "tag": "KU-V-110", "rev": 2}
+{"pregunta": "código de diseño de KX-V-0016 rev 1", "estado": "RESUELTO", "conceptos": ["DESIGN_DATA.code"], "tag": "KX-V-0016", "rev": 1}
+{"pregunta": "¿Cuánto pesa vacío el 30V07 rev 2?", "estado": "RESUELTO", "conceptos": ["WEIGHT.empty"], "tag": "30V07", "rev": 2}
+{"pregunta": "¿cuánto pesa lleno de agua el 30V07 rev2?", "estado": "RESUELTO", "conceptos": ["WEIGHT.test"], "tag": "30V07", "rev": 2}
+{"pregunta": "peso de izado de KX-C-0008 rev 2", "estado": "RESUELTO", "conceptos": ["WEIGHT.lifting"], "tag": "KX-C-0008", "rev": 2}
+{"pregunta": "¿Cuánto pesa el 31V07 rev 1?", "estado": "VARIOS", "conceptos": ["WEIGHT.empty", "WEIGHT.operating", "WEIGHT.test", "WEIGHT.lifting"], "tag": "31V07", "rev": 1}
+{"pregunta": "espesor de la carcasa de KX-C-0001 rev 1", "estado": "RESUELTO", "conceptos": ["SHELL.thickness"], "tag": "KX-C-0001", "rev": 1}
+{"pregunta": "¿qué grosor tiene la chapa del cuerpo de la 30V07 rev 2?", "estado": "RESUELTO", "conceptos": ["SHELL.thickness"], "tag": "30V07", "rev": 2}
+{"pregunta": "diámetro interior de la virola de KX-C-0003 rev 2", "estado": "RESUELTO", "conceptos": ["SHELL.inner_diameter"], "tag": "KX-C-0003", "rev": 2}
+{"pregunta": "diámetro exterior de la carcasa de KX-C-0003 rev 2", "estado": ["AMBIGUO", "NO_ENCONTRADO"], "tag": "KX-C-0003", "rev": 2, "nota": "solo hay diámetro interior: no debe responder con él"}
+{"pregunta": "longitud entre tangentes de KX-C-0001 rev 1", "estado": "RESUELTO", "conceptos": ["SHELL.tangent_length"], "tag": "KX-C-0001", "rev": 1}
+{"pregunta": "espesor del fondo superior de KX-C-0001 rev 2", "estado": "RESUELTO", "conceptos": ["HEAD.thickness"], "entidades": ["TOP_HEAD"], "tag": "KX-C-0001", "rev": 2}
+{"pregunta": "espesor de los fondos de 30V07 rev 1", "estado": "VARIOS", "conceptos": ["HEAD.thickness"], "entidades": ["TOP_HEAD", "BOTTOM_HEAD"], "tag": "30V07", "rev": 1}
+{"pregunta": "tipo de fondo de 31V07 rev 2", "estado": "VARIOS", "conceptos": ["HEAD.kind"], "tag": "31V07", "rev": 2}
+{"pregunta": "espesor de 30V07 rev2", "estado": "AMBIGUO", "tag": "30V07", "rev": 2, "nota": "carcasa, fondo, soporte o boquilla"}
+{"pregunta": "espesor de la brida de la N2 de 30V07 rev 2", "estado": "RESUELTO", "conceptos": ["NOZZLE.flange_thickness"], "entidades": ["N2"], "tag": "30V07", "rev": 2}
+{"pregunta": "Nozzle N2 flange thickness 30V07 rev 2", "estado": "RESUELTO", "conceptos": ["NOZZLE.flange_thickness"], "entidades": ["N2"], "tag": "30V07", "rev": 2}
+{"pregunta": "espesor del cuello de la N3 de 30V07 rev 2", "estado": "RESUELTO", "conceptos": ["NOZZLE.neck_thickness"], "entidades": ["N3"], "tag": "30V07", "rev": 2}
+{"pregunta": "espesor de la N3 de 30V07 rev 2", "estado": "VARIOS", "conceptos": ["NOZZLE.neck_thickness", "NOZZLE.flange_thickness"], "entidades": ["N3"], "tag": "30V07", "rev": 2}
+{"pregunta": "¿de qué tamaño es la boquilla N3 de 30V07 rev 2?", "estado": "VARIOS", "conceptos": ["NOZZLE.dn", "NOZZLE.nps"], "entidades": ["N3"], "tag": "30V07", "rev": 2}
+{"pregunta": "DN de la N1 de KX-C-0001 rev 1", "estado": "RESUELTO", "conceptos": ["NOZZLE.dn"], "entidades": ["N1"], "tag": "KX-C-0001", "rev": 1}
+{"pregunta": "¿cuántas pulgadas tiene la N1 de KX-C-0001 rev 1?", "estado": "RESUELTO", "conceptos": ["NOZZLE.nps"], "entidades": ["N1"], "tag": "KX-C-0001", "rev": 1}
+{"pregunta": "diámetro de la N3 de 30V07 rev 2", "estado": "VARIOS", "conceptos": ["NOZZLE.flange_outer_diameter", "NOZZLE.neck_outer_diameter"], "entidades": ["N3"], "tag": "30V07", "rev": 2}
+{"pregunta": "rating de la N5 de 31V07 rev 2", "estado": "RESUELTO", "conceptos": ["NOZZLE.rating_class"], "entidades": ["N5"], "tag": "31V07", "rev": 2}
+{"pregunta": "tipo de cara de la brida de la M1 de 30V07 rev 1", "estado": "RESUELTO", "conceptos": ["NOZZLE.facing"], "entidades": ["M1"], "tag": "30V07", "rev": 1}
+{"pregunta": "tipo de brida de la N1 de 30V07 rev 2", "estado": "RESUELTO", "conceptos": ["NOZZLE.flange_type"], "entidades": ["N1"], "tag": "30V07", "rev": 2}
+{"pregunta": "orientación de la N3 de 30V07 rev 2", "estado": "RESUELTO", "conceptos": ["NOZZLE.theta"], "entidades": ["N3"], "tag": "30V07", "rev": 2}
+{"pregunta": "¿a qué altura está la N5 de 30V07 rev 2?", "estado": "RESUELTO", "conceptos": ["NOZZLE.s"], "entidades": ["N5"], "tag": "30V07", "rev": 2}
+{"pregunta": "¿dónde está la N2 de 30V07 rev 1?", "estado": "VARIOS", "conceptos": ["NOZZLE.s", "NOZZLE.theta"], "entidades": ["N2"], "tag": "30V07", "rev": 1}
+{"pregunta": "proyección de la N1 de KX-C-0003 rev 2", "estado": "RESUELTO", "conceptos": ["NOZZLE.face_distance"], "entidades": ["N1"], "tag": "KX-C-0003", "rev": 2}
+{"pregunta": "servicio de la N3 de 30V07 rev 2", "estado": "RESUELTO", "conceptos": ["NOZZLE.service"], "entidades": ["N3"], "tag": "30V07", "rev": 2}
+{"pregunta": "schedule de la N1 de 31V07 rev 1", "estado": "RESUELTO", "conceptos": ["NOZZLE.schedule"], "entidades": ["N1"], "tag": "31V07", "rev": 1}
+{"pregunta": "orientación de la N7 de 30V07 rev 2", "estado": "NO_ENCONTRADO", "tag": "30V07", "rev": 2, "nota": "la N7 no existe: no debe responder con otra boquilla"}
+{"pregunta": "boquilla 3 de 30V07 rev 2", "estado": "AMBIGUO", "tag": "30V07", "rev": 2, "nota": "N3 o N3A"}
+{"pregunta": "presión de diseño", "estado": "AMBIGUO", "nota": "sin equipo"}
+{"pregunta": "presión de diseño de 30V07 y 31V07 rev 2", "estado": "AMBIGUO", "nota": "dos equipos"}
+{"pregunta": "presión de diseño de KX-C-1 rev 2", "estado": "AMBIGUO", "nota": "TAG inexacto: no se aproxima a KX-C-0001"}
+{"pregunta": "presión de diseño de 30V07", "estado": "RESUELTO", "conceptos": ["DESIGN_DATA.design_pressure"], "tag": "30V07", "nota": "sin revisión: una fila por revisión"}
+{"pregunta": "¿qué material tiene la N3 de 30V07 rev2?", "estado": "NO_ENCONTRADO", "tag": "30V07", "rev": 2, "nota": "no está en el JSON: va al documento de origen"}
+{"pregunta": "diámetro del anillo base de KX-C-0001 rev1", "estado": "VARIOS", "conceptos": ["SUPPORT.base_ring_inner_diameter", "SUPPORT.base_ring_outer_diameter"], "tag": "KX-C-0001", "rev": 1}
+{"pregunta": "diámetro exterior del anillo base de KX-C-0001 rev 1", "estado": "RESUELTO", "conceptos": ["SUPPORT.base_ring_outer_diameter"], "tag": "KX-C-0001", "rev": 1}
+{"pregunta": "altura del faldón de KX-C-0001 rev 1", "estado": "VARIOS", "conceptos": ["SUPPORT.axis_height", "SUPPORT.s_base", "SUPPORT.s_top", "SUPPORT.s_center"], "tag": "KX-C-0001", "rev": 1}
+{"pregunta": "espesor del faldón de KX-C-0001 rev 1", "estado": "RESUELTO", "conceptos": ["SUPPORT.thickness"], "tag": "KX-C-0001", "rev": 1}
+{"pregunta": "¿cuántos soportes tiene el 30V07 rev 1?", "estado": "RESUELTO", "conceptos": ["SUPPORT.count"], "tag": "30V07", "rev": 1}
+{"pregunta": "dame todo de la N3A de 30V07 rev 1", "estado": "VARIOS", "entidades": ["N3A"], "tag": "30V07", "rev": 1}
+{"pregunta": "test pressure of KW-C-0001 rev 2", "estado": "RESUELTO", "conceptos": ["DESIGN_DATA.test_pressure"], "tag": "KW-C-0001", "rev": 2}
+{"pregunta": "empty weight 47T05 rev 1", "estado": "RESUELTO", "conceptos": ["WEIGHT.empty"], "tag": "47T05", "rev": 1}
+{"pregunta": "operating temperature KP-T-710 rev 2", "estado": "RESUELTO", "conceptos": ["DESIGN_DATA.operating_temperature"], "tag": "KP-T-710", "rev": 2}

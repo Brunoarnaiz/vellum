@@ -70,6 +70,15 @@ def cliente(timeout: float = 120, max_retries: int = 3):
     return anthropic.Anthropic(timeout=timeout, max_retries=max_retries)
 
 
+def cliente_async(timeout: float = 180, max_retries: int = 3):
+    """El mismo cliente en asíncrono, para quien escucha el streaming mientras atiende otras peticiones (Datum)."""
+    import anthropic
+    if via_gateway():
+        return anthropic.AsyncAnthropic(api_key=clave_gateway(), base_url=GATEWAY_URL, timeout=timeout,
+                                        max_retries=max_retries)
+    return anthropic.AsyncAnthropic(timeout=timeout, max_retries=max_retries)
+
+
 def error_credenciales() -> str | None:
     """None si se puede llamar a los modelos (no hace ninguna llamada); si no, el motivo."""
     try:
