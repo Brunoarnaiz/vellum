@@ -250,3 +250,27 @@ def test_cli(lago, capsys, monkeypatch):
     assert "publicados en ifc_models: 1" in capsys.readouterr().out
     assert ifc_cli.main(["publicar"], db=lago.db) == 0
     assert "Publicados: 1 de 1" in capsys.readouterr().out
+
+
+def test_una_referencia_nueva_vuelve_a_validar(lago, tmp_path):
+    """Validado sin IFC de referencia (G11 SKIPPED); al llegar la referencia, la versión vuelve a estar pendiente y G11
+    la compara con ella. Después, nada pendiente."""
+    lago.alex(4800.0)
+    lago.run()
+    art = lago.artefacto(VE)
+    (g11,) = lago.db.leer("reference_comparisons", igual={"artifact_id": art["artifact_id"]})
+    assert g11["status"] == "SKIPPED_REFERENCE_UNAVAILABLE" and g11["reference_uri"] is None
+    assert pendientes(lago.db, engine_version=EV) == []
+
+    clave = "uploads/V-101/V-101.ifc"
+    lago.db.subir("documents", clave, lago.db.bajar("ifc", art["uri"]))
+    lago.db.guardar("documents", [{"doc_id": "ref-v101", "tag": "V-101", "equipment_id": "EQ-V101",
+                                   "doc_type": "REFERENCE_MODEL", "file_ext": "ifc", "storage_path": clave,
+                                   "is_latest": True}], "doc_id")
+    assert [o["json_id"] for o in pendientes(lago.db, engine_version=EV)] == [VE]
+    assert lago.run()["conteo"] == {"SUCCEEDED": 1}
+    usadas = {r["reference_uri"] for r in lago.db.leer("reference_comparisons")
+              if r["artifact_id"] in {a["artifact_id"] for a in lago.db.leer("ifc_artifacts")
+                                      if a["snapshot_id"] == VE}}
+    assert clave in usadas
+    assert pendientes(lago.db, engine_version=EV) == []
