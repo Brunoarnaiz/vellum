@@ -193,9 +193,12 @@ def test_de_punta_a_punta_del_pdf_subido_a_ifc_models(almacen, cola_de, tmp_path
                       "PREPROCESS HECHO": 1}
     assert {d["ingest_status"] for d in almacen.leer("documents")} == {"PREPROCESSED"}
     assert almacen.contar("extractions") == 2 and almacen.contar("validated_extractions") == 2
-    modelos = almacen.leer("ifc_models", ["rev"])
-    assert sorted(str(m["rev"]) for m in modelos) == ["1", "2"]
+    arts = almacen.leer("ifc_artifacts", ["rev", "status"])
+    assert sorted(str(a["rev"]) for a in arts) == ["1", "2"]
     assert almacen.contar("revision_diffs") == 1         # la rev 2 se compiló después de la 1, con su delta
+    # se publica justo lo que pasa los controles (un GA sintético tan pobre puede quedarse en DRAFT)
+    publicados = {str(m["rev"]) for m in almacen.leer("ifc_models", ["rev"])}
+    assert publicados == {str(a["rev"]) for a in arts if a["status"] == "VALIDATED"}
 
     # Nada más que hacer: la segunda pasada no encola ni ejecuta
     assert Worker(almacen, cola_de, cfg, log=lambda _: None).bucle(una_vez=True) == {}
@@ -206,4 +209,4 @@ def test_de_punta_a_punta_del_pdf_subido_a_ifc_models(almacen, cola_de, tmp_path
     assert f01.main(["register"], db=almacen) == 0
     cuenta = Worker(almacen, cola_de, cfg, log=lambda _: None).bucle(una_vez=True)
     assert cuenta.get("IFC HECHO") == 1 and "IFC FALLO" not in cuenta
-    assert almacen.contar("ifc_models") == 3
+    assert almacen.contar("ifc_artifacts") == 3 and almacen.contar("revision_diffs") == 2
