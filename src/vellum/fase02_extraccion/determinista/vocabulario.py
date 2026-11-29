@@ -43,6 +43,8 @@ def load_vocab(path: Path | None = None) -> dict:
     v["class_keywords"] = [(k, re.compile(_alt(p), I)) for k, p in raw["class_keywords"].items()]
     v["tangent_length_labels"] = re.compile(_alt(raw["tangent_length_labels"]), I)
     v["support_base_labels"] = re.compile(_alt(raw["support_base_labels"]), I)
+    v["datasheet_rows"] = [(fld, re.compile(rf"^\s*(?:{_alt(p)})[\s*:.]*$", I))
+                           for fld, p in (raw.get("datasheet_rows") or {}).items()]
     v["note_call"] = re.compile(raw["note_call"]) if raw.get("note_call") else None
     v["range_sep"] = re.compile(_alt(raw["range_separators"]), I) if raw.get("range_separators") else None
     v["range_takes_max"] = set(raw.get("range_takes_max") or [])
@@ -50,7 +52,7 @@ def load_vocab(path: Path | None = None) -> dict:
 
 
 VOCAB = load_vocab()
-RULES_VERSION = "det-rules-v7"
+RULES_VERSION = "det-rules-v8"
 VERSION = f"{RULES_VERSION}+{VOCAB['version']}"     # = extractions.extractor_version (entra en la huella de la orden)
 EL_RE = VOCAB["el"]
 HOLD_RE = VOCAB["hold"]
