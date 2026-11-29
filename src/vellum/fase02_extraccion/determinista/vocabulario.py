@@ -34,6 +34,7 @@ def load_vocab(path: Path | None = None) -> dict:
     v["head_types"] = [(re.compile(_alt(p), I), k) for k, p in raw["head_types"].items()]
     v["supports"] = [(re.compile(_alt(p), I), k) for k, p in raw["supports"].items()]
     v["design_labels"] = [(k, re.compile(rf"^(?:{_alt(p)})", I)) for k, p in raw["design_labels"].items()]
+    v["weight_exclude"] = re.compile(_alt(raw["weight_label_exclude"]), I) if raw.get("weight_label_exclude") else None
     v["weight_labels"] = [(k, re.compile(rf"^(?:{_alt(p)})", I)) for k, p in raw["weight_labels"].items()]
     v["code"] = re.compile(f"({_alt(raw['design_codes'])})", I)
     v["inner_diameter"] = re.compile(rf"(?:{_alt(raw['inner_diameter'])})\s*(?:/\s*(?:I\.D\.|D\.I\.))?\s*[ØøO⌀]?\s*(\d[\d.,]*)?", I)
@@ -43,6 +44,13 @@ def load_vocab(path: Path | None = None) -> dict:
     v["class_keywords"] = [(k, re.compile(_alt(p), I)) for k, p in raw["class_keywords"].items()]
     v["tangent_length_labels"] = re.compile(_alt(raw["tangent_length_labels"]), I)
     v["support_base_labels"] = re.compile(_alt(raw["support_base_labels"]), I)
+    secs = raw.get("table_sections") or {}
+    v["section_accessories"] = re.compile(_alt(secs["accessories"]), I) if secs.get("accessories") else None
+    v["section_nozzles"] = re.compile(_alt(secs["nozzles"]), I) if secs.get("nozzles") else None
+    v["deleted"] = re.compile(rf"\b(?:{_alt(raw['deleted_marks'])})\b", I) if raw.get("deleted_marks") else None
+    v["not_applicable"] = re.compile(rf"^\s*(?:{_alt(raw['not_applicable'])})\s*$", I) if raw.get("not_applicable") else None
+    v["datasheet_rows"] = [(fld, re.compile(rf"^\s*(?:{_alt(p)})[\s*:.]*$", I))
+                           for fld, p in (raw.get("datasheet_rows") or {}).items()]
     v["note_call"] = re.compile(raw["note_call"]) if raw.get("note_call") else None
     v["range_sep"] = re.compile(_alt(raw["range_separators"]), I) if raw.get("range_separators") else None
     v["range_takes_max"] = set(raw.get("range_takes_max") or [])
@@ -50,7 +58,7 @@ def load_vocab(path: Path | None = None) -> dict:
 
 
 VOCAB = load_vocab()
-RULES_VERSION = "det-rules-v7"
+RULES_VERSION = "det-rules-v8"
 VERSION = f"{RULES_VERSION}+{VOCAB['version']}"     # = extractions.extractor_version (entra en la huella de la orden)
 EL_RE = VOCAB["el"]
 HOLD_RE = VOCAB["hold"]

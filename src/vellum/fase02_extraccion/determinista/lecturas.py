@@ -25,9 +25,12 @@ class Readings:
     ev: Evidence
     items: list[dict] = field(default_factory=list)
     trace: list[str] = field(default_factory=list)
+    seq: int = 0              # lecturas creadas (no las que quedan): quitar una no debe repetir el rid de la siguiente
 
     def _rid(self) -> str:
-        return "r:" + uuid.uuid5(uuid.NAMESPACE_URL, f"{self.job['job_id']}|{len(self.items)}").hex[:16]
+        rid = "r:" + uuid.uuid5(uuid.NAMESPACE_URL, f"{self.job['job_id']}|{self.seq}").hex[:16]
+        self.seq += 1
+        return rid
 
     def _conf(self, doc_id: str, base: float) -> float:
         return round(base * DOC_CONF.get(self.ev.roles.get(doc_id, "GA"), 0.7) / 0.9, 3)

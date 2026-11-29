@@ -23,7 +23,9 @@ def _labelled_dimension(R: Readings, spans: list[dict], label_re, entity: str, k
     «EL. -2500» junto a «B.O.B.R.»). El número está pegado al rótulo en el sistema del texto del rótulo
     (encima, debajo o a un lado), y es el más cercano."""
     for lab in spans:
-        if not label_re.search(lab["text"]) or len(lab["text"]) > 40:
+        # un rótulo es corto; uno largo solo si no lleva cifras («DISTANCE FROM T.T.L. TO B.T.L. / DISTANCIA DE T.T.L.
+        # A B.T.L.»): una nota con números no es un rótulo de cota
+        if not label_re.search(lab["text"]) or len(lab["text"]) > 90 or (len(lab["text"]) > 40 and NUM_RE.search(lab["text"])):
             continue
         inline = re.search(r"([+\-]?\s*\d[\d.,]{2,})", lab["text"])
         if inline and not re.search(r"\d", label_re.sub("", lab["text"]).replace(inline.group(1), "")):
@@ -129,6 +131,17 @@ def _shell_heads(R: Readings, spans: list[dict], horizontal: bool, tank: bool, d
                 v, src = number(nxt["text"]), nxt
         if v and 300 <= v <= 40000:
             ids.append((v, src, s["text"]))
+    for s in spans:
+        # «ID» suelto, sin puntos: solo es el diámetro interior si la cifra que lo sigue lleva Ø («ID Ø2950 x 13mm») o
+        # si es una cota girada a lo largo de su línea («ID 2950» en vertical). Un «ID» horizontal seguido de un número
+        # suele ser una cabecera de tabla; las filas «Shell ID» de una hoja de datos van por _datasheet_rows.
+        if not re.fullmatch(r"\s*ID\s*", s["text"]) or not _square(s) or not _inside_tangent_lines(s, spans):
+            continue
+        nxt = _next_value(s, spans)
+        if nxt and (re.match(r"\s*[ØøO⌀]", nxt["text"]) or abs(float(s.get("angle_deg") or 0)) % 180 > 45):
+            v = number(nxt["text"])
+            if v and 300 <= v <= 40000:
+                ids.append((v, nxt, f"{s['text']} {nxt['text']}"))
     if ids:
         # diámetro por tramo: cada valor distinto, en la posición de su cota en el dibujo (no la de una nota de fondo
         # «HEAD 2:1 INS.ø 1600», que puede estar en cualquier sitio de la hoja)
@@ -194,6 +207,61 @@ def _shell_heads(R: Readings, spans: list[dict], horizontal: bool, tank: bool, d
         if thk:
             R.add("HEAD", key, "thickness", value=number(thk.group(1), prefer="decimal"), unit="mm", span=s,
                   raw=thk.group(0), conf=0.75)
+
+
+_NOTE_ONLY = re.compile(r"^\s*(?:\(?\s*(?:note\s*)?\d{1,2}\s*\)|\*+)\s*$", re.I)
+_INNER = re.compile(r"\bI\.?\s?D\b|INSIDE|INTERN|INTERIOR", re.I)
+_LEN_UNIT = re.compile(r"(?<![A-Za-z])(mm|m)(?![A-Za-z])", re.I)
+
+
+def _datasheet_rows(R: Readings, spans: list[dict], tank: bool) -> None:
+    """Filas de una hoja de datos con medidas de la envolvente: «Shell ID   2)   1250 mm», «Length between tangents
+    2100 mm», «Tank Diameter *  ID: 20.27 m», «Shell Height* 22 m» (vocabulario: datasheet_rows).
+
+    El rótulo son palabras seguidas en la misma línea, sin cifras; el valor, la primera cifra a su derecha que no sea
+    una llamada a nota («2)», «(note 3)»), y tiene que traer unidad de longitud (en el valor o en la palabra que lo
+    sigue): sin unidad no se sabe si son mm o m. La conversión a mm es de la fase 03."""
+    rows = VOCAB.get("datasheet_rows") or []
+    if not rows:
+        return
+    flat = [s for s in spans if _square(s) and abs(float(s.get("angle_deg") or 0)) < 1 and (s.get("text") or "").strip()]
+    for s in flat:
+        if NUM_RE.search(s["text"]):
+            continue
+        y = center(s["bbox_pt"])[1]
+        line = sorted((o for o in flat if o is not s and abs(center(o["bbox_pt"])[1] - y) < px(4)
+                       and o["bbox_pt"]["x0"] >= s["bbox_pt"]["x0"]), key=lambda o: o["bbox_pt"]["x0"])
+        words, x1 = [s], s["bbox_pt"]["x1"]
+        for o in line:
+            if o["bbox_pt"]["x0"] - x1 > px(12) or NUM_RE.search(o["text"]):
+                break
+            words.append(o)
+            x1 = o["bbox_pt"]["x1"]
+        label = " ".join(w["text"].strip() for w in words)
+        fld = next((f for f, pat in rows if pat.match(label)), None)
+        if fld is None or (fld == "height" and not tank):
+            continue
+        vals = [o for o in line if o not in words and o["bbox_pt"]["x0"] >= x1 - 1 and o["bbox_pt"]["x0"] - x1 < px(250)]
+        val = next((o for o in vals if NUM_RE.search(o["text"]) and not _NOTE_ONLY.match(o["text"])), None)
+        if val is None:
+            continue
+        if fld == "inner_diameter" and not _INNER.search(f"{label} {val['text']}"):
+            continue                     # «Tank Diameter 20.27 m» sin «ID»: podría ser el nominal o el exterior
+        num = number(val["text"])
+        after = val["text"][NUM_RE.search(val["text"]).end():]
+        m = _LEN_UNIT.search(after)
+        if not m:
+            nxt = next((o for o in vals if o["bbox_pt"]["x0"] > val["bbox_pt"]["x0"]), None)
+            m = _LEN_UNIT.fullmatch(nxt["text"].strip()) if nxt else None
+        if num is None or not m:
+            continue
+        unit = m.group(1).lower()
+        mm = num * 1000 if unit == "m" else num
+        if not 300 <= mm <= 100000:
+            continue
+        target = "height" if tank and fld == "tangent_length" else fld
+        R.add("SHELL", "SHELL", target, value=num, unit=unit, span=val, raw=f"{label}: {val['text']}", conf=0.8,
+              note="fila de la hoja de datos")
 
 
 def _supports(R: Readings, spans: list[dict]) -> None:

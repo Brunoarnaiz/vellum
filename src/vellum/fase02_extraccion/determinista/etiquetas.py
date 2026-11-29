@@ -63,6 +63,28 @@ def design_value(name: str, text: str) -> float | None:
     return vals[0]
 
 
+_WEIGHT_VALUE = re.compile(r"^\s*[:=]?\s*[-–]?\s*\d[\d.,\s]*\s*(?:kgs?|t|tons?|lbs?)?\s*\.?\s*$", re.I)
+_FORCE_UNIT = re.compile(r"\((?:k?N)\)|\bk?N\b(?!\.)")
+
+
+def _weight_cell(v: dict, label: dict, spans: list[dict]) -> bool:
+    """Si el valor que sigue a un rótulo de peso es de verdad un peso:
+    * una cifra con, como mucho, su unidad («10.- OPEN NOZZLES TO BE CLOSED…» es una nota, no 10 kg);
+    * positivo, y de una tabla de pesos y no de una de cargas: una fila con varias cifras (Fx, Fy, Fz…) o una columna en newtons
+      («(N)» encima) es la tabla de cargas de cimentación (BU-V-110: «EMPTY WEIGHT  - 440321» en N por silleta)."""
+    if not _WEIGHT_VALUE.match(v["text"]) or re.match(r"\s*[:=]?\s*[-–]", v["text"]):
+        return False                     # una nota, o un valor negativo (un peso no lo es; una carga hacia abajo sí)
+    ly = center(label["bbox_pt"])[1]
+    nums = [s for s in spans if s is not label and abs(center(s["bbox_pt"])[1] - ly) < px(5)
+            and 0 <= s["bbox_pt"]["x0"] - label["bbox_pt"]["x1"] < px(400) and _WEIGHT_VALUE.match(s["text"])]
+    if len(nums) >= 2:
+        return False
+    vx0, vx1 = v["bbox_pt"]["x0"] - px(15), v["bbox_pt"]["x1"] + px(15)
+    above = [s for s in spans if 0 < ly - center(s["bbox_pt"])[1] < px(120)
+             and s["bbox_pt"]["x1"] > vx0 and s["bbox_pt"]["x0"] < vx1]
+    return not any(_FORCE_UNIT.search(s["text"]) for s in above)
+
+
 def _labels(R: Readings, spans: list[dict]) -> None:
     for s in spans:
         t = s["text"].strip()
@@ -76,8 +98,12 @@ def _labels(R: Readings, spans: list[dict]) -> None:
                               raw=f"{t}: {v['text']}", conf=0.8)
         for name, pat in WEIGHT_LABELS:
             if pat.search(t):
+                if VOCAB.get("weight_exclude") is not None and VOCAB["weight_exclude"].search(t):
+                    continue                      # «Operating Weight - Upset Case»: otro caso, no el de operación
                 v = _row_value(s, spans)
-                num = number(v["text"]) if v else None
+                if v is None or not _weight_cell(v, s, spans):
+                    continue
+                num = number(v["text"])
                 if num is not None:
                     R.add("WEIGHT", "WEIGHT", name, value=num, unit=_unit_in(v["text"], t) or "kg", span=v,
                           raw=f"{t}: {v['text']}", conf=0.8)

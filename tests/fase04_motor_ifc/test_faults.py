@@ -67,3 +67,31 @@ def test_unbuildable_model_is_a_blocking_fault(monkeypatch):
     monkeypatch.setattr(F, "build_assembly", rota)
     rep = F.detect_faults(samples.vertical_vessel())
     assert any(f.rule == "GEOMETRY_BUILD" and f.severity == FaultSeverity.BLOCKING for f in rep.faults)
+
+
+def _inferido(v: float, grado: str, regla: str) -> S.Length:
+    return S.Length(value=v, unit="mm", confidence=0.35, method=S.Method.INFERRED,
+                    inference=S.Inference(grade=grado, rule_id=regla))
+
+
+def test_forma_inferida_por_estadistica_bloquea_el_ifc():
+    """Diámetro o TL-TL inferidos de grado D (sin respaldo del plano) dejan el IFC en borrador: mejor preguntar que
+    publicar una forma inventada. La herencia de la otra revisión (lo leído allí) y los grados A–C no bloquean."""
+    m = samples.vertical_vessel()
+    m.shell.inside_diameter = _inferido(1300.0, "D", "SHELL.ID_FROM_MIN_PROJECTION@1")
+    rep = detect_faults(m)
+    assert [(f.field, f.kind) for f in rep.blocking if f.field == "shell.inside_diameter"] == \
+        [("shell.inside_diameter", FaultKind.INFERRED)]
+    assert "da la forma del IFC" in next(f.message for f in rep.blocking if f.field == "shell.inside_diameter")
+
+    m.shell.inside_diameter = _inferido(1300.0, "D", "REV.CARRY_FORWARD@1")
+    m.shell.tangent_length = _inferido(11800.0, "C", "SHELL.TL_FROM_CHAIN@1")
+    rep = detect_faults(m)
+    assert not [f for f in rep.blocking if f.field in ("shell.inside_diameter", "shell.tangent_length")]
+
+
+def test_forma_por_defecto_bloquea():
+    m = samples.vertical_vessel()
+    m.shell.tangent_length = S.Length(value=10000.0, unit="mm", confidence=0.2, method=S.Method.INFERRED)
+    rep = detect_faults(m)
+    assert any(f.rule == "SHAPE_DEFAULT" and f.field == "shell.tangent_length" for f in rep.blocking)
