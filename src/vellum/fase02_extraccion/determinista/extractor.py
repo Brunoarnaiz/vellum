@@ -11,7 +11,7 @@ from .cotas import _elevations
 from .boquillas import _drawing_marks, _nozzle_tables
 from .orientaciones import _orientations
 from .etiquetas import _labels
-from .carcasa import _class_seen, _shell_heads, _supports
+from .carcasa import _class_seen, _datasheet_rows, _shell_heads, _supports
 
 
 # ------------------------------------------------------------------ extractor
@@ -43,6 +43,7 @@ class DeterministicExtractor:
                 _orientations(R, spans, marks, horizontal)
                 _labels(R, spans)
                 _shell_heads(R, spans, horizontal, tank, datum)
+                _datasheet_rows(R, spans, tank)
                 _supports(R, spans)
         cls = _class_seen(ev, R)
         docs = [{"doc_id": d, "doc_type": DOC_TYPE.get(r, "OTHER"), "rev": ev.docs.get(d, {}).get("rev"),

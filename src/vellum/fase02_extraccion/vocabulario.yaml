@@ -2,7 +2,7 @@
 # aquí, no escribiendo código. Cada entrada es una lista de expresiones regulares (sin distinguir mayúsculas).
 # Cambiar este fichero = subir `version`: entra en extractor_version y en el input_fingerprint de las órdenes, así
 # que los planos se reprocesan solos.
-version: vocab-4
+version: vocab-5
 
 # Cabeceras de tablas de boquillas (tablas sin líneas): una palabra de la cabecera → papel de la columna.
 # Las de tablas con rejilla las asigna la fase 01 (silver.detected_tables.column_roles).
@@ -29,9 +29,21 @@ tangent_line: ['T\.?\s?L\.?', 'L\.?\s?T\.?', 'TANGENT LINE', 'L[ÍI]NEA DE TANGE
 tangent_length_labels: ['T\.?\s?T\.?\s?L\.?\s*(TO|A|-|–)\s*B\.?\s?T\.?\s?L\.?', 'B\.?\s?T\.?\s?L\.?\s*(TO|A|-|–)\s*T\.?\s?T\.?\s?L\.?',
                         'T\.?\s?L\.?\s*(TO|-|–|/)\s*T\.?\s?L\.?', 'ENTRE\s+L\.?\s?T\.?', 'L\.?\s?T\.?\s*(-|–|A)\s*L\.?\s?T\.?',
                         'TANGENT TO TANGENT', 'TAN(GENT)?\.?\s*-\s*TAN(GENT)?\.?',
+                        'DISTANCE\s+BETWEEN\s+TANGENTS?', 'DISTANCIA\s+ENTRE\s+TANGENTES',
+                        # equipo con un solo fondo y brida de cuerpo: de la TL a la cara de la brida («2100 (TL TO F.F)»)
+                        'T\.?\s?L\.?\s*(TO|A)\s*F\.?\s?F\.?',
                         # tanques: altura del cilindro (va a SHELL.height)
                         'CYL(INDER|\.)?\s*HEIGHT', 'SHELL HEIGHT', 'ALTURA\s+(DE(L)?\s+)?(CILINDRO|VIROLA|ENVOLVENTE)',
                         'ZYLINDERH[ÖO]HE', 'MANTELH[ÖO]HE']
+# Filas de una hoja de datos: rótulo al principio de la fila y el valor más a la derecha, con su unidad
+# («Shell ID   2)   1250 mm», «Length between tangents   2100 mm», «Tank Diameter *  ID: 20.27 m», «Shell Height* 22 m»).
+# El rótulo es el texto de la fila hasta el primer número; la unidad, la que lleve el valor o la palabra que lo sigue.
+datasheet_rows:
+  inner_diameter: ['SHELL\s+I\.?\s?D\.?', 'INSIDE\s+DIAMETER', 'INTERNAL\s+DIAMETER', 'TANK\s+DIAMETER',
+                   'DI[AÁ]METRO\s+INTERIOR']
+  tangent_length: ['LENGTH\s+BETWEEN\s+TANGENTS?', 'TANGENT\s+TO\s+TANGENT(\s+LENGTH)?', 'LONGITUD\s+ENTRE\s+TANGENTES']
+  height: ['SHELL\s+HEIGHT', 'ALTURA\s+(DE(L)?\s+)?(CILINDRO|VIROLA|ENVOLVENTE)']
+
 # Rótulos de la base del soporte (cota de la cara inferior del anillo base / de las patas)
 support_base_labels: ['B\.?\s?O\.?\s?B\.?\s?R\.?', 'BOTTOM OF BASE RING', 'BASE OF SKIRT', 'BOTTOM OF SKIRT', 'U\.?\s?K\.?\s*ZARGE',
                       'FONDO (DEL )?ANILLO', 'BASE (DEL )?FALD[OÓ]N', 'BOTTOM OF BASE PLATE', 'BASE DE PATAS', 'B\.?\s?O\.?\s?P\.?']
@@ -86,7 +98,9 @@ design_codes: ['ASME\s*(SEC\.?|SECTION)?\s*VIII[^,;]*', 'EN\s*13445[^,;]*', 'AD[
 # Diámetro interior: rótulos que lo preceden («D.I./I.D. ø 4150», «INT.ø 4150»)
 inner_diameter: ['\bI\.D\.', '\bD\.I\.', '\bINS\.\s*[ØøO⌀]', '\bINT\.\s*[ØøO⌀]', '\bINSIDE DIAM\w*', '\bDI[AÁ]M\w* INT\w*', '\bINNEN-?\s*[ØøO⌀]', '\bDI\s*[=:]',
                  '\bI\.?D\.?\s*[ØøO⌀]', '\bINT\.(?=\s*\d)', '[ØøO⌀]\s*INT\.?', '\bI\.?D\.?\s*=',
-                 '\bINSIDE(?=\s*[ØøO⌀])', '\bINNEN(?=\s*[ØøO⌀])']
+                 '\bINSIDE(?=\s*[ØøO⌀])', '\bINNEN(?=\s*[ØøO⌀])', '\bID(?=\s*[ØøO⌀]\s*\d)',
+                 # tanques: «Int. TK Ø20270» (el OCR lee a veces la Ø como «#»)
+                 '\bINT\.?\s*(?:TK|TANK)\.?\s*\#?']
 # Rótulo DETRÁS del número: «Ø20000 inside tank», «Ø20000 Tank innen». La expresión va después de «Ø NNNN».
 inner_diameter_after: ['INSIDE', 'INNEN', 'I\.?D\.?(?!\w)', 'INTERIOR', 'INT\.?(?!\w)', 'TANK\s+INSIDE', 'TANK\s+INNEN']
 
