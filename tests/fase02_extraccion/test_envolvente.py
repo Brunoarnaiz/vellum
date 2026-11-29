@@ -78,10 +78,11 @@ def test_rotulo_largo_con_cifras_es_una_nota():
     assert valores(out, "tangent_length") == []
 
 
-def test_tl_a_cara_de_brida():
-    """BF-V-0016: un solo fondo y brida de cuerpo, «2100 (TL TO F.F)»."""
+def test_tl_a_cara_de_brida_no_es_tl_tl():
+    """BF-V-0016: «2100 (TL TO F.F)» va de la TL a la cara de la brida de cuerpo; el fondo de arriba empieza después de
+    la brida. No es un TL-TL (el valor llega de la hoja de datos, «Length between tangents 2100 mm»)."""
     out = extraer([span(GA, 1, "2100 (TL TO F.F)", 134, 392, w=12, h=70, angle=90.0)])
-    assert valores(out, "tangent_length") == [(2100.0, "mm")]
+    assert valores(out, "tangent_length") == []
 
 
 def test_filas_de_la_hoja_de_datos():

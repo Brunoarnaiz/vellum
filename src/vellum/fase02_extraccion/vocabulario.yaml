@@ -30,8 +30,6 @@ tangent_length_labels: ['T\.?\s?T\.?\s?L\.?\s*(TO|A|-|–)\s*B\.?\s?T\.?\s?L\.?'
                         'T\.?\s?L\.?\s*(TO|-|–|/)\s*T\.?\s?L\.?', 'ENTRE\s+L\.?\s?T\.?', 'L\.?\s?T\.?\s*(-|–|A)\s*L\.?\s?T\.?',
                         'TANGENT TO TANGENT', 'TAN(GENT)?\.?\s*-\s*TAN(GENT)?\.?',
                         'DISTANCE\s+BETWEEN\s+TANGENTS?', 'DISTANCIA\s+ENTRE\s+TANGENTES',
-                        # equipo con un solo fondo y brida de cuerpo: de la TL a la cara de la brida («2100 (TL TO F.F)»)
-                        'T\.?\s?L\.?\s*(TO|A)\s*F\.?\s?F\.?',
                         # tanques: altura del cilindro (va a SHELL.height)
                         'CYL(INDER|\.)?\s*HEIGHT', 'SHELL HEIGHT', 'ALTURA\s+(DE(L)?\s+)?(CILINDRO|VIROLA|ENVOLVENTE)',
                         'ZYLINDERH[ÖO]HE', 'MANTELH[ÖO]HE']
