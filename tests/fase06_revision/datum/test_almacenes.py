@@ -28,7 +28,7 @@ def db(almacen, request):
 
 
 def test_publicar_y_leer_el_catalogo(db):
-    assert len(publicar(db)["nuevas"]) == 11
+    assert len(publicar(db)["nuevas"]) == 15                                  # 10 herramientas y 5 guías
     assert publicar(db) == {"nuevas": [], "cambian": [], "desactivar": []}       # jsonb y text[] vuelven iguales
     cat = leer(db)
     assert cat.guias["ficha_equipo"].triggers == ["pantalla"]

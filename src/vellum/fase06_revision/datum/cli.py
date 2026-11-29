@@ -3,7 +3,7 @@
     publicar [--ver]                          lleva el catálogo del código a datum_tools (--ver: solo enseña)
     catalogo                                  herramientas y guías activas de datum_tools
     preguntar "…" [--tag T] [--rev N]         un turno en la terminal; con --email se guarda la conversación
-              [--modelo haiku|sonnet|opus] [--email E] [--sesion ID]
+              [--modelo haiku|sonnet|opus] [--email E] [--sesion ID] [--permitir PLAN]
 
 Opción común: ``--almacen supabase | local | local:<carpeta>`` (por defecto VELLUM_ALMACEN o supabase).
 ``preguntar`` llama al modelo (ANTHROPIC_API_KEY o VERCEL_AI_GATEWAY); por defecto Haiku (VELLUM_DATUM_MODELO).
@@ -61,10 +61,13 @@ def _preguntar(db: Almacen, a: argparse.Namespace) -> int:
             print(f"\n✦ guía {ev['name']} ({ev['reason']})", file=sys.stderr)
         elif t == "session":
             print(f"conversación {ev['id']}", file=sys.stderr)
+        elif t == "permiso":
+            print(f"\n▣ plan {ev['plan_id']} ({len(ev['cambios'])} cambios): para guardarlo, repite con "
+                  f"--sesion … --permitir {ev['plan_id']}", file=sys.stderr)
 
     print(f"modelo: {a.modelo or familia_por_defecto()}", file=sys.stderr)
     r = asyncio.run(turno(db, mensaje=a.mensaje, usuario=a.email or db.usuario, emit=emit, user_id=user_id,
-                          sesion=a.sesion, pantalla=pantalla, familia=a.modelo))
+                          sesion=a.sesion, pantalla=pantalla, familia=a.modelo, permitir=a.permitir))
     print(f"\n\n[{r['stop']} · {r['steps']} vueltas · {r['tokens_in']} tokens de entrada · {r['tokens_out']} de salida"
           f" · {r['cost_usd']:.4f} USD]", file=sys.stderr)
     return 0
@@ -88,6 +91,7 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--modelo", choices=["haiku", "sonnet", "opus"], help="familia (por defecto VELLUM_DATUM_MODELO)")
     s.add_argument("--email", help="usuario de app_users: guarda la conversación en datum_sessions")
     s.add_argument("--sesion", help="continúa esta conversación (necesita --email)")
+    s.add_argument("--permitir", metavar="PLAN", help="pulsa «Aplicar» en ese plan de la conversación")
     return ap
 
 
