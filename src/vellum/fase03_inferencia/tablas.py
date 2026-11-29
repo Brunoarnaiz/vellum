@@ -170,14 +170,17 @@ def _supersede(db: Almacen, ex: dict, rev: int, keep: str | None = None) -> list
     """Pasa a SUPERSEDED las extracciones anteriores del mismo equipo y revisión, los JSON definitivos abiertos que
     salen de ellas o de esta misma extracción (resolverla otra vez deja uno solo vigente) y sus preguntas abiertas.
     ``keep``: el JSON definitivo que se va a escribir (si ya existía igual, se queda como está)."""
-    olds = [r for r in db.leer("extractions", EX_COLS,
-                               igual={"equipment_id": ex["equipment_id"]} if ex.get("equipment_id") else {"tag": ex["tag"]})
-            if int(r.get("rev") or 0) == rev and r["extraction_id"] != ex["extraction_id"]
-            and r.get("status") != "SUPERSEDED" and _ts(r.get("created_at")) <= _ts(ex.get("created_at"))]
+    # Las anteriores, también las que ya están SUPERSEDED: la fase 02 deja así la vieja al guardar la nueva, y su JSON
+    # definitivo y sus preguntas seguían abiertos (29/11: KX-V-0016 con dos JSON VALIDATED por revisión).
+    previas = [r for r in db.leer("extractions", EX_COLS,
+                                  igual={"equipment_id": ex["equipment_id"]} if ex.get("equipment_id") else {"tag": ex["tag"]})
+               if int(r.get("rev") or 0) == rev and r["extraction_id"] != ex["extraction_id"]
+               and _ts(r.get("created_at")) <= _ts(ex.get("created_at"))]
+    olds = [r for r in previas if r.get("status") != "SUPERSEDED"]
     db.actualizar("extractions", [{"extraction_id": r["extraction_id"], "status": "SUPERSEDED"} for r in olds],
                   "extraction_id")
     vx = [v for v in db.leer("validated_extractions", ["validated_extraction_id", "status"],
-                             en={"extraction_id": [r["extraction_id"] for r in olds] + [ex["extraction_id"]]})
+                             en={"extraction_id": [r["extraction_id"] for r in previas] + [ex["extraction_id"]]})
           if v["validated_extraction_id"] != keep]
     abiertos = [v["validated_extraction_id"] for v in vx if v.get("status") not in CERRADOS]
     db.actualizar("validated_extractions", [{"validated_extraction_id": v, "status": "SUPERSEDED"} for v in abiertos],
