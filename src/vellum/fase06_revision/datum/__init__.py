@@ -1,7 +1,9 @@
-"""Datum, el asistente: consulta exacta de campos con evidencia. Opcional: el camino PDF → IFC no lo necesita.
+"""Datum, el asistente: consulta exacta de campos con evidencia y cambios que solo se guardan al pulsar «Aplicar».
+Opcional: el camino PDF → IFC no lo necesita.
 
     consulta/   del texto del ingeniero al campo de extracted_fields, con su evidencia (las 5 herramientas)
-    guias/      guías (skills) en Markdown: ficha de equipo, boquillas, evidencia, comparar revisiones
+    modificaciones/  planificar y guardar cambios como versión nueva del JSON (las 3 herramientas)
+    guias/      guías (skills) en Markdown: ficha de equipo, boquillas, evidencia, comparar revisiones, modificaciones
     catalogo    herramientas y guías en datum_tools: publicar, leer y ejecutar
     modelo      una vuelta en streaming (API de Anthropic o AI Gateway de Vercel, por vellum.core.ia)
     bucle       un turno: herramientas en paralelo, guías, coste y tope de contexto
@@ -9,9 +11,8 @@
     turno       un turno de principio a fin (lo usan la CLI y la API)
     cli         python -m vellum datum publicar | catalogo | preguntar
 
-Viene de hack-tc03: ``chat/``, ``chatbot/`` y ``rag/`` (tres carpetas para un solo asistente). De momento solo
-consulta; las modificaciones (``chatbot/``), los adjuntos y ``crear_html`` llegan en los tramos siguientes, igual que
-su API (``api/``) y el servidor MCP (``mcp/``). Ver docs/fases/06-revision.md.
+Viene de hack-tc03: ``chat/``, ``chatbot/`` y ``rag/`` (tres carpetas para un solo asistente). Faltan los adjuntos y
+``crear_html``, que llegan con su API (``api/``), y el servidor MCP (``mcp/``). Ver docs/fases/06-revision.md.
 """
 
 from .catalogo import Catalogo, Contexto, Fila, filas_codigo, leer, publicar

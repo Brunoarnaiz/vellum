@@ -6,11 +6,10 @@ bloques de la API van tal cual (el razonamiento con su firma no se toca). El his
 resume, porque los modelos 5.5 ligan su razonamiento a la conversación. Si la conversación se acerca al tope de
 contexto, el turno no se envía y se pide empezar otra.
 
-Viene de ``chat/bucle.py`` de hack-tc03, sin la poda intra-turno ni la tarjeta «Aplicar» (llega con las
-modificaciones).
+Viene de ``chat/bucle.py`` de hack-tc03, sin la poda intra-turno.
 
 Eventos de ``emit`` (los que pinta la web): skill, step, thinking_start, thinking, text, tool_input, tool,
-tool_result, evidence y done.
+tool_result, evidence, permiso (la tarjeta con el botón «Aplicar» de un plan) y done.
 """
 
 from __future__ import annotations
@@ -141,6 +140,12 @@ async def _ejecutar(b: Any, catalogo: Any, ctx: Contexto, emit: Emit, cortada: b
     ok = res.get("estado") != "ERROR"
     await emit({"type": "tool_result", "id": b.id, "name": b.name, "ok": ok, "estado": res.get("estado"),
                 "summary": resumen(b.name, res), "ms": int((time.monotonic() - t0) * 1000)})
+    # La tarjeta «Aplicar» sale en cuanto hay un plan listo (la guía prohíbe aplicar antes del botón) y otra vez si
+    # aplicar_modificacion llega sin el clic
+    plan_listo = b.name == "planificar_modificacion" and res.get("estado") == "RESUELTO" and res.get("plan_id")
+    if plan_listo or res.get("estado") == "PENDIENTE_PERMISO":
+        await emit({"type": "permiso", "tool_id": b.id, "plan_id": res.get("plan_id"), "tag": res.get("tag"),
+                    "rev": res.get("rev"), "cambios": res.get("cambios", [])})
     guia_extra = res.pop("_guia", None)
     if b.name == "load_skill" and ok and res.get("guia") is not None:
         await emit({"type": "skill", "name": res["guia"].name, "reason": "cargada"})
