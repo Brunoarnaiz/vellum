@@ -45,6 +45,26 @@ class DocResult:
     vision_tokens: tuple[int, int] = (0, 0)                       # tokens de entrada y de salida de esas llamadas
 
 
+NUL_VISIBLE = "\u2400"   # ␀: el carácter nulo de un texto se guarda así
+
+
+def sin_nul(v):
+    """Cambia el carácter nulo por ␀ en todas las cadenas de una fila (también dentro de listas y diccionarios).
+
+    Postgres no admite U+0000 en text ni en jsonb, y algunas fuentes Type3 rotas lo usan como código de letra: sale
+    en ``text_raw`` (los códigos tal como vienen, antes de reparar) y en su copia de ``original_span``. Se sustituye
+    en el origen, y no al escribir, para que el almacén local y Supabase guarden lo mismo. ␀ sigue diciendo qué había."""
+    if isinstance(v, str):
+        return v.replace("\x00", NUL_VISIBLE) if "\x00" in v else v
+    if isinstance(v, dict):
+        return {k: sin_nul(x) for k, x in v.items()}
+    if isinstance(v, list):
+        return [sin_nul(x) for x in v]
+    if type(v) is tuple:
+        return tuple(sin_nul(x) for x in v)
+    return v
+
+
 def bbox_struct(b) -> dict:
     return {"x0": round(float(b[0]), 2), "y0": round(float(b[1]), 2), "x1": round(float(b[2]), 2), "y1": round(float(b[3]), 2)}
 
@@ -178,6 +198,9 @@ def process_document(doc: dict, local_pdf: str, out_dir: str, derived_root: str,
     try:
         _process(doc, Path(local_pdf), Path(out_dir), derived_root, with_tiles, ocr_engine, res,
                  table_vision, table_reader)
+        for attr in ("pages", "regions", "tiles", "spans", "tables", "cells"):
+            setattr(res, attr, [sin_nul(r) for r in getattr(res, attr)])
+        res.doc_update = sin_nul(res.doc_update)
     except Exception as e:  # el documento queda FAILED con el error; el resto del lote sigue
         # Nada a medias: las filas de las páginas que sí se procesaron se descartan (si no, quedarían huérfanas en
         # silver, sin su página, y se duplicarían en cada relanzamiento).

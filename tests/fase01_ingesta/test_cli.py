@@ -135,3 +135,61 @@ def test_simulaciones_no_escriben(run, almacen, tmp_path):
     assert run("preprocess", "--ocr", "none", "--no-tiles", "--workers", 1, "--dry-run") == 0
     assert almacen.contar("pages") == 0
     assert list((tmp_path / "out").rglob("pages.json"))
+
+
+def test_un_documento_que_no_entra_no_para_el_lote(run, almacen, tmp_path, monkeypatch, capsys):
+    """Si el almacén rechaza un lote, se guarda documento a documento: el malo queda FAILED y los demás entran."""
+    for t in ("A-1", "A-2", "A-3"):
+        pdf(tmp_path / "r" / f"GAD_{t}_rev1.pdf", GA)
+    run("upload", tmp_path / "r")
+    run("register")
+    malo = almacen.leer("documents", ["doc_id"], igual={"file_name": "GAD_A-2_rev1.pdf"})[0]["doc_id"]
+    original = cli.save_silver
+
+    def save_silver(db, rows, updates):
+        if any(r.get("doc_id") == malo for rs in rows.values() for r in rs):
+            raise ValueError("PostgreSQL text fields cannot contain NUL (0x00) bytes")
+        return original(db, rows, updates)
+
+    monkeypatch.setattr(cli, "save_silver", save_silver)
+    assert run("preprocess", "--ocr", "none", "--no-tiles", "--workers", 1, "--batch", 3) == 1
+    out = capsys.readouterr().out
+    assert "documento a documento" in out and "GAD_A-2_rev1.pdf: ValueError al guardar" in out
+    st = {d["file_name"]: d for d in almacen.leer("documents", ["file_name", "ingest_status", "ingest_error"])}
+    assert {n: d["ingest_status"] for n, d in st.items()} == {
+        "GAD_A-1_rev1.pdf": "PREPROCESSED", "GAD_A-2_rev1.pdf": "FAILED", "GAD_A-3_rev1.pdf": "PREPROCESSED"}
+    assert "NUL" in st["GAD_A-2_rev1.pdf"]["ingest_error"]
+    assert not almacen.leer("pages", igual={"doc_id": malo}) and almacen.contar("pages") == 2
+
+
+def test_sin_nul():
+    from vellum.fase01_ingesta.preprocesado.documento import NUL_VISIBLE, sin_nul
+    fila = {"text_raw": "\x00\x01A\x00", "original_span": {"text_raw": "\x00B", "bbox": [1, 2]}, "n": 3,
+            "ids": ["a\x00", ("b\x00",)], "text": None}
+    assert sin_nul(fila) == {"text_raw": f"{NUL_VISIBLE}\x01A{NUL_VISIBLE}",
+                             "original_span": {"text_raw": f"{NUL_VISIBLE}B", "bbox": [1, 2]}, "n": 3,
+                             "ids": [f"a{NUL_VISIBLE}", (f"b{NUL_VISIBLE}",)], "text": None}
+
+
+def test_ifc_que_no_cabe_se_sube_como_ifczip(run, almacen, tmp_path, monkeypatch, capsys):
+    import zipfile
+
+    from vellum.fase01_ingesta.nombres import parse_name
+    monkeypatch.setenv("VELLUM_STORAGE_MAX_MB", "0.001")            # ~1 KB
+    r = tmp_path / "r"
+    (r / "T-9").mkdir(parents=True)
+    (r / "T-9" / "T-9.ifc").write_text("ISO-10303-21;\n" + "/* relleno */\n" * 200 + "END-ISO-10303-21;\n")
+    (r / "T-9" / "notas.txt").write_text("x" * 5000)                # grande y no es IFC: no se sube
+    assert run("upload", r, "--prefix", "uploads/t9") == 1
+    out = capsys.readouterr()
+    assert "se sube comprimido como .ifcZIP" in out.out and "notas.txt pasa de" in out.err
+    keys = [k for k, _ in almacen.listar("documents", "uploads/t9")]
+    assert keys == ["uploads/t9/T-9/T-9.ifcZIP"]
+    with zipfile.ZipFile(almacen.bajar("documents", keys[0])) as z:
+        assert z.namelist() == ["T-9.ifc"] and z.read("T-9.ifc").startswith(b"ISO-10303-21;")
+    assert run("upload", r, "--prefix", "uploads/t9") == 1 and "1 ya estaban" in capsys.readouterr().out
+    info = parse_name("T-9.ifcZIP")
+    assert (info.tag, info.doc_type_hint) == ("T-9", "REFERENCE_MODEL")
+    assert run("register", "--prefix", "uploads/t9") == 0
+    doc = almacen.leer("documents", ["tag", "doc_type_hint", "file_ext"], igual={"file_name": "T-9.ifcZIP"})[0]
+    assert doc == {"tag": "T-9", "doc_type_hint": "REFERENCE_MODEL", "file_ext": "ifczip"}
