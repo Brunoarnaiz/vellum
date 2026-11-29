@@ -102,6 +102,7 @@ Las rutas de módulo cambian; los nombres de funciones y clases, no (`resolve`, 
 - Contestar preguntas (`answer_questions` de hack-tc03: la respuesta crea una versión en `modified_extractions`): es el
   bucle de revisión. Las funciones que usa (`apply_answers`, `close_answered`) siguen en `resolutor.preguntas`.
 - Los gates de calidad (`ga2model/quality/`, en `calidad/`): no estaban en el camino hasta `validated_extractions`.
-- La cola hacia el motor IFC (`ops.ifc_jobs`) y el disparo de la fase 04 al escribir un definitivo: orquestador.
+- ~~La cola hacia el motor IFC y el disparo de la fase 04 al escribir un definitivo~~: hecho, el worker
+  (`ops.jobs`, etapas INFER e IFC; ver [`../orquestador.md`](../orquestador.md#worker)).
 - `a_to_em.py`, `em_to_b.py` y `gap_resolver.py` siguen enteros: son una función o una clase de cientos de líneas, y
   partirlos es refactorizar, no migrar.
