@@ -32,6 +32,9 @@ from vellum.core.contrato.faults import (_GRADE_SEVERITY, LOW_CONFIDENCE, REQUIR
 
 from .geometria import build_assembly
 
+# Medidas que dan la forma del IFC: inferidas sin respaldo del plano (grado D) no se publican
+SHAPE_PATHS = frozenset({"shell.inside_diameter", "shell.outside_diameter", "shell.tangent_length"})
+
 
 def detect_faults(model: S.EquipmentModel, *, validacion: Any = None,
                   comprobaciones: Iterable[Any] | None = None) -> FaultReport:
@@ -95,16 +98,33 @@ def detect_faults(model: S.EquipmentModel, *, validacion: Any = None,
             add(FaultKind.ILLEGIBLE, FaultSeverity.MINOR, path, f"{path}: confianza {f.confidence:.2f}",
                 "LOW_CONFIDENCE", [f.source], confidence=f.confidence)
 
-    # inferido por la capa de inferencia: con regla, capa y porqué; la severidad depende del grado
+    # inferido por la capa de inferencia: con regla, capa y porqué; la severidad depende del grado. Una medida que da
+    # la forma del equipo (diámetro, TL-TL) inferida por estadística (grado D) es bloqueante: el IFC queda en borrador
+    # y la pregunta va al ingeniero. Mejor preguntar que publicar una forma inventada (29/11: cinco vessels de TR
+    # salían validados con el diámetro o el TL-TL inferidos y falsos, hasta 1300 donde el plano dice 2950).
     for path, f in flat.items():
         inf = f.inference
         if inf is None or f.value is None:
             continue
         val = f.value.value if hasattr(f.value, "value") else f.value
-        add(FaultKind.INFERRED, _GRADE_SEVERITY.get(inf.grade, FaultSeverity.MAJOR), path,
-            f"{path} = {val}{(' ' + f.unit) if f.unit else ''} (grado {inf.grade}, {inf.scope}: {inf.explanation})",
+        # La herencia de la otra revisión (REV.CARRY_FORWARD) no bloquea: solo arrastra lo que allí se leyó (una medida
+        # inferida no se hereda, ver core.contrato.capas.compat: el TL-TL calculado conserva la inferencia).
+        forma = path in SHAPE_PATHS and inf.grade == "D" and not str(inf.rule_id).startswith("REV.CARRY_FORWARD")
+        sev = FaultSeverity.BLOCKING if forma else _GRADE_SEVERITY.get(inf.grade, FaultSeverity.MAJOR)
+        add(FaultKind.INFERRED, sev, path,
+            f"{path} = {val}{(' ' + f.unit) if f.unit else ''} (grado {inf.grade}, {inf.scope}: {inf.explanation})"
+            + (": da la forma del IFC y no sale del plano; hay que leerla o confirmarla" if forma else ""),
             f"INFER:{inf.rule_id}", [f.source], grade=inf.grade, scope=inf.scope, source=inf.source,
             confidence=f.confidence)
+
+    # una medida de la forma puesta por defecto (sin regla ni lectura) tampoco se publica
+    for path in sorted(SHAPE_PATHS):
+        f = flat.get(path)
+        if f is not None and f.value is not None and f.inference is None and f.method == S.Method.INFERRED:
+            val = f.value.value if hasattr(f.value, "value") else f.value
+            add(FaultKind.INFERRED, FaultSeverity.BLOCKING, path,
+                f"{path} = {val}{(' ' + f.unit) if f.unit else ''} va por defecto: da la forma del IFC y no sale del "
+                "plano; hay que leerla o confirmarla", "SHAPE_DEFAULT", [f.source])
 
     # incoherencias que detectan las reglas de la capa de inferencia (fase 03, ya ejecutadas sin validadores)
     for c in comprobaciones or []:

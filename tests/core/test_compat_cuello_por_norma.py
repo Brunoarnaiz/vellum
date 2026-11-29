@@ -34,3 +34,16 @@ def test_cuello_por_norma_que_ya_casa_o_leido_no_se_toca():
     assert _cuello(_modelo_con_n1(8.0, 219.1)) == 219.1
     # un cuello leído del plano (otra regla) manda sobre la tabla
     assert _cuello(_modelo_con_n1(12.0, 330.0, regla="READ.TABLE@1")) == 330.0
+
+
+def test_tl_tl_calculado_conserva_la_inferencia_de_sus_extremos():
+    """El TL-TL sale de restar los extremos de los tramos: si uno se infirió, el TL-TL también (antes salía COMPUTED
+    con confianza 1 y una forma inventada pasaba los controles y se heredaba a la otra revisión)."""
+    from vellum.core.contrato.capas.compat import to_equipment_model
+    d = copy.deepcopy(json.loads(EJ.read_text(encoding="utf-8")))
+    shells = [c for c in d["components"] if c["type"] == "SHELL"]
+    shells[-1]["params"]["s1"] = {"v": shells[-1]["params"]["s1"]["v"], "b": "INFERRED", "grade": "D", "conf": 0.35,
+                                  "src": [], "rule": "SHELL.TL_FROM_NOZZLE_ELEVATIONS@1"}
+    tl = to_equipment_model(d).shell.tangent_length
+    assert tl.method.value == "inferred" or str(tl.method).endswith("INFERRED")
+    assert tl.inference is not None and tl.inference.grade == "D" and tl.confidence == 0.35
