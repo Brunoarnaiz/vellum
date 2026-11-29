@@ -206,10 +206,20 @@ def puntuar(out: Path, alm: Path) -> list[Resultado]:
     return res
 
 
+def detectados(r: Resultado, base: Resultado | None, codigos: list[str]) -> list[str]:
+    """Faults esperados que la trampa emite más veces que su plano limpio (los del limpio no cuentan)."""
+    out = []
+    for k, n in r.faults.items():
+        if any(c in k for c in codigos) and n > (base.faults.get(k, 0) if base else 0):
+            out.append(f"{k} ×{n - (base.faults.get(k, 0) if base else 0)}")
+    return out
+
+
 def informe(res: list[Resultado]) -> str:
     out = ["# Banco sintético: pipeline de Vellum frente a la verdad", ""]
     out.append("| Equipo | Rev | Campos correctos | Envolvente | Soporte | Boquillas | Diseño | Pesos | G11 |")
     out.append("|---|---|---|---|---|---|---|---|---|")
+    trampas = [r for r in res if r.esperados]
     for r in res:
         def pct(g=None):
             a, b = r.ok(g)
@@ -217,6 +227,13 @@ def informe(res: list[Resultado]) -> str:
         g = f"{r.g11['status']} {r.g11['metrics'].get('score', 0):.1f}" if r.g11 else "—"
         out.append(f"| {r.tag} | {r.rev} | {pct()} | {pct('envolvente')} | {pct('soporte')} | {pct('boquillas')} | "
                    f"{pct('diseño')} | {pct('pesos')} | {g} |")
+    if trampas:
+        por = {(x.tag, str(x.rev)): x for x in res}
+        n_ok = sum(1 for r in trampas for e in r.esperados
+                   if detectados(r, por.get((e.get("base", {}).get("tag"), str(e.get("base", {}).get("rev")))),
+                                 e["codigos"]))
+        out += ["", f"**Trampas detectadas: {n_ok} de {sum(len(r.esperados) for r in trampas)}.**"]
+    por_clave = {(r.tag, str(r.rev)): r for r in res}
     for r in res:
         out += ["", f"## {r.tag} rev {r.rev}", ""]
         if r.g11:
@@ -238,9 +255,10 @@ def informe(res: list[Resultado]) -> str:
         if r.esperados:
             out += ["", "**Faults esperados (trampas):**", ""]
             for e in r.esperados:
-                visto = any(any(c in k for c in e["codigos"]) for k in r.faults)
-                out.append(f"- {'✔ detectado' if visto else '✘ NO detectado'}: {e['trampa']} (espera "
-                           f"{', '.join(e['codigos'])})")
+                base = por_clave.get((e.get("base", {}).get("tag"), str(e.get("base", {}).get("rev"))))
+                nuevos = detectados(r, base, e["codigos"])
+                marca = f"✔ detectado ({', '.join(nuevos)})" if nuevos else "✘ NO detectado"
+                out.append(f"- {marca}: {e['trampa']} (espera {', '.join(e['codigos'])})")
         if r.faults:
             out += ["", "**Faults emitidos:** " + ", ".join(f"{k} ×{v}" for k, v in sorted(r.faults.items(),
                                                                                         key=lambda kv: -kv[1]))]

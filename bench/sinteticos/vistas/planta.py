@@ -140,7 +140,8 @@ class _Planta:
         txt = f"{b.proyeccion:.0f} TO ℄"
         h.texto(m[0] + nx * lado, m[1] + ny * lado, txt, alto=1.9, ang=ta, ancla="cb" if True else "cm",
                 color=AZUL, etiqueta=f"proy.{b.marca}")
-        self._marca(b, r_cara + fl.thickness * (2 if b.ciega else 1), th)
+        self._marca(b, r_cara + fl.thickness * (2 if b.ciega else 1), th,
+                    texto_ang=_fmt_ang(b.orient_rotulo) if b.orient_rotulo is not None else None)
 
     def _marca(self, b: Boquilla, r_desde: float, th: float, *, texto_ang: str | None = None) -> None:
         """Hexágono de la marca más allá de la brida, con su ángulo al lado; se aleja si choca con otra."""
@@ -279,11 +280,13 @@ def seccion(h: Hoja, e: Equipo, cx: float, cy: float, escala: float, z_arriba: f
     ``None`` en un extremo significa «hasta el fondo» (y entonces ``fondo`` dice qué fondo entra).
     """
     pl = _Planta(h, e, cx, cy, escala, nubes or set())
-    zt = e.tl_tl if z_arriba is None else z_arriba
-    zb = 0.0 if z_abajo is None else z_abajo
-    ro_max = max(e.ro_en(zb + 1), e.ro_en(zt - 1))
-    ro_min = min(e.ro_en(zb + 1), e.ro_en(zt - 1))
-    di = min(e.di_en(zb + 1), e.di_en(zt - 1))
+    zt = math.inf if z_arriba is None else z_arriba  # la sección de arriba recoge todo lo que quede por encima
+    zb = -math.inf if z_abajo is None else z_abajo
+    z_alto = min(zt, e.tl_tl) - 1
+    z_bajo = max(zb, 0.0) + 1
+    ro_max = max(e.ro_en(z_bajo), e.ro_en(z_alto))
+    ro_min = min(e.ro_en(z_bajo), e.ro_en(z_alto))
+    di = min(e.di_en(z_bajo), e.di_en(z_alto))
     pl.envolvente(ro_max, di / 2, ro_min if ro_max - ro_min > 1 else None)
     marcas = [b for b in e.boquillas if b.ubicacion == "shell" and zb <= b.z < zt]
     if fondo == "top":

@@ -27,7 +27,7 @@ from bench.sinteticos.plantillas import columna  # noqa: E402
 
 
 def test_modelos_limpios_sin_problemas():
-    for tag, revisiones, _ in catalogo():
+    for tag, revisiones, _, _ in catalogo(trampas=False):
         for e in revisiones:
             assert problemas(e) == [], f"{tag} rev {e.rev}"
 
