@@ -6,14 +6,17 @@ hace el worker Python (`src/vellum/core/orquestador`).
 | Función | Qué hace |
 |---|---|
 | `documents-upload/` | «Subir revisión» y «subir plano» de la web: planifica, da la subida firmada a Storage, comprueba el SHA-256 y registra el documento (`registrar_subida`). **Hecha** |
-| `review-apply/` | «Aplicar» del ingeniero: guarda el cambio auditado y pide recompilar el IFC |
-| `events-dispatch/` | Lee la bandeja de salida de eventos y la reparte a CRM y correo |
-| `crm-webhook/` | Entradas desde el CRM de la empresa (proyectos, equipos) |
-| `email-inbound/` | Planos que llegan por correo → documento nuevo |
-| `api-v1/` | API para integradores, con clave por empresa |
-| `_shared/` | Cliente de Supabase, CORS, auth y errores (`supabase.ts`, `cors.ts`); ids y planos, port de fase01_ingesta (`ids.ts`, `planos.ts`); conectores de CRM y correo |
+| `review-apply/` | «Aplicar» desde la pantalla de revisión: guarda el cambio auditado y pide recompilar el IFC. *Diseñada, sin código*: hoy el «Aplicar» del chat va por la API de Datum |
+| `events-dispatch/` | Lee la bandeja de salida de eventos y la reparte a CRM y correo. *Diseñada, sin código* |
+| `crm-webhook/` | Entradas desde el CRM de la empresa (proyectos, equipos). *Diseñada, sin código* |
+| `email-inbound/` | Planos que llegan por correo → documento nuevo. *Diseñada, sin código* |
+| `api-v1/` | API para integradores, con clave por empresa. *Diseñada, sin código* |
+| `_shared/` | Cliente de Supabase, CORS, auth y errores (`supabase.ts`, `cors.ts`); ids y planos, port de fase01_ingesta (`ids.ts`, `planos.ts`). Los conectores de CRM y correo (`crm/`, `email/`) están diseñados, sin código |
 
-El correo sale siempre por API HTTP (Resend, Microsoft Graph, Gmail): las Edge Functions no pueden abrir SMTP.
+Las que pone «diseñada, sin código» tienen solo un README con su contrato; las tablas que van a usar ya están en la
+migración `20261129150000_crm_correo.sql`.
+
+El correo saldrá siempre por API HTTP (Resend, Microsoft Graph, Gmail): las Edge Functions no pueden abrir SMTP.
 
 ## Desarrollo
 

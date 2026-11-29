@@ -12,7 +12,7 @@ Los botones «subir revisión» y «subir plano» de la web (`apps/web/src/datos
 `tipo: "plano"` con `tag`, `doc_type` y `rev` (abre un plano propio, PRIVATE de quien lo sube). Siempre `file_name`,
 `sha256`, `size` y `page_count`.
 
-Los mensajes nunca hablan de un plano que el usuario no ve: lo visible se lee con su JWT (RLS). Aún no hay cola: el
-documento queda `UPLOADED` y la fase 01 lo recoge en su siguiente pasada.
+Los mensajes nunca hablan de un plano que el usuario no ve: lo visible se lee con su JWT (RLS). El documento queda
+`UPLOADED` y su fila despierta al worker (cola `ops.jobs`), que lo preprocesa, lo clasifica y lo lleva hasta el IFC.
 
 Viene de hack-tc03: `dashboard/server.py` (rutas `/api/planos/…`) y `dashboard/altas.py`.

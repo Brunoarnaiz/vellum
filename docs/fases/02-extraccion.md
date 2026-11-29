@@ -14,7 +14,7 @@ Código: `src/vellum/fase02_extraccion/`. Viene de `extract/` de hack-tc03 (ver 
 El extractor es solo determinista (sin IA): lee tablas de boquillas, cotas «EL.±», ángulos escritos en las plantas,
 diámetros, TL-TL, fondos, soporte, datos de diseño y pesos. No convierte unidades ni deduce nada: eso es la fase 03.
 Las cabeceras, notaciones y etiquetas en cada idioma están en `vocabulario.yaml`; un plano nuevo se cubre añadiendo
-términos ahí (y subiendo su `version`, que entra en la del extractor: `det-rules-v7+vocab-4`).
+términos ahí (y subiendo su `version`, que entra en la del extractor: `det-rules-v8+vocab-5`).
 
 Reglas de escritura:
 
@@ -72,7 +72,7 @@ el extractor original sobre la misma evidencia: las 20 extracciones son idéntic
 | hack-tc03 (`extract/`) | vellum |
 |---|---|
 | `deterministic.py` de 945 líneas | `determinista/`, partido por responsabilidades (vocabulario, texto, página, lecturas, cotas, boquillas, orientaciones, etiquetas, carcasa, extractor); misma lógica y misma versión |
-| Cola `ops.extraction_jobs`, intentos en `ops.extraction_attempts`, reserva con lease, reintentos y `DEAD_LETTER` (`worker.py`) | Órdenes calculadas al vuelo con el mismo `job_id`; cada orden se ejecuta una vez y su fallo se informa. La cola llega con el orquestador |
+| Cola `ops.extraction_jobs`, intentos en `ops.extraction_attempts`, reserva con lease, reintentos y `DEAD_LETTER` (`worker.py`) | Órdenes calculadas al vuelo con el mismo `job_id`; cada orden se ejecuta una vez y su fallo se informa. La cola, las reservas y los reintentos son del worker (`ops.jobs`, etapa EXTRACT) |
 | `LocalBackend` (JSONL), `DatabricksBackend` (SQL de Databricks), `LocalStore` | `core/almacen` (Supabase o local); `extractions.attempt_id` queda nulo hasta que haya intentos |
 | `build_equipment` (sustituto local de la clasificación) y `profiles.py` (parseaba la migración 0103) | `equipment` lo rellena la fase 01 y los perfiles se leen de `processing_profiles` |
 | JSON crudo en el Volume (`uploads/extractions/…/attemptN`) | Bucket `extractions`: `<TAG>/rev<N>/<job_id>.lecturas.json` y `.traza.txt` |

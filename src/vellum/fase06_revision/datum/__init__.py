@@ -11,8 +11,9 @@ Opcional: el camino PDF → IFC no lo necesita.
     turno       un turno de principio a fin (lo usan la CLI y la API)
     cli         python -m vellum datum publicar | catalogo | preguntar
 
-Viene de hack-tc03: ``chat/``, ``chatbot/`` y ``rag/`` (tres carpetas para un solo asistente). Faltan los adjuntos y
-``crear_html``, que llegan con su API (``api/``), y el servidor MCP (``mcp/``). Ver docs/fases/06-revision.md.
+Viene de hack-tc03: ``chat/``, ``chatbot/`` y ``rag/`` (tres carpetas para un solo asistente). Los adjuntos
+(``adjuntos``) y ``crear_html`` (``html``) se usan desde su API (``vellum.fase06_revision.api``). Ver
+docs/fases/06-revision.md.
 """
 
 from .catalogo import Catalogo, Contexto, Fila, filas_codigo, leer, publicar

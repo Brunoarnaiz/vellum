@@ -1,9 +1,9 @@
 # Fase 06 · Revisión
 
-Delta entre revisiones, Datum, su API y el servidor MCP.
+Delta entre revisiones, Datum y su API.
 
-Código: `src/vellum/fase06_revision/`. De momento están migrados el **delta** (`delta/`), que es lo que va en el
-camino al IFC publicado, y la consulta de **Datum** ([`datum/`](#datum-datum)). El delta viene de `ga2model/diff/`,
+Código: `src/vellum/fase06_revision/`. El **delta** (`delta/`) va en el camino al IFC publicado; **Datum**
+([`datum/`](#datum-datum)) es el asistente de la web, con su API (`api/`). El delta viene de `ga2model/diff/`,
 `ga2model/impact/` y la parte de revisiones de `compile_and_inspect_bundle` (`ga2model/ifc/tables.py`) de hack-tc03.
 
 ## Qué entra y qué sale
@@ -59,8 +59,7 @@ guardar_compilacion(db, comp); guardar_validacion(db, v); guardar_delta(db, d)
 ## Datum (`datum/`)
 
 El asistente: responde sobre los planos con el valor exacto de `extracted_fields` y su evidencia (página y recuadro).
-Viene de `chat/`, `chatbot/` y `rag/` de hack-tc03 (unas 9.000 líneas sin tests, escritas por un enjambre de agentes)
-y se ha migrado **por tramos**: consulta, modificaciones, la API para la web (con los PDF adjuntos y `crear_html`).
+Viene de `chat/`, `chatbot/` y `rag/` de hack-tc03 (unas 9.000 líneas sin tests) y se ha migrado **por tramos**: consulta, modificaciones, la API para la web (con los PDF adjuntos y `crear_html`).
 El servidor MCP no se hace: no hace falta.
 
 | Módulo | Qué hace |
@@ -102,8 +101,9 @@ en `app_users`). `preguntar` llama al modelo.
 3. `aplicar_modificacion` recalcula el plan sobre la misma base (inmutable): si no saliesen los mismos cambios, no
    guarda. Además, el usuario tiene que poder escribir en algún plano del equipo (ADMIN, dueño o miembro con WRITE:
    la regla de `sec.puede_escribir_plan`).
-4. Se guarda la fila de `modified_extractions` (y la versión 0 pasa a MODIFIED). Nada más: el IFC y la fila de
-   `extracted_fields` los hace `python -m vellum ifc run`; hasta entonces la consulta da los valores de antes.
+4. Se guarda la fila de `modified_extractions` (y la versión 0 pasa a MODIFIED). El IFC y la fila de
+   `extracted_fields` los hace el worker, al que despierta esa fila (etapa IFC; a mano, `python -m vellum ifc run`);
+   hasta entonces la consulta da los valores de antes.
 
 Cada versión se valida con `capas.validate_model` y se firma con `capas.model_sha256` (lo que recalcula el motor
 IFC) antes de guardarla. Para quitar la escritura sin desplegar: `enabled = false` en la fila
@@ -128,7 +128,8 @@ cada 15 s sin eventos, un `: latido`. Si la web corta el stream (Esc), el turno 
 - **Adjuntos sin pasar por la API.** Vercel corta los cuerpos a 4,5 MB: la API da sitio y una URL firmada del bucket
   `datum` y el navegador sube el PDF directo a Storage (con su SHA-256, páginas y el texto del principio, por pdf.js).
 - **El «Aplicar» del chat** va por la API de Datum (recalcula el plan y lo valida con el contrato en Python);
-  `review-apply` queda para las respuestas a preguntas de la pantalla de revisión.
+  la Edge Function `review-apply`, para las respuestas a preguntas de la pantalla de revisión, está diseñada y sin
+  código.
 
 Despliegue: proyecto de Vercel `vellum-datum`, en **https://vellum-datum.vercel.app** (Python, región `dub1`, al
 lado de Supabase en eu-west-1), con
@@ -195,8 +196,8 @@ tal cual de hack-tc03: el HTML va en la llamada y la web lo enseña con «Descar
   DATA_ALERT de su parámetro.
 - **Planes sin memoria del proceso.** En hack-tc03 vivían en memoria y se perdían al reiniciar o con varios
   procesos; aquí quedan en la conversación y se recalculan al aplicar.
-- Aplicar pide poder escribir en un plano del equipo (en hack-tc03 bastaba con verlo). Sin cola `ops.ifc_jobs`,
-  sin disparo de Jobs y sin el interruptor de solo lectura (`enabled = false` en `datum_tools` hace lo mismo).
+- Aplicar pide poder escribir en un plano del equipo (en hack-tc03 bastaba con verlo). Sin cola `ops.ifc_jobs`
+  (la recompilación la dispara la propia fila nueva, ver [orquestador](../orquestador.md#worker)) y sin el interruptor de solo lectura (`enabled = false` en `datum_tools` hace lo mismo).
   `chatbot_model` guarda el modelo del asistente (hack-tc03 ponía «deterministic»).
 
 ### Tramos

@@ -140,7 +140,7 @@ registrar, y volver a registrar no cambia números de revisión. Con los planos 
 
 - ~~Los Jobs y el orquestador que encadenan las fases~~: hecho, el worker (`python -m vellum worker run`, ver
   [`../orquestador.md`](../orquestador.md#worker)) preprocesa y clasifica lo que se sube y lo pasa a la fase 02.
-- La web: que el dueño cambie el acceso o comparta desde la interfaz (hoy, `access` con la clave secreta) y que las
-  Edge Functions de subida escriban `plan_acl` igual que `register`.
-- Políticas de Storage para los buckets `extractions`, `ifc` y `reports` cuando sus rutas estén fijadas (hoy, solo ADMIN).
-- El botón de subida de la web (`supabase/functions/documents-upload`), que hará lo mismo que `upload` + `register`.
+- La web: que el dueño cambie el acceso o comparta desde la interfaz (hoy, `access` con la clave secreta). La subida
+  de la web (`supabase/functions/documents-upload`) ya hace lo mismo que `upload` + `register`, `plan_acl` incluido.
+- Políticas de Storage para los buckets `extractions` y `reports` (hoy, solo ADMIN); `documents`, `pages` e `ifc` ya
+  se leen con `sec.puede_ver_fichero`.
