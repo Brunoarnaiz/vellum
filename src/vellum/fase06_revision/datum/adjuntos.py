@@ -255,7 +255,9 @@ def planificar(args: dict[str, Any], ctx, _cat=None) -> dict[str, Any]:
                 "motivo": f"Ese PDF ya está registrado como {mismo['file_name']} ({mismo['doc_id']}).",
                 "siguiente_paso": "Dile al usuario dónde está; el mismo fichero no se registra dos veces."}
 
-    conocidos = sorted({(r.get("tag") or "").upper() for r in docs if r.get("tag")})
+    # los TAG que ve el usuario: los de sus planos y los de sus equipos (un equipo puede no tener aún documentos)
+    equipos = ctx.db.leer("equipment", ["tag"])
+    conocidos = sorted({(r.get("tag") or "").upper() for r in [*docs, *equipos] if r.get("tag")})
     texto = f"{meta['file_name']} {meta.get('texto') or ''}".upper()
     en_texto = [t for t in conocidos if len(t) >= 4 and re.search(rf"(?<![A-Z0-9]){re.escape(t)}(?![A-Z0-9])", texto)]
     tag = str(args.get("tag") or "").strip().upper() or (en_texto[0] if len(en_texto) == 1 else None)

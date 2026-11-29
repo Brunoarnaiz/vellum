@@ -1,4 +1,4 @@
-// Conversaciones pasadas (ops.chat_sessions): en la misma ventana, en el sitio de la conversación, agrupadas por equipo.
+// Conversaciones pasadas (datum_sessions): en la misma ventana, en el sitio de la conversación, agrupadas por equipo.
 import { useMemo, useState } from "react";
 import { Icon } from "../icons";
 import { cls } from "../util";
@@ -18,8 +18,12 @@ export function haceUtc(s?: string | null): string {
   return d < 30 ? `hace ${d} d` : new Date(iso).toLocaleDateString("es-ES", { day: "numeric", month: "short" });
 }
 
+/** La opción del selector de un modelo guardado: «anthropic/claude-haiku-5.5» (gateway), «claude-haiku-5-5» o «haiku». */
+export const opcionModelo = (id: string | null | undefined, modelos: ChatModelOption[]) =>
+  !id ? undefined : modelos.find((m) => m.id === id) ?? modelos.find((m) => id.toLowerCase().replace(/\./g, "-").includes(m.id));
+
 export const etiquetaModelo = (id: string | null | undefined, modelos: ChatModelOption[]) =>
-  !id ? "" : modelos.find((m) => m.id === id)?.label ?? id.replace(/^databricks-/, "");
+  !id ? "" : opcionModelo(id, modelos)?.label ?? id.replace(/^anthropic\//, "");
 
 const coste = (n?: number) => (n ? `${n < 0.01 ? n.toFixed(4) : n.toFixed(2)}\u00a0$`.replace(".", ",") : "");
 
@@ -44,11 +48,11 @@ export function Sesiones({ sesiones, estado, error, actual, modelos, onAbrir, on
           <Icon n="buscar" s={13} />
           <input placeholder="Buscar por título, equipo o modelo" value={q} onChange={(e) => setQ(e.target.value)} autoFocus />
         </div>
-        <button className="as-b" aria-label="Recargar las sesiones" onClick={onRecargar} title="Volver a leer ops.chat_sessions"><Icon n="refrescar" s={13} /></button>
+        <button className="as-b" aria-label="Recargar las sesiones" onClick={onRecargar} title="Volver a leer las conversaciones"><Icon n="refrescar" s={13} /></button>
         <button className="as-b" onClick={onNueva}><Icon n="mas" s={13} /> Nueva</button>
       </div>
 
-      {estado === "cargando" && <div className="as-ses-t"><span className="spin" style={{ width: 14, height: 14 }} /> Leyendo ops.chat_sessions…</div>}
+      {estado === "cargando" && <div className="as-ses-t"><span className="spin" style={{ width: 14, height: 14 }} /> Leyendo tus conversaciones…</div>}
       {estado === "error" && <div className="as-ses-t err">No se pudieron leer las conversaciones: {error}</div>}
       {estado === "ok" && total === 0 && (
         <div className="as-ses-t">{q ? "Ninguna conversación coincide" : "Aún no hay conversaciones guardadas. La primera pregunta abre una."}</div>
@@ -74,7 +78,7 @@ export function Sesiones({ sesiones, estado, error, actual, modelos, onAbrir, on
           </ul>
         </details>
       ))}
-      <div className={cls("as-ses-pie", estado !== "ok" && "oculto")}>Guardadas en <span className="mono">ops.chat_sessions</span> · solo ves las tuyas</div>
+      <div className={cls("as-ses-pie", estado !== "ok" && "oculto")}>Guardadas en <span className="mono">datum_sessions</span> · solo ves las tuyas</div>
     </div>
   );
 }

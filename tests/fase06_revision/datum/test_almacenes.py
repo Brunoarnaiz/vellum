@@ -124,3 +124,22 @@ def test_almacen_usuario_lee_con_rls_y_no_escribe(db, request, tmp_path):
         como_ana.cerrar()
     with pytest.raises(AlmacenError, match="claims"):
         AlmacenUsuario(url, {}, tmp_path / "c")
+
+
+def test_almacen_usuario_aguanta_lecturas_a_la_vez(db, request, tmp_path):
+    """Las herramientas de una vuelta leen a la vez en hilos por la misma conexión: no se cruzan las transacciones."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    from vellum.core.almacen import AlmacenUsuario
+
+    _postgres(db)
+    publicar(db)
+    ana = usuario_por_correo(db, "ana@x.es")
+    como_ana = AlmacenUsuario(request.getfixturevalue("pg_preparada"), {"sub": ana, "role": "authenticated"},
+                              tmp_path / "c")
+    try:
+        with ThreadPoolExecutor(8) as ex:
+            cuentas = list(ex.map(lambda _: len(como_ana.leer("datum_tools", ["name"])), range(64)))
+        assert set(cuentas) == {19}
+    finally:
+        como_ana.cerrar()

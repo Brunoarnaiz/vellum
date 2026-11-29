@@ -1,12 +1,12 @@
 // Datum, el asistente de planos, con la terminal de LITS como modelo: ventana flotante que se arrastra y se redimensiona, o
-// pantalla dividida; conversaciones pasadas de ops.chat_sessions; selector de modelo; y el razonamiento, las skills y
+// pantalla dividida; conversaciones pasadas de datum_sessions; selector de modelo; y el razonamiento, las skills y
 // las herramientas de cada turno a la vista. Eventos y endpoints: docs/chat/README.md §14.
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type DragEvent, type KeyboardEvent } from "react";
 import { Icon } from "../icons";
 import { cls } from "../util";
 import { ArchivoHtml } from "./ArchivoHtml";
 import { Markdown } from "./Markdown";
-import { Sesiones, etiquetaModelo, haceUtc } from "./Sesiones";
+import { Sesiones, etiquetaModelo, haceUtc, opcionModelo } from "./Sesiones";
 import { ASAS, useVentana } from "./Ventana";
 import { aplicar, cortarTurno, fmtArgs, repintar, uid, type AdjuntoChip, type Linea, type LineaTool, type MensajeGuardado, type Pensamiento } from "./eventos";
 import {
@@ -173,7 +173,8 @@ export function Chat({ open, onClose, contexto, onEvidencia, onDocumento }: Prop
       if (turnoRef.current !== mio) return;   // mientras tanto se abrió otra, se empezó una nueva o se preguntó algo
       setLineas(repintar((data.messages || []) as MensajeGuardado[]).map((l) => (l.kind === "thinking" ? { ...l, abierto: !plegarRef.current } : l)));
       const m = (data.messages || []).filter((x) => x.role === "assistant" && x.model).pop()?.model ?? s?.model;
-      if (m && modelos.some((x) => x.id === m)) setModelo(m);
+      const op = opcionModelo(m, modelos);
+      if (op) setModelo(op.id);
     } catch (e) {
       if (turnoRef.current !== mio) return;
       setLineas([{ id: uid("err"), kind: "error", message: `No se pudo abrir la conversación: ${String((e as Error).message || e)}` }]);

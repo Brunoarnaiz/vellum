@@ -135,8 +135,17 @@ def test_plano_nuevo_duplicado_y_lo_que_falta(db):
     assert sub.llamadas[-1] | {"sha256": "-"} == {"accion": "plan", "tipo": "plano", "tag": "47T05",
                                                   "doc_type": "DATASHEET", "rev": 1, "file_name": "HDM_47T05.pdf",
                                                   "sha256": "-", "size": len(PDF), "page_count": 1}
-    falta = adjuntos.planificar({"adjunto_id": meta["adjunto_id"]}, ctx)
-    assert falta["estado"] == "AMBIGUO" and "TAG" in falta["motivo"] and falta["file_name"] == "HDM_47T05.pdf"
+    sin_tag = _adjuntar(db, "plano_raro.pdf", texto="")
+    falta = adjuntos.planificar({"adjunto_id": sin_tag["adjunto_id"]}, ctx)
+    assert falta["estado"] == "AMBIGUO" and "TAG" in falta["motivo"] and falta["file_name"] == "plano_raro.pdf"
+    # 47T05 es un equipo que ve: el TAG sale del nombre y solo falta el tipo
+    sin_tipo = adjuntos.planificar({"adjunto_id": meta["adjunto_id"]}, ctx)
+    assert sin_tipo["estado"] == "AMBIGUO" and "tipo" in sin_tipo["motivo"]
+    # un equipo sin documentos también cuenta como TAG conocido (sale del nombre del fichero)
+    db.guardar("equipment", [{"equipment_id": "e-NUEVO-1", "tag": "NUEVO-1"}], "equipment_id")
+    solo_eq = adjuntos.planificar({"adjunto_id": _adjuntar(db, "GAD_NUEVO-1.pdf", texto="")["adjunto_id"],
+                                   "doc_type": "GA"}, ctx)
+    assert (solo_eq["estado"], solo_eq["tag"], solo_eq["como"]) == ("RESUELTO", "NUEVO-1", "NUEVO")
     # el TAG del texto, si es uno conocido, vale; el tipo sigue faltando
     meta2 = _adjuntar(db, "plano.pdf", texto="Recipiente 30V07, alzado")
     tipo = adjuntos.planificar({"adjunto_id": meta2["adjunto_id"]}, ctx)
