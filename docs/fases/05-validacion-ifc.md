@@ -59,5 +59,5 @@ G10 necesita el `Assembly` esperado de la fase 04 (`Compilacion.assembly`): lleg
 ## Pendiente
 
 El encadenado compilación → controles → delta → publicación ya está en el tramo IFC del orquestador
-(`python -m vellum ifc run`, ver [`../orquestador.md`](../orquestador.md)). Falta la cola persistente y el disparo al
-llegar cada versión, con la migración `ops`.
+(`python -m vellum ifc run`, ver [`../orquestador.md`](../orquestador.md)), y el worker lo ejecuta con la cola `ops.jobs`
+al llegar cada versión.

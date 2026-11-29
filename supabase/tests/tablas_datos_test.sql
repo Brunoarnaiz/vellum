@@ -26,9 +26,9 @@ select set_eq(
 );
 
 select is(
-  (select count(*)::int from pg_namespace where nspname in ('bronze', 'silver', 'gold', 'ref', 'ops')),
+  (select count(*)::int from pg_namespace where nspname in ('bronze', 'silver', 'gold', 'ref')),
   0,
-  'no quedan esquemas bronze, silver, gold ni ref (ni ops todavía)'
+  'no quedan esquemas bronze, silver, gold ni ref (ops es la cola del worker: ops_test.sql)'
 );
 
 select is(

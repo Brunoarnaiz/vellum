@@ -102,4 +102,5 @@ grupos que el extractor no asocia y los ángulos que solo se deducen de la posic
 
 ## Pendiente
 
-- La cola `extraction_jobs`/`extraction_attempts`, los reintentos y el worker (orquestador).
+- Nada de la cola: el worker ejecuta estas mismas órdenes (`ops.jobs`, etapa EXTRACT, con el mismo `job_id`) con
+  reintentos y DEAD_LETTER (ver [`../orquestador.md`](../orquestador.md#worker)).

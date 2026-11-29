@@ -1,4 +1,5 @@
-# CI de vellum: tests de Python (con Postgres desechable), build de la web, Edge Functions (Deno) y pgTAP.
+# CI de vellum: tests de Python (con Postgres desechable), build de la web, Edge Functions (Deno), pgTAP y la
+# imagen del worker.
 # Ningún job habla con el proyecto de Supabase ni gasta en modelos: no hay secretos y tests/conftest.py borra las
 # variables de Supabase y de los LLM antes de cada test.
 name: CI
@@ -97,3 +98,17 @@ jobs:
       # Solo el Postgres de Supabase: aplica supabase/migrations y el seed
       - run: supabase db start
       - run: supabase test db
+
+  worker-image:
+    name: Imagen del worker (docker build + prueba)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -f infra/worker.Dockerfile -t vellum-worker .
+      # Dentro de la imagen: Tesseract, la CLI del worker y la tubería IFC entera sobre un ejemplo del contrato
+      - run: docker run --rm --entrypoint tesseract vellum-worker --list-langs 2>&1 | grep -x spa
+      - run: docker run --rm vellum-worker worker --help
+      - run: >-
+          docker run --rm -v "$PWD/contracts/ejemplos:/datos:ro" --tmpfs /tmp/salida:uid=10001
+          vellum-worker ficheros compilar /datos/EJ-V-0001_rev1.modelo.json --out /tmp/salida
