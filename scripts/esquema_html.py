@@ -42,6 +42,8 @@ TABLAS_FLUJO = {
     "revision_diffs": ("c1", 16, "delta rev1 → rev2, IFC coloreado y BCF"),
     "ifc_inspections": ("c3", 16, "G10 · cada medida frente al plano"),
     "reference_comparisons": ("R", 16, "G11 · frente al IFC de referencia"),
+    "datum_tools": ("R", 13, "una herramienta o guía que ve Datum"),
+    "datum_sessions": ("R", 15, "una conversación con Datum, de su usuario"),
     "ifc_models": ("c2", 18, "el IFC publicado, uno por equipo y revisión"),
 }
 
@@ -122,7 +124,7 @@ AGENTES = [
     {"id": "datum", "nombre": "Datum", "fase": "06", "col": "R", "fila": 14, "clase": "asistente",
      "texto": "Responde con la evidencia del plano y propone cambios; solo se escriben al pulsar «Aplicar».",
      "corre": "API de Datum (Python) → review-apply", "codigo": "src/vellum/fase06_revision/datum · api",
-     "lee": ["extracted_fields"], "ciclo": ["modified_extractions"],
+     "lee": ["extracted_fields", "datum_tools"], "escribe": ["datum_sessions"], "ciclo": ["modified_extractions"],
      "consulta": ["documents", "ifc_models"]},
     {"id": "delta", "nombre": "Delta", "fase": "06", "col": "c1", "fila": 15, "clase": "determinista",
      "texto": "En paralelo a los controles: compara el IFC nuevo con el de la revisión anterior pieza a pieza (GlobalId).",
@@ -146,6 +148,7 @@ SIN_AGENTE = {
     "processing_profiles": "la carga inicial (datos_iniciales) o un administrador",
     "app_users": "Supabase Auth, al dar de alta un usuario",
     "plan_members": "el dueño del plano o un ADMIN, al compartirlo",
+    "datum_tools": "python -m vellum datum publicar, desde el código",
 }
 
 # Lo que se lee sin un agente en medio: las vistas y el dashboard. (de, a)
@@ -185,9 +188,8 @@ BUCKETS = {
 # Lo que aún no existe
 PENDIENTE = [
     {"titulo": "ops · colas del orquestador", "texto": "Órdenes de extracción y del motor IFC, intentos, traza de "
-     "cada control (G08–G11), backtest de la inferencia y sesiones del asistente.",
-     "tablas": ["extraction_jobs", "extraction_attempts", "ifc_jobs", "execution_gates", "inference_backtest",
-                "chat_sessions", "chat_tools"]},
+     "cada control (G08–G11) y backtest de la inferencia.",
+     "tablas": ["extraction_jobs", "extraction_attempts", "ifc_jobs", "execution_gates", "inference_backtest"]},
     {"titulo": "vistas", "texto": "IFC vigente por equipo, versiones que se pueden publicar y KPIs de calidad.",
      "tablas": ["v_ifc_current", "v_ifc_publishable", "v_ifc_source_versions", "v_kpi_ifc_quality",
                 "v_kpi_reference_audit", "v_kpi_revisions_summary"]},

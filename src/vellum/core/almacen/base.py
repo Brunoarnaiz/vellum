@@ -105,10 +105,14 @@ class Almacen(ABC):
 
 
 def json_default(v):
-    """Para json.dumps: fechas → texto ISO, conjuntos → listas y escalares o arrays de numpy → Python."""
+    """Para json.dumps: fechas → texto ISO, conjuntos → listas, Decimal (columnas numeric) → número y escalares o
+    arrays de numpy → Python."""
     import datetime as dt
+    from decimal import Decimal
     if isinstance(v, (dt.datetime, dt.date)):
         return v.isoformat()
+    if isinstance(v, Decimal):
+        return float(v)
     if isinstance(v, (set, frozenset)):
         return sorted(v)
     if hasattr(v, "item") and getattr(v, "ndim", 0) == 0:

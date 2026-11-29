@@ -6,6 +6,7 @@
     python -m vellum inferencia …  fase 03 (vellum.fase03_inferencia.cli)
     python -m vellum ifc …         fases 04–06 encadenadas hasta ifc_models (vellum.core.orquestador.ifc.cli)
     python -m vellum revision …    fase 06: diff entre revisiones (vellum.fase06_revision.cli)
+    python -m vellum datum …       fase 06: Datum, el asistente (vellum.fase06_revision.datum.cli)
 """
 
 from __future__ import annotations
@@ -20,6 +21,7 @@ GRUPOS = {
     "inferencia": ("vellum.fase03_inferencia.cli", "fase 03: JSON crudo → JSON definitivo (capa B) y preguntas"),
     "ifc": ("vellum.core.orquestador.ifc.cli", "fases 04–06: JSON definitivo → IFC validado y publicado (ifc_models)"),
     "revision": ("vellum.fase06_revision.cli", "fase 06: diff entre revisiones, IFC↔IFC y resumen de impacto"),
+    "datum": ("vellum.fase06_revision.datum.cli", "fase 06: Datum, el asistente (catálogo y preguntas)"),
 }
 
 

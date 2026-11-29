@@ -1,0 +1,12 @@
+DESIGN_DATA.code DESIGN_DATA.corrosion_allowance DESIGN_DATA.design_pressure DESIGN_DATA.design_temperature
+DESIGN_DATA.mawp DESIGN_DATA.min_design_temperature DESIGN_DATA.operating_pressure DESIGN_DATA.operating_temperature
+DESIGN_DATA.test_pressure FRAME.azimuth FRAME.x FRAME.y FRAME.z HEAD.crown_radius HEAD.depth HEAD.inner_diameter
+HEAD.kind HEAD.s_tangent HEAD.thickness NOZZLE.dir_x NOZZLE.dir_y NOZZLE.dir_z NOZZLE.dn NOZZLE.face_distance
+NOZZLE.face_s NOZZLE.facing NOZZLE.flange_outer_diameter NOZZLE.flange_thickness NOZZLE.flange_type NOZZLE.kind
+NOZZLE.neck_length NOZZLE.neck_outer_diameter NOZZLE.neck_thickness NOZZLE.nps NOZZLE.offset NOZZLE.r
+NOZZLE.rating_class NOZZLE.rating_system NOZZLE.s NOZZLE.service NOZZLE.theta NOZZLE.x NOZZLE.y NOZZLE.z
+SHELL.inner_diameter SHELL.kind SHELL.s0 SHELL.s1 SHELL.thickness SUPPORT.axis_height SUPPORT.base_plate_length
+SUPPORT.base_ring_inner_diameter SUPPORT.base_ring_outer_diameter SUPPORT.base_ring_thickness SUPPORT.contact_angle
+SUPPORT.count SUPPORT.kind SUPPORT.outer_diameter_base SUPPORT.outer_diameter_top SUPPORT.pitch_diameter
+SUPPORT.projection SUPPORT.role SUPPORT.s_base SUPPORT.s_center SUPPORT.s_top SUPPORT.section SUPPORT.section_width
+SUPPORT.theta_first SUPPORT.thickness SUPPORT.width WEIGHT.empty WEIGHT.lifting WEIGHT.operating WEIGHT.test
