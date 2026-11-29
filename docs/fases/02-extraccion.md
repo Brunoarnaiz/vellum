@@ -79,6 +79,27 @@ el extractor original sobre la misma evidencia: las 20 extracciones son idéntic
 | `extract jobs` + `extract run`; en Databricks solo para TAG con GA sin orden | `extraccion run` (pendiente = GA preprocesado sin extracción vigente o con evidencia nueva); `--all` para reextraer |
 | Verdad en `extract/verdad/` y `~/Desktop/ga2ifc/ejemplos` | Fuera de git: `VELLUM_DATOS/verdad` (verdad y `correcciones.json` juntas) |
 
+## Lo que se lee del plano en vez de inferirlo (29/11, `det-rules-v8+vocab-5`)
+
+Con los planos de Técnicas Reunidas, 65 de las 94 preguntas al ingeniero tenían la respuesta escrita en el plano y
+cinco vessels se publicaban con el diámetro o el TL-TL inventados. Lo que el extractor lee ahora:
+
+| Qué | Ejemplo |
+|---|---|
+| «ID» sin puntos, solo con Ø detrás o en una cota girada | «ID Ø2950 x 13mm», «ID 2950» en vertical (31V07) |
+| Rótulos de TL-TL largos o en inglés llano | «DISTANCE BETWEEN TANGENTS», «DISTANCE FROM T.T.L. TO B.T.L. / DISTANCIA …» |
+| Diámetro de tanque del OCR | «Int. TK #20270» (la Ø leída como «#») |
+| Filas de la hoja de datos, con su unidad | «Shell ID 1250 mm», «Length between tangents 2100 mm», «Tank Diameter ID: 20.27 m», «Shell Height 22 m» |
+| Secciones de la tabla que no son boquillas | «other equipment», «TOEBEHOREN – ACCESSORIES»: orejetas, placas, escaleras |
+| Boquillas anuladas en el GA | «N5 (deleted)»: no existe en esa revisión, tampoco en la hoja de datos más antigua |
+| «NA» en tamaño o brida | no aplica (sensores sin brida), no falta |
+| Un ángulo para un grupo de marcas | «270º M6 M1», si la posición dibujada de cada marca no lo contradice |
+| Pesos | no el caso «upset», ni una nota («10.- OPEN NOZZLES…»), ni la tabla de cargas en N |
+
+Lo que sigue sin leerse, y por eso sigue preguntándose: diámetros acotados solo con «Ø» (pueden ser exteriores),
+el reparto de tramos de una columna con varios diámetros (sale sumando la cadena de virolas), cotas de boquillas en
+grupos que el extractor no asocia y los ángulos que solo se deducen de la posición en el dibujo.
+
 ## Pendiente
 
 - La cola `extraction_jobs`/`extraction_attempts`, los reintentos y el worker (orquestador).
