@@ -7,7 +7,8 @@ estas mismas órdenes. El ``job_id`` es determinista (uuid5 de la huella de entr
 orden da siempre la misma extracción, y cambiar de documento, de perfil o de versión del extractor da una nueva.
 
 * Una orden por (equipo, revisión del GA). HDM de la misma revisión si existe; si no, el vigente. VESOR y ESTRUCTURA
-  vigentes. ``input_fingerprint`` con documentos, versiones, perfil y versión de etiquetas.
+  vigentes. Solo documentos preprocesados: uno sin páginas no aporta nada y el JSON crudo no debe citarlo como fuente.
+  ``input_fingerprint`` con documentos, versiones, perfil, versión de etiquetas y versión de las órdenes.
 * Solo equipos clasificados (con ``profile_id``): sin perfil no se sabe qué campos son obligatorios.
 
 Viene de hack-tc03: ``build_jobs`` de ``extract/local_jobs.py``. ``build_equipment`` (el sustituto de la clasificación)
@@ -28,6 +29,9 @@ from .determinista.vocabulario import VERSION as EXTRACTOR_VERSION      # reglas
 SCHEMA_VERSION = "ga2model.readings/1.0"
 PREPROC_VERSION = "v1"          # la de la fase 01 (fase01_ingesta.config.PREPROC_VERSION): las páginas que se leen
 ROLE = {"GA": "GA", "DATASHEET": "HDM", "ORIENTATION": "VESOR", "STRUCTURE": "ESTRUCTURA"}
+# Versión de las reglas con que se arma una orden (entra en la huella). 2: solo documentos preprocesados; con la 1 una
+# hoja de datos sin páginas entraba en la orden, y al preprocesarla la orden era idéntica y no se volvía a extraer.
+ORDER_VERSION = 2
 
 
 def _fingerprint(parts: dict) -> str:
@@ -50,22 +54,32 @@ def build_jobs(documents: list[dict], equipment: list[dict], profiles: dict[str,
         prof = profiles[eq["profile_id"]]
 
         def pick(r: str, rev):
-            cands = role(r)
+            # Solo documentos preprocesados: uno sin páginas no aporta evidencia y, si entrara en la orden, el JSON
+            # crudo lo citaría como fuente sin haberlo leído. Cuando se preprocese, cambian los documentos de la
+            # orden y vuelve a estar pendiente (ver extraccion.pendientes).
+            cands = [d for d in role(r) if d.get("ingest_status") == "PREPROCESSED"]
             same = [d for d in cands if rev is not None and d.get("rev") == rev]
             if same:
                 return same[0]["doc_id"]
             latest = [d for d in cands if d.get("is_latest")] or cands
             return latest[0]["doc_id"] if latest else None
 
+        def missing(r: str, picked) -> list[str]:
+            if picked:
+                return []
+            waiting = sorted({d.get("ingest_status") or "?" for d in role(r)})
+            return [f"{r} sin preprocesar ({', '.join(waiting)})" if waiting else f"sin {r}"]
+
         prev = None
         for i, ga in enumerate(gas):
             hdm, vesor, est = pick("HDM", ga.get("rev")), pick("VESOR", None), pick("ESTRUCTURA", None)
-            warnings = (["sin HDM"] if not hdm else []) + (["sin VESOR"] if not vesor else []) + \
+            warnings = missing("HDM", hdm) + missing("VESOR", vesor) + \
                        (["perfil sin supported_layouts: el determinista se aplica igual (alcance vessels)"]
                         if not prof.get("supported_layouts") else [])
             fp = _fingerprint({"ga": ga["doc_id"], "hdm": hdm, "vesor": vesor, "est": est, "profile": eq["profile_id"],
                                "label_version": eq.get("label_version"), "kind": "DETERMINISTIC",
-                               "version": EXTRACTOR_VERSION, "schema": SCHEMA_VERSION, "preproc": preproc_version})
+                               "version": EXTRACTOR_VERSION, "schema": SCHEMA_VERSION, "preproc": preproc_version,
+                               "orden": ORDER_VERSION})
             job_id = str(uuid.uuid5(uuid.NAMESPACE_URL, fp))
             jobs.append({
                 "job_id": job_id, "equipment_id": eq["equipment_id"], "tag": eq["tag"], "rev": ga.get("rev"),

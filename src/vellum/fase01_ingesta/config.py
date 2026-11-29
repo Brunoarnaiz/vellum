@@ -5,6 +5,7 @@ Storage (claves dentro de cada bucket; es lo que guardan las columnas *_path):
     documents/datos_reto/<carpetas>/<fichero>                      carga inicial del reto (source_area DATOS_RETO)
     documents/uploads/planos/<plano>/rev<N>/<subida>/<fichero>     revisiones añadidas a un plano (UPLOAD)
     documents/uploads/<lo que sea>                                 otras subidas (UPLOAD)
+    documents/…/<TAG>.ifcZIP                                       IFC de referencia que no cabe en Storage, comprimido
     pages/<PREPROC_VERSION>/<doc_id>/p001_overview.png             vista general de cada página
     pages/<PREPROC_VERSION>/<doc_id>/tiles/p001_r00c00.png         recortes a 300 ppp
 """
@@ -43,6 +44,12 @@ BUCKET_PAGES = "pages"
 DATOS_RETO = "datos_reto"        # carpeta de la carga inicial en el bucket documents
 UPLOADS = "uploads"              # carpeta de lo subido después
 DERIVED_ROOT = PREPROC_VERSION   # carpeta de las imágenes de esta versión del preprocesado en el bucket pages
+
+
+def storage_max_bytes() -> int:
+    """Tamaño máximo de un fichero en Storage: VELLUM_STORAGE_MAX_MB o 50 (el límite del plan gratuito de Supabase).
+    Un IFC más grande se sube comprimido como .ifcZIP (ver ``cli.cmd_upload``)."""
+    return int(float(os.environ.get("VELLUM_STORAGE_MAX_MB") or 50) * 1024 * 1024)
 
 
 def out_dir() -> Path:

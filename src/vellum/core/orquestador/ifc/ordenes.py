@@ -6,7 +6,8 @@ esa versión aunque mientras tanto aparezcan otras, y si el JSON leído ya no es
 (``HASH_MISMATCH``). Dos cambios sobre la misma base son dos versiones, dos órdenes y dos IFC; nada se pisa.
 
 Aquí las órdenes se calculan al vuelo, sin cola: una versión está **pendiente** si no tiene un artefacto validado
-(``ifc_artifacts`` con ``schema_valid`` no nulo) de esta versión del motor y este esquema. Una orden tiene la forma de
+(``ifc_artifacts`` con ``schema_valid`` no nulo) de esta versión del motor y este esquema, comparado (G11) con la
+referencia que el equipo tiene ahora. Una orden tiene la forma de
 una fila de ``ops.ifc_jobs`` de hack-tc03 y su ``ifc_job_id`` sale de la misma huella, así que cuando llegue la cola
 (migración ``ops``, con reservas, reintentos y DEAD_LETTER) guardará estas mismas órdenes.
 
@@ -26,6 +27,7 @@ from typing import Any
 from vellum.core.almacen import Almacen
 from vellum.core.contrato import esquema as S
 from vellum.fase04_motor_ifc.entrada import SOURCE_TABLES, JobError, leer_version
+from vellum.fase05_validacion_ifc.g11_referencia import documento_referencia
 
 FUENTES_EXCLUIDAS = ("SUPERSEDED", "REJECTED")   # un JSON original así no se compila (ni sus modificaciones)
 
@@ -104,10 +106,21 @@ def versiones(db: Almacen) -> list[dict[str, Any]]:
 
 
 def compiladas(db: Almacen, *, engine_version: str, ifc_schema: str = "IFC4") -> set[str]:
-    """``json_id`` con un artefacto ya validado por este motor y en este esquema (los que no están pendientes)."""
-    arts = db.leer("ifc_artifacts", ["snapshot_id", "schema_valid"],
-                   igual={"compiler_version": engine_version, "ifc_schema": ifc_schema})
-    return {a["snapshot_id"] for a in arts if a.get("schema_valid") is not None}
+    """``json_id`` con un artefacto ya validado por este motor y en este esquema (los que no están pendientes).
+
+    Validado contra la referencia **actual** del equipo: si el G11 se hizo sin referencia y ahora la hay, o con otra
+    (la clave en ``documents`` cambió), la versión vuelve a estar pendiente para que G11 la compare con la nueva."""
+    arts = [a for a in db.leer("ifc_artifacts", ["artifact_id", "snapshot_id", "equipment_id", "schema_valid"],
+                                igual={"compiler_version": engine_version, "ifc_schema": ifc_schema})
+            if a.get("schema_valid") is not None]
+    if not arts:
+        return set()
+    usada = {r["artifact_id"]: r.get("reference_uri") for r in db.leer(
+        "reference_comparisons", ["artifact_id", "reference_uri"], en={"artifact_id": [a["artifact_id"] for a in arts]})}
+    actual = {eq: (documento_referencia(db, equipment_id=eq) or {}).get("storage_path")
+              for eq in {a.get("equipment_id") for a in arts} if eq}
+    return {a["snapshot_id"] for a in arts
+            if not a.get("equipment_id") or usada.get(a["artifact_id"]) == actual.get(a["equipment_id"])}
 
 
 def ordenar(ordenes: Iterable[dict[str, Any]]) -> list[dict[str, Any]]:

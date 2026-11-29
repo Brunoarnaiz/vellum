@@ -16,11 +16,11 @@ from dataclasses import dataclass
 _NS = uuid.UUID("6f6c0d3e-3c55-4b3e-9a51-2a2d6a0f7c11")  # espacio fijo: los ids son estables entre ejecuciones
 
 PREFIX_TYPES = {"GAD": "GA", "HDM": "DATASHEET", "VESOR": "ORIENTATION", "ESTRUCTURA": "STRUCTURE"}
-EXT_TYPES = {"ifc": "REFERENCE_MODEL"}
+EXT_TYPES = {"ifc": "REFERENCE_MODEL", "ifczip": "REFERENCE_MODEL"}   # .ifcZIP: el IFC comprimido del estándar
 
 # GAD_<TAG>[_revN]  ·  HDM_<TAG>[_revN]  ·  VESOR_<TAG>  ·  ESTRUCTURA_<TAG>
 _STANDARD = re.compile(r"^(?P<prefix>GAD|HDM|VESOR|ESTRUCTURA)_(?P<tag>.+?)(?:_(?P<rev>rev\d+))?$", re.IGNORECASE)
-# <TAG>.ifc (modelo de referencia)
+# <TAG>.ifc o <TAG>.ifcZIP (modelo de referencia)
 _IFC = re.compile(r"^(?P<tag>[A-Z0-9][A-Z0-9-]*[A-Z0-9])$", re.IGNORECASE)
 # Nombres de mecánicos: BOMBA-GA1-Rev1, COMPRESOR-GA2-Rev0
 _LEGACY = re.compile(r"^(?P<tag>.+?)[-_](?P<rev>rev\d+)$", re.IGNORECASE)

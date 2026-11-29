@@ -6,7 +6,7 @@
                  [--no-tiles] [--workers N] [--batch N] [--dry-run]
     classify     [--tag TAG ...] [--all] [--llm] [--model haiku|sonnet] [--dry-run]
     review       [--list] | --tag TAG [--set ETIQUETA=VALOR ...] [--note TEXTO] [--dry-run]
-    run          [--prefix CARPETA] [--tag TAG ...] …                   registro → preprocesado → clasificación
+    run          [--prefix CARPETA] [--owner CORREO] [--tag TAG ...] …  registro → preprocesado → clasificación
     planos       [--tag TAG ...] [--only-revised]
     link         --doc DOC (--to DOC | --unlink) [--rev N] [--dry-run]
     add-revision --of DOC FICHERO [--owner CORREO] [--user U] [--dry-run]
@@ -74,22 +74,56 @@ def cmd_upload(db: Almacen, args) -> int:
         return 2
     prefix = (args.prefix if args.prefix is not None else config.DATOS_RETO).strip("/")
     have = dict(db.listar(config.BUCKET_DOCUMENTS, prefix))
-    pairs, skipped = [], 0
+    pairs, skipped, packed, too_big = [], 0, [], []
+    limit = config.storage_max_bytes()
     for p in sorted(src.rglob("*")):
         if not p.is_file() or p.name.startswith("."):
             continue
         key = f"{prefix}/{p.relative_to(src).as_posix()}" if prefix else p.relative_to(src).as_posix()
+        if p.stat().st_size > limit:
+            if p.suffix.lower() != ".ifc":
+                too_big.append(p)
+                continue
+            # Un IFC de referencia que no cabe se sube como .ifcZIP (el formato comprimido del estándar, que
+            # ifcopenshell abre igual): se lista con su clave nueva y se comprime solo si hay que subirlo.
+            key = key[: -len(p.suffix)] + ".ifcZIP"
+            if not args.force and key in have:
+                skipped += 1
+                continue
+            packed.append(p.name)
+            pairs.append((p, key))
+            continue
         if not args.force and have.get(key) == p.stat().st_size:
             skipped += 1
             continue
         pairs.append((p, key))
     print(f"{len(pairs)} ficheros para subir a {config.BUCKET_DOCUMENTS}/{prefix or ''} · {skipped} ya estaban")
+    for name in packed:
+        print(f"   {name} pasa de {limit // 2**20} MB: se sube comprimido como .ifcZIP")
+    for p in too_big:
+        print(f"   ✗ {p.name} pasa de {limit // 2**20} MB (límite de Storage, VELLUM_STORAGE_MAX_MB): no se sube",
+              file=sys.stderr)
     if args.dry_run or not pairs:
         print("Simulación: no se ha subido nada." if args.dry_run else "Nada que subir.")
-        return 0
+        return 1 if too_big else 0
+    work = config.out_dir() / "ifczip"
+    pairs = [(_ifczip(p, work) if k.endswith(".ifcZIP") else p, k) for p, k in pairs]
     db.subir_varios(config.BUCKET_DOCUMENTS, pairs)
+    if too_big:
+        print(f"✓ Subidos {len(pairs)} ficheros; {len(too_big)} no caben en Storage", file=sys.stderr)
+        return 1
     print(f"✓ Subidos {len(pairs)} ficheros. Falta registrarlos: python -m vellum ingesta register")
     return 0
+
+
+def _ifczip(ifc: Path, work: Path) -> Path:
+    """Comprime un IFC como .ifcZIP: un zip con el .ifc dentro, que es lo que abren ifcopenshell y los visores."""
+    import zipfile
+    work.mkdir(parents=True, exist_ok=True)
+    out = work / (ifc.stem + ".ifcZIP")
+    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED, compresslevel=6) as z:
+        z.write(ifc, ifc.name)
+    return out
 
 
 # ---------------------------------------------------------------- register
@@ -213,7 +247,8 @@ def cmd_preprocess(db: Almacen, args) -> int:
             _write_local(rows, run_dir / part)
             continue
         db.subir_varios(config.BUCKET_PAGES, [(Path(a), b) for a, b in images])
-        save_silver(db, rows, updates + failed)
+        totals["fallidos"] += save_batch(db, rows, updates, failed,
+                                         {d["doc_id"]: Path(d["storage_path"]).name for d in chunk})
     print(f"{'Simulación terminada' if args.dry_run else '✓ Cargado'} en {time.time() - t0:.0f}s: "
           + " · ".join(f"{t}={totals[t]}" for t, _ in SILVER)
           + (f" · fallidos={totals['fallidos']}" if totals["fallidos"] else "")
@@ -225,6 +260,36 @@ def cmd_preprocess(db: Almacen, args) -> int:
     if args.dry_run:
         print(f"Filas (JSON) e imágenes en {run_dir} (no se ha subido ni escrito nada)")
     return 1 if totals["fallidos"] else 0
+
+
+def save_batch(db: Almacen, rows: dict[str, list[dict]], updates: list[dict], failed: list[dict],
+               names: dict[str, str]) -> int:
+    """Guarda un lote de una vez y, si el almacén lo rechaza, documento a documento: el que no entra queda FAILED con
+    el error y el resto del lote se guarda (antes, un solo documento malo paraba el preprocesado entero). Devuelve
+    cuántos documentos fallaron al guardar."""
+    try:
+        save_silver(db, rows, updates + failed)
+        return 0
+    except Exception as e:  # noqa: BLE001
+        batch_error = e
+    if len(updates) > 1:
+        print(f"   ⚠ El lote no entró de una vez ({type(batch_error).__name__}): se guarda documento a documento")
+    bad = 0
+    for u in updates:
+        did = u["doc_id"]
+        try:
+            if len(updates) == 1:
+                raise batch_error                      # un lote de un solo documento ya se ha intentado
+            save_silver(db, {t: [r for r in rows[t] if r.get("doc_id") == did] for t, _ in SILVER}, [u])
+        except Exception as e:  # noqa: BLE001
+            err = f"{type(e).__name__} al guardar: {e}"
+            print(f"   ✗ {names.get(did, did)}: {err}")
+            db.actualizar("documents", [{"doc_id": did, "ingest_status": "FAILED", "ingest_error": err[:2000]}],
+                          "doc_id")
+            bad += 1
+    if failed:
+        db.actualizar("documents", failed, "doc_id")
+    return bad
 
 
 def save_silver(db: Almacen, rows: dict[str, list[dict]], doc_updates: list[dict]) -> None:
@@ -425,7 +490,7 @@ def cmd_review(db: Almacen, args) -> int:
 
 def cmd_run(db: Almacen, args) -> int:
     """Registro → preprocesado → clasificación: el flujo entero hasta equipment."""
-    steps = [("registro", cmd_register, argparse.Namespace(prefix=args.prefix, dry_run=False)),
+    steps = [("registro", cmd_register, argparse.Namespace(prefix=args.prefix, owner=args.owner, dry_run=False)),
              ("preprocesado", cmd_preprocess, argparse.Namespace(
                  dry_run=False, reprocess=False, not_route_a=False, tag=args.tag, limit=None, no_tiles=args.no_tiles,
                  workers=args.workers, batch=args.batch, ocr=args.ocr, vision=args.vision)),
@@ -794,6 +859,7 @@ def build_parser() -> argparse.ArgumentParser:
     v.add_argument("--dry-run", action="store_true")
     u = sub.add_parser("run", help="flujo entero: registro → preprocesado → clasificación")
     u.add_argument("--prefix", help="carpeta del bucket documents que se registra (por defecto, todo)")
+    u.add_argument("--owner", metavar="CORREO", help="dueño de los planos nuevos subidos (como en register)")
     u.add_argument("--tag", nargs="*")
     u.add_argument("--no-tiles", action="store_true")
     u.add_argument("--workers", type=int, default=4)

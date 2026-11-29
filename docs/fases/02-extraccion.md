@@ -8,7 +8,7 @@ Código: `src/vellum/fase02_extraccion/`. Viene de `extract/` de hack-tc03 (ver 
 
 | Paso | Entra | Sale |
 |---|---|---|
-| Órdenes | `documents` y `equipment` (con su `profile_id`), `processing_profiles` | Una orden por equipo y revisión del GA: GA, HDM de esa revisión (o el vigente), VESOR y ESTRUCTURA vigentes. Se calculan al vuelo; `job_id` determinista (huella de documentos, perfil, versión de etiquetas y versión del extractor) |
+| Órdenes | `documents` y `equipment` (con su `profile_id`), `processing_profiles` | Una orden por equipo y revisión del GA: GA, HDM de esa revisión (o el vigente), VESOR y ESTRUCTURA vigentes, solo los preprocesados. Se calculan al vuelo; `job_id` determinista (huella de documentos, perfil, versión de etiquetas, versión del extractor y versión de las órdenes) |
 | Extracción | La orden y lo que cita: `pages` de su versión del preprocesado, `page_regions`, `text_spans`, `detected_tables`, `page_tiles` | Una fila en `extractions` (`payload` = JSON crudo validado contra la capa A, `status` EXTRACTED) y copia en Storage |
 
 El extractor es solo determinista (sin IA): lee tablas de boquillas, cotas «EL.±», ángulos escritos en las plantas,
@@ -43,9 +43,11 @@ python -m vellum extraccion show --tag 62T02 --rev 2 [--json]
 python -m vellum extraccion evaluate --truth data/verdad [--out informe.md]
 ```
 
-`run` solo extrae los equipos y revisiones con un GA preprocesado y sin extracción vigente: subir la versión del
-extractor no reextrae los 20 equipos sola (en hack-tc03 eso disparaba extracción, juez e IFC de todo). Reextraer con
-la versión de hoy es una decisión: `run --all`. `--tag`, `--limit` y `--dry-run` (extrae y valida sin escribir).
+`run` solo extrae los equipos y revisiones con un GA preprocesado y sin extracción vigente, o con una vigente que leyó
+otros documentos (llegó o se preprocesó una hoja de datos, un VESOR…: hay evidencia nueva). Un documento sin
+preprocesar no entra en la orden (la orden avisa: «HDM sin preprocesar (UPLOADED)») y el JSON crudo no lo cita como
+fuente. Subir la versión del extractor no reextrae los 20 equipos sola (en hack-tc03 eso disparaba extracción, juez e
+IFC de todo). Reextraer con la versión de hoy es una decisión: `run --all`. `--tag`, `--limit` y `--dry-run` (extrae y valida sin escribir).
 Como en la fase 01, `--almacen local:<carpeta>` (o `VELLUM_ALMACEN`) trabaja sin red.
 
 La evaluación compara con una verdad leída a mano de los planos (`<TAG>_revN.json` de ga2ifc y sus
@@ -74,7 +76,7 @@ el extractor original sobre la misma evidencia: las 20 extracciones son idéntic
 | `LocalBackend` (JSONL), `DatabricksBackend` (SQL de Databricks), `LocalStore` | `core/almacen` (Supabase o local); `extractions.attempt_id` queda nulo hasta que haya intentos |
 | `build_equipment` (sustituto local de la clasificación) y `profiles.py` (parseaba la migración 0103) | `equipment` lo rellena la fase 01 y los perfiles se leen de `processing_profiles` |
 | JSON crudo en el Volume (`uploads/extractions/…/attemptN`) | Bucket `extractions`: `<TAG>/rev<N>/<job_id>.lecturas.json` y `.traza.txt` |
-| `extract jobs` + `extract run`; en Databricks solo para TAG con GA sin orden | `extraccion run` (pendiente = GA preprocesado sin extracción vigente); `--all` para reextraer |
+| `extract jobs` + `extract run`; en Databricks solo para TAG con GA sin orden | `extraccion run` (pendiente = GA preprocesado sin extracción vigente o con evidencia nueva); `--all` para reextraer |
 | Verdad en `extract/verdad/` y `~/Desktop/ga2ifc/ejemplos` | Fuera de git: `VELLUM_DATOS/verdad` (verdad y `correcciones.json` juntas) |
 
 ## Pendiente
