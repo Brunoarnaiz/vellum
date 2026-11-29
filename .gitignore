@@ -43,5 +43,6 @@ tmp/
 .idea/
 .DS_Store
 
-# Worktrees y estado local de Claude Code
+# Worktrees y estado local de Claude Code (y las capturas de Playwright)
 .claude/
+.playwright-mcp/

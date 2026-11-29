@@ -1,0 +1,9 @@
+# Solo lo que importa Datum (sin ifcopenshell, numpy ni el resto de las fases): ver desplegar.sh
+fastapi>=0.115
+anthropic
+psycopg[binary]>=3.2
+requests>=2.32
+PyYAML
+jsonschema>=4.18
+pydantic>=2.6
+python-dotenv
