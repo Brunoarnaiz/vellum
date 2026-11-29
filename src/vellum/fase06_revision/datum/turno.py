@@ -1,0 +1,67 @@
+"""Un turno de Datum de principio a fin: catálogo → conversación → guías → bucle. Lo usan la CLI y la API.
+
+    resultado = await turno(db, mensaje="presión de diseño de 80V01 rev 2", usuario="ana@x.es", emit=emit)
+
+Con ``user_id`` la conversación se guarda en ``datum_sessions`` (nueva, o la de ``sesion`` si es suya); sin él el
+turno no deja rastro (CLI de prueba). Las lecturas van por ``db``: quien llama decide con qué permisos.
+
+Viene de ``turno_chat`` de ``chat/sesiones.py`` de hack-tc03, sin adjuntos, sin compactación y sin embeddings.
+"""
+
+from __future__ import annotations
+
+import asyncio
+from collections.abc import Awaitable, Callable
+from typing import Any
+
+from .bucle import run_turn
+from .catalogo import Contexto, leer
+from .consulta import Consultor, DatosAlmacen
+from .guias import elegir, guias_en
+from .modelo import Modelo
+from .prompt import cola, sistema
+from .sesiones import Sesiones, historial_api
+
+
+async def turno(db, *, mensaje: str, usuario: str, emit: Callable[[dict[str, Any]], Awaitable[None]],
+                user_id: str | None = None, sesion: str | None = None, pantalla: dict[str, Any] | None = None,
+                familia: str | None = None, sesiones: Sesiones | None = None, cliente: Any = None) -> dict[str, Any]:
+    """Ejecuta un turno y devuelve el uso (pasos, motivo de parada, tokens y coste). ``cliente``: el de los tests."""
+    catalogo = await asyncio.to_thread(leer, db)
+    modelo = Modelo(sistema(catalogo, usuario), familia, cliente=cliente)
+    tag = (pantalla or {}).get("tag") or None
+
+    if user_id is None:
+        if sesion:
+            raise PermissionError("Sin usuario no hay conversaciones que continuar")
+        return await _turno(db, catalogo, modelo, mensaje, usuario, pantalla, [], None, _no_guardar, emit)
+
+    st = sesiones or Sesiones(db)
+    if sesion:
+        meta = await asyncio.to_thread(st.abrir, sesion, user_id)
+    else:
+        meta = await asyncio.to_thread(st.crear, user_id, mensaje, modelo.modelo, tag)
+    sid = str(meta["session_id"])
+    await emit({"type": "session", "id": sid, "title": meta["title"], "model": modelo.modelo,
+                "created": not sesion})
+    async with st.candado(sid):
+        if sesion:                                   # releída dentro del candado: otro turno pudo añadir mensajes
+            meta = await asyncio.to_thread(st.abrir, sid, user_id)
+
+        async def guardar(msgs: list[dict[str, Any]]) -> None:
+            await asyncio.to_thread(st.anadir, sid, user_id, msgs, modelo.modelo)
+
+        return await _turno(db, catalogo, modelo, mensaje, usuario, pantalla, historial_api(meta["messages"] or []),
+                            sid, guardar, emit)
+
+
+async def _no_guardar(_msgs: list[dict[str, Any]]) -> None:
+    return None
+
+
+async def _turno(db, catalogo, modelo, mensaje, usuario, pantalla, historial, sid, guardar, emit) -> dict[str, Any]:
+    ya = guias_en(historial)
+    ctx = Contexto(session_id=sid, usuario=usuario, consultor=Consultor(DatosAlmacen(db)), guias=set(ya))
+    return await run_turn(mensaje=mensaje, cola=cola(pantalla), historial=historial, modelo=modelo, catalogo=catalogo,
+                          ctx=ctx, guias_turno=elegir(catalogo.guias, bool((pantalla or {}).get("tag")), ya),
+                          guardar=guardar, emit=emit)

@@ -2,9 +2,9 @@
 
 Delta entre revisiones, Datum, su API y el servidor MCP.
 
-Código: `src/vellum/fase06_revision/`. De momento está migrado el **delta** (`delta/`), que es lo que va en el camino
-al IFC publicado. Viene de `ga2model/diff/`, `ga2model/impact/` y la parte de revisiones de
-`compile_and_inspect_bundle` (`ga2model/ifc/tables.py`) de hack-tc03.
+Código: `src/vellum/fase06_revision/`. De momento están migrados el **delta** (`delta/`), que es lo que va en el
+camino al IFC publicado, y la consulta de **Datum** ([`datum/`](#datum-datum)). El delta viene de `ga2model/diff/`,
+`ga2model/impact/` y la parte de revisiones de `compile_and_inspect_bundle` (`ga2model/ifc/tables.py`) de hack-tc03.
 
 ## Qué entra y qué sale
 
@@ -56,8 +56,75 @@ guardar_compilacion(db, comp); guardar_validacion(db, v); guardar_delta(db, d)
   textos del resumen dicen «Vellum»; las claves del JSON (`review_minutes_ga2model`…) no cambian.
 - `summary --bcf` ya no está en la CLI: el BCF sale con el IFC en el tramo IFC.
 
+## Datum (`datum/`)
+
+El asistente: responde sobre los planos con el valor exacto de `extracted_fields` y su evidencia (página y recuadro).
+Viene de `chat/`, `chatbot/` y `rag/` de hack-tc03 (unas 9.000 líneas sin tests, escritas por un enjambre de agentes)
+y se migra **por tramos**. Está el tramo 1, **solo consulta**; el resto, abajo.
+
+| Módulo | Qué hace |
+|---|---|
+| `consulta/` | Del texto del ingeniero al campo: TAG, revisión y marca por coincidencia exacta; el dato por un diccionario cerrado (`conceptos`); si no está en el JSON, busca en las tablas y el texto del documento de origen. Las 5 herramientas: `consultar_campo`, `buscar_boquilla_por_servicio`, `buscar_en_documento`, `ver_evidencia`, `listar_conceptos` |
+| `guias/` | Guías (skills) en Markdown: `ficha_equipo` (entra sola si hay un plano abierto en la web), `boquillas`, `evidencia`, `comparar_revisiones` |
+| `catalogo` | `datum_tools`: `publicar` lleva el catálogo del código a la tabla; cada turno lee el activo. Una herramienta que escribe no corre sin su guía delante |
+| `modelo` | Una vuelta en streaming por `core.ia` (API de Anthropic o AI Gateway de Vercel), por familias; Haiku por defecto (`VELLUM_DATUM_MODELO`) |
+| `bucle` | Un turno: herramientas en paralelo, guías, coste y tope de contexto |
+| `sesiones` | `datum_sessions`: cada conversación es de su usuario (`user_id` de Supabase Auth) |
+| `turno` | Un turno de principio a fin; lo usan la CLI y, cuando llegue, la API |
+
+Tablas (migración `20261129120000_datum`): `datum_tools` (herramientas y guías; la web lee las activas) y
+`datum_sessions` (conversaciones; cada usuario lee solo las suyas). Escribe la API con la clave secreta.
+
+```bash
+python -m vellum datum publicar                       # catálogo del código → datum_tools (--ver: sin escribir)
+python -m vellum datum catalogo                       # lo activo en la tabla
+python -m vellum datum preguntar "presión de diseño de 80V01 rev 2" [--email ana@x.es] [--sesion ID]
+```
+
+`--almacen local:<carpeta>` va antes de la orden. Con `--email` la conversación se guarda (el correo tiene que estar
+en `app_users`). `preguntar` llama al modelo.
+
+### Cómo se ha comprobado
+
+- Consulta: misma salida que hack-tc03 en 88 de 88 llamadas sobre el plano sintético (la batería de 60 preguntas con
+  respuesta conocida y 28 casos límite de las 5 herramientas), sin ninguna confusión.
+- El acceso a datos era SQL de Databricks; aquí lee por `core.almacen` y lo fijan tests propios (versión vigente por
+  revisión, documentos, evidencia, búsqueda por marca, por cabecera y la línea a la derecha de un texto).
+- Chat con un modelo falso (catálogo, bucle, sesiones, CLI) y migración con RLS en Postgres.
+- De punta a punta con Haiku real por el AI Gateway: dos herramientas en paralelo, guía por herramienta, continuación
+  de la conversación con el razonamiento firmado reenviado tal cual (0,002 USD).
+
+### Diferencias con hack-tc03
+
+- **El historial solo crece.** Sin la poda, la compactación ni la ventana de 20 turnos: borraban razonamiento y
+  resultados antiguos, y los modelos 5.5 ligan su razonamiento a la conversación (y tienen 1M de contexto). Si una
+  conversación se acerca al tope (`VELLUM_DATUM_LIMITE_CONTEXTO`, 800k), el turno no se envía y se pide empezar otra.
+- **Sin vectores.** El chat creaba el consultor sin vectorizador, así que las respuestas no cambian; las guías se
+  eligen por disparador, por `load_skill` o por la herramienta. Sin embeddings en `datum_tools`.
+- **Una sola identidad** en el prompt («Eres Datum»); hack-tc03 juntaba dos.
+- Sin las fuentes de prueba de lecturas del extractor: un equipo sin `extracted_fields` responde SIN_DATOS.
+- `publicar` no reactiva lo que se apagó a mano en `datum_tools`.
+- Haiku por defecto mientras las pruebas sean solo con Haiku (hack-tc03 usaba Opus); a revisar para producción.
+
+### Lo que falta, por tramos
+
+1. ~~Consulta~~ (este).
+2. **Modificaciones** (`chatbot/`): `ver_versiones`, `planificar_modificacion` y `aplicar_modificacion` sobre
+   `modified_extractions`, solo la capa B (falta confirmar con payloads reales que la ruta `EquipmentModel` del
+   applier está muerta), con los planes guardados y no en memoria, y la tarjeta «Aplicar». Sin disparar Jobs: el tramo
+   IFC del orquestador ya recoge las versiones MODIFIED. El diseño apunta a la Edge Function `review-apply`.
+3. **API** (`api/`, FastAPI): el contrato que ya usa `apps/web` (`POST /api/chat` en SSE, `/api/chat/modelos`,
+   `/sesiones`, `/sesiones/{id}`, `/tools`, `/adjuntos`) con el JWT de Supabase y las lecturas como el usuario (RLS).
+   Añadir mensajes a una conversación tendrá que ser atómico en Postgres si hay varios procesos. Adjuntos → Edge
+   Function `documents-upload`; `crear_html`.
+4. **MCP** (`mcp/`, de `ga2mcp/`): solo lectura, con las herramientas de consulta.
+
+No se migran: el respaldo por vectores, `SqliteStore`, el planificador con LLM (sus modos daban 400 en Sonnet y
+Opus 5.5), Perplexity (sin clave en producción), el handler `sql`, `dashboard/disparo.py` (Jobs de Databricks),
+`/api/chat/salud`, `rag/indice.py` (lo hace `core/contrato/capas/desglose.py`), `rag/chat.py`, `chatbot/api.py`
+(nunca se montaba) y las CLIs de desarrollo de `rag` y `chatbot`.
+
 ## Sin migrar
 
 - El banco sintético de revisiones (`ga2model/synth/`): no está en el camino al IFC y usa los validadores de la fase 03.
-- Datum (`chat/`, `chatbot/`, `rag/`), su API (`dashboard/server.py`) y el servidor MCP (`ga2mcp/`): `datum/`, `api/`
-  y `mcp/` siguen vacíos.
+- De Datum, los tramos 2 a 4 de arriba: `api/` y `mcp/` siguen vacíos.
