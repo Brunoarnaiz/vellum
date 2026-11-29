@@ -327,7 +327,9 @@ create policy "sec: correos de mis buzones" on public.inbound_emails for select 
                         where m.owner_id = (select auth.uid()) or (select sec.is_admin())));
 
 -- Ficheros: además de los PDF de planos visibles, el dueño de un buzón ve los adjuntos que trajo su agente
--- (documents/email/<mailbox_id>/…), para revisar una propuesta antes de aceptarla.
+-- (documents/email/<mailbox_id>/…), para revisar una propuesta antes de aceptarla. Conserva el caso del bucket ifc que
+-- añadió la migración web (el visor 3D): quien vuelva a cambiar esta función tiene que mantener los tres casos.
+-- La política de storage.objects que la usa no se toca aquí (la deja sec o web).
 create or replace function sec.puede_ver_fichero(p_bucket text, p_name text)
 returns boolean
 language sql stable security definer set search_path = ''
@@ -341,9 +343,12 @@ as $$
                       where m.mailbox_id = split_part(p_name, '/', 2)
                         and (m.owner_id = (select auth.uid()) or (select sec.is_admin()))))
     when 'pages' then split_part(p_name, '/', 2) in (select sec.docs_visibles())
+    when 'ifc' then exists (select 1 from public.ifc_artifacts a
+                            where a.artifact_id = split_part(p_name, '/', 2)
+                              and a.equipment_id in (select sec.equipos_visibles()))
     else (select sec.is_admin())
   end
 $$;
-comment on function sec.puede_ver_fichero(text, text) is 'true si el usuario de la sesión puede bajar el fichero: el PDF de un plano visible o un adjunto que trajo su buzón (bucket documents, email/<mailbox_id>/…), o las imágenes de sus páginas (bucket pages, <versión>/<doc_id>/…). El resto de buckets, de momento solo ADMIN';
+comment on function sec.puede_ver_fichero(text, text) is 'true si el usuario de la sesión puede bajar el fichero: el PDF de un plano visible o un adjunto que trajo su buzón (bucket documents, email/<mailbox_id>/…), las imágenes de sus páginas (bucket pages, <versión>/<doc_id>/…) o el IFC del motor de un equipo visible (bucket ifc, <snapshot_id>/<artifact_id>/…). El resto de buckets, de momento solo ADMIN';
 revoke all on function sec.puede_ver_fichero(text, text) from public;
 grant execute on function sec.puede_ver_fichero(text, text) to authenticated, service_role;
