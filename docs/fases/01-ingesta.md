@@ -68,7 +68,7 @@ make install                                   # o: pip install -e ".[almacen,in
 sudo apt install tesseract-ocr tesseract-ocr-spa
 
 python -m vellum ingesta upload ~/ruta/a/datos_reto   # a documents/datos_reto/
-python -m vellum ingesta run                          # registro → preprocesado → clasificación
+python -m vellum ingesta run [--owner CORREO]         # registro → preprocesado → clasificación
 python -m vellum ingesta status
 python -m vellum ingesta review --list                # los NEEDS_REVIEW
 python -m vellum ingesta review --tag 47T05 --set SUPPORT_TYPE=FLAT_BOTTOM_ANCHORED
@@ -76,6 +76,16 @@ python -m vellum ingesta review --tag 47T05 --set SUPPORT_TYPE=FLAT_BOTTOM_ANCHO
 
 Cada paso suelto: `register`, `preprocess [--tag …] [--reprocess] [--not-route-a]`, `classify [--tag …] [--all]`,
 `planos`, `link`, `add-revision`, `access`, `users`, `reset` (`python -m vellum ingesta <paso> --help`).
+
+**Ficheros que no caben.** Storage admite como mucho `VELLUM_STORAGE_MAX_MB` por fichero (50 por defecto, el límite del
+plan gratuito de Supabase). `upload` sube un IFC más grande comprimido como `<TAG>.ifcZIP` (el formato comprimido del
+estándar, que ifcopenshell abre igual: G11 lo usa como referencia sin más); cualquier otro fichero que no cabe no se
+sube y se avisa. El visor de la web solo abre `.ifc`, así que una referencia `.ifcZIP` no aparece en él.
+
+**Un documento malo no para el resto.** Si el almacén rechaza el lote de un preprocesado, se guarda documento a
+documento: el que no entra queda `FAILED` con el error en `ingest_error` y los demás siguen. El carácter nulo (U+0000),
+que Postgres no admite en `text` ni en `jsonb` y que algunas fuentes Type3 rotas usan como código de letra, se guarda
+como ␀ (U+2400) en `text_raw` y `original_span`.
 
 **Dónde escribe.** Por defecto en Supabase, con `DATABASE_URL`, `SUPABASE_URL` y `SUPABASE_SECRET_KEY` del `.env`.
 Con `--almacen local:<carpeta>` (o `VELLUM_ALMACEN`) todo va a ficheros locales: sirve para probar sin red y es lo que
@@ -122,7 +132,9 @@ cómo levantarlo, en `tests/conftest.py`.
 | Variables `GA2M_*` | `VELLUM_*` |
 
 Arreglos de paso: el registro ya no convierte en «duplicado de su copia» a un original que se borró y se vuelve a
-registrar, y volver a registrar no cambia números de revisión.
+registrar, y volver a registrar no cambia números de revisión. Con los planos del reto subidos como carga privada
+(29/11): `run` pasa `--owner` al registro (antes se caía), el carácter nulo de `HDM_KX-V-0016` ya no tumba el lote y
+`KX-C-0003.ifc` (56 MB) entra como `.ifcZIP`.
 
 ## Pendiente
 

@@ -120,3 +120,22 @@ def test_simular_cambios_de_acceso(run, almacen, tmp_path):
     assert acl(almacen)[0]["visibility"] == "PRIVATE"
     assert run("users", "--email", "ana@x.es", "--role", "ADMIN", "--dry-run") == 0
     assert almacen.leer("app_users", ["role"]) == [{"role": "USER"}]
+
+
+def test_run_registra_con_dueno(run, almacen, tmp_path):
+    """`ingesta run` pasa --owner al registro (antes se caía: el registro pedía un dueño que run no le daba)."""
+    ana = alta(almacen, "ana@empresa.es")
+    pdf(tmp_path / "sub" / "a" / "GAD_RUN-1_rev1.pdf", "GENERAL ARRANGEMENT RUN-1")
+    assert run("upload", tmp_path / "sub" / "a", "--prefix", "uploads/a") == 0
+    assert run("run", "--prefix", "uploads/a", "--owner", "ana@empresa.es", "--ocr", "none", "--no-tiles",
+               "--workers", 1) in (0, 1)
+    assert [(a["visibility"], a["owner_id"]) for a in acl(almacen, doc_family_id=family(almacen, "GAD_RUN-1_rev1.pdf"))] \
+        == [("PRIVATE", ana)]
+    assert almacen.leer("documents", ["ingest_status"], igual={"file_name": "GAD_RUN-1_rev1.pdf"}) \
+        == [{"ingest_status": "PREPROCESSED"}]
+    # sin --owner también corre: el plano nace PRIVATE sin dueño (solo lo ven los ADMIN)
+    pdf(tmp_path / "sub" / "b" / "GAD_RUN-2_rev1.pdf", "GENERAL ARRANGEMENT RUN-2")
+    assert run("upload", tmp_path / "sub" / "b", "--prefix", "uploads/b") == 0
+    assert run("run", "--prefix", "uploads/b", "--ocr", "none", "--no-tiles", "--workers", 1) in (0, 1)
+    assert [(a["visibility"], a["owner_id"]) for a in acl(almacen, doc_family_id=family(almacen, "GAD_RUN-2_rev1.pdf"))] \
+        == [("PRIVATE", None)]

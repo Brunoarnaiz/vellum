@@ -12,7 +12,8 @@ Una pasada (`ejecutar`, `python -m vellum ifc run`):
 
 1. `extracted_fields` de las versiones que no lo tengan (fase 04).
 2. Las órdenes pendientes: una por versión del JSON (`validated_extractions` no SUPERSEDED ni REJECTED y sus
-   `modified_extractions`), versión del motor y esquema IFC. Pendiente = sin artefacto **validado** de este motor.
+   `modified_extractions`), versión del motor y esquema IFC. Pendiente = sin artefacto **validado** de este motor
+   comparado (G11) con la referencia que el equipo tiene ahora: si llega un IFC de referencia nuevo, se vuelve a validar.
    Van por equipo y, dentro de cada uno, de la revisión más baja a la más alta.
 3. Cada orden (`procesar`):
    1. revisión anterior: la última compilación de la revisión más alta por debajo, del mismo TAG y esquema;
