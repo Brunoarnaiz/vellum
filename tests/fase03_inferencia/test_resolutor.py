@@ -407,3 +407,11 @@ def test_shape_read_from_drawing_is_not_critical(resolved):
     from vellum.fase03_inferencia.resolutor.preguntas import critical_groups
     m = resolved["30V07_rev1"].model
     assert ("SHELL", "inner_diameter") not in critical_groups(m)
+
+
+def test_schedule_sin_la_palabra():
+    """«Sch.80», «SCH 80» y «80» son el mismo schedule (eran un conflicto GA ↔ hoja de datos); un espesor no se toca."""
+    from vellum.fase03_inferencia.resolutor.a_to_em import _schedule
+    assert {_schedule({"text": t}) for t in ("Sch.80", "SCH 80", "80", "schedule 80")} == {"80"}
+    assert _schedule({"text": "40S"}) == "40S" and _schedule({"text": "XS"}) == "XS"
+    assert _schedule({"text": "Thk. 26"}) == "Thk. 26" and _schedule({"text": ""}) is None
