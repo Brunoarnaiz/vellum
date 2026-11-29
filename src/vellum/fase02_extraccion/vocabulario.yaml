@@ -44,6 +44,17 @@ datasheet_rows:
   tangent_length: ['LENGTH\s+BETWEEN\s+TANGENTS?', 'TANGENT\s+TO\s+TANGENT(\s+LENGTH)?', 'LONGITUD\s+ENTRE\s+TANGENTES']
   height: ['SHELL\s+HEIGHT', 'ALTURA\s+(DE(L)?\s+)?(CILINDRO|VIROLA|ENVOLVENTE)']
 
+# Tabla de boquillas: una fila sin marca que abre una sección de accesorios (orejetas, placas, escaleras…): sus filas
+# no son boquillas hasta otra fila que abra la de boquillas
+table_sections:
+  accessories: ['OTHER\s+EQUIPMENT', 'ACCESSOR(Y|IES)', 'TOEBEHOREN', 'ACCESORIOS', 'OTROS\s+(ELEMENTOS|EQUIPOS)', 'ZUBEH[ÖO]R',
+                'ATTACHMENTS?\b', 'MISCELLANEOUS']
+  nozzles: ['NOZZLE\s+(LIST|SCHEDULE|TABLE)', 'STOMPENLIJST', 'TUBULADURAS', 'CONEXIONES', 'STUTZEN']
+# Boquilla anulada en esa revisión («N5 (deleted)»): no existe, tampoco en la hoja de datos
+deleted_marks: ['DELETED', 'CANCELL?ED', 'ANULAD[OA]', 'SUPRIMID[OA]', 'ELIMINAD[OA]', 'VERVALLEN', 'ENTF[ÄA]LLT', 'GESTRICHEN']
+# Celda que dice que el dato no aplica (sensor sin brida: tamaño y brida «NA»)
+not_applicable: ['N/?A', 'N\.A\.', 'NOT\s+APPLICABLE', 'NO\s+APLICA']
+
 # Rótulos de la base del soporte (cota de la cara inferior del anillo base / de las patas)
 support_base_labels: ['B\.?\s?O\.?\s?B\.?\s?R\.?', 'BOTTOM OF BASE RING', 'BASE OF SKIRT', 'BOTTOM OF SKIRT', 'U\.?\s?K\.?\s*ZARGE',
                       'FONDO (DEL )?ANILLO', 'BASE (DEL )?FALD[OÓ]N', 'BOTTOM OF BASE PLATE', 'BASE DE PATAS', 'B\.?\s?O\.?\s?P\.?']
@@ -86,6 +97,8 @@ design_labels:
 note_call: '\(\s*\d{1,2}(?:\s*,\s+\d{1,2})*\s*\)'
 range_separators: ['/', '÷', '\.\.', '\bTO\b', '\bBIS\b', '\bHASTA\b']
 range_takes_max: [design_pressure, design_temperature, operating_temperature]
+# Un rótulo de peso con estas palabras es de otro caso (no el de operación normal): no se lee
+weight_label_exclude: ['UPSET', 'ABNORMAL', 'EMERGENCY', 'ANORMAL', 'SURGE']
 weight_labels:
   empty: ['EMPTY WEIGHT', 'PESO VAC[IÍ]O', 'FABRICATED WEIGHT', 'PESO FABRICADO', 'ERECTION WEIGHT', 'LEERGEWICHT']
   operating: ['OPERATING WEIGHT', 'PESO (EN )?OPERACI[OÓ]N', 'BETRIEBSGEWICHT']

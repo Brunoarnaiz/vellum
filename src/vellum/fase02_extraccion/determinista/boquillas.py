@@ -8,7 +8,7 @@ import re
 
 from vellum.core.contrato import unidades as U
 from vellum.fase02_extraccion.evidencia import Evidence
-from .vocabulario import HEADER_ROLES, HOLD_RE
+from .vocabulario import HEADER_ROLES, HOLD_RE, VOCAB
 from .texto import expand_marks, FACING, FLANGE, MARK_RE, number, parse_rating, parse_size
 from .pagina import center, px, set_scale
 from .lecturas import Readings
@@ -22,6 +22,7 @@ NOZZLE_TABLE_KINDS = (None, "UNKNOWN", "NOZZLE_SCHEDULE")
 # ------------------------------------------------------------------ boquillas (tablas)
 def _nozzle_tables(R: Readings, ev: Evidence, roles) -> set[str]:
     marks: set[str] = set()
+    deleted: set[str] = set()          # anuladas en el GA: no existen en esta revisión, tampoco en la hoja de datos
     for doc_id, role in roles:
         for t in ev.tables_of(doc_id):
             cr = t.get("column_roles") or []
@@ -34,16 +35,44 @@ def _nozzle_tables(R: Readings, ev: Evidence, roles) -> set[str]:
             col: dict[str, int] = {}
             for j, r in enumerate(cr):
                 col.setdefault(r, j)
-            rows = 0
+            rows, skipped = 0, []
             hdr = " ".join(str(h) for h in (t.get("header") or [])).upper()
+            accessories = False
             for i, row in enumerate(t.get("cells") or []):
                 vals = {r: (row[j] or "") for r, j in col.items() if j < len(row)}
+                line = " ".join(str(c or "") for c in row)
+                mark_txt = vals.get("MARK", "")
+                if VOCAB["deleted"] is not None and VOCAB["deleted"].search(mark_txt):
+                    # «N5 (deleted)»: la marca sin el paréntesis; la boquilla no existe en esta revisión
+                    gone = expand_marks(re.sub(r"[(\[].*?[)\]]|" + VOCAB["deleted"].pattern, " ", mark_txt, flags=re.I))
+                    if role == "GA":
+                        deleted.update(gone)
+                    continue
+                if not expand_marks(mark_txt):
+                    # una fila sin marca puede abrir una sección: accesorios (no son boquillas) o boquillas otra vez
+                    if VOCAB["section_accessories"] is not None and VOCAB["section_accessories"].search(line):
+                        accessories = True
+                    elif VOCAB["section_nozzles"] is not None and VOCAB["section_nozzles"].search(line):
+                        accessories = False
+                    continue
+                if accessories:
+                    skipped.append(vals.get("MARK", "").strip())
+                    continue
                 ms = _row_marks(vals, i, {r: {"cell": (t, i, j)} for r, j in col.items()}, R, marks, hdr)
                 rows += bool(ms)
             if rows:
                 R.trace.append(f"tabla {t['table_id']} ({role}, {t.get('method')}): {rows} filas de boquillas")
+            if skipped:
+                R.trace.append(f"tabla {t['table_id']} ({role}): {len(skipped)} filas de accesorios, no son boquillas "
+                               f"({', '.join(skipped[:8])})")
         if not any(t.get("column_roles") and "MARK" in t["column_roles"] for t in ev.tables_of(doc_id)):
             _text_tables(R, ev, doc_id, role, marks)
+    if deleted:
+        # El GA manda: una boquilla anulada en esta revisión no existe aunque otro documento (la hoja de datos, más
+        # antigua) aún la liste
+        R.items[:] = [r for r in R.items if not (r["entity"] == "NOZZLE" and r["key"] in deleted)]
+        marks -= deleted
+        R.trace.append(f"boquillas anuladas en el GA: {', '.join(sorted(deleted))}")
     return marks
 
 
@@ -61,6 +90,9 @@ def _row_marks(vals: dict[str, str], i: int, cite: dict[str, dict], R: Readings,
         unit = "DN" if "DN" in hdr and size > 60 else "in"
         size_note = f"unidad deducida de la cabecera de la tabla ({unit})"
     rating = parse_rating(get("RATING"))
+    na = VOCAB["not_applicable"]
+    size_na = na is not None and bool(na.match(get("SIZE")))
+    rating_na = na is not None and (bool(na.match(get("RATING"))) or (size_na and not get("RATING").strip(" -")))
     typ = f"{get('TYPE')} {get('FACING')}".upper()
     facing = next((f for f, p in FACING if re.search(p, typ)), None) or (
         "RF" if re.search(r"RF\b", get("TYPE").upper()) else None)
@@ -73,8 +105,14 @@ def _row_marks(vals: dict[str, str], i: int, cite: dict[str, dict], R: Readings,
         if size is not None and size_src in cite:
             R.add("NOZZLE", m, "size", value=size, unit=unit, raw=get(size_src), conf=0.9 if not size_note else 0.8,
                   note=size_note, **c(size_src))
+        elif size_na and "SIZE" in cite:
+            R.add("NOZZLE", m, "size", state="NOT_APPLICABLE", conf=0.8, note=f"la tabla dice «{get('SIZE').strip()}»",
+                  **c("SIZE"))
         if rating is not None:
             R.add("NOZZLE", m, "rating", value=rating, unit="#", conf=0.9, **c("RATING"))
+        elif rating_na and ("RATING" in cite or "SIZE" in cite):
+            R.add("NOZZLE", m, "rating", state="NOT_APPLICABLE", conf=0.8,
+                  note="sin brida: la tabla dice «NA»", **c("RATING" if "RATING" in cite else "SIZE"))
         elif "RATING" in cite and get("RATING").strip(" -") == "" and "cell" in cite["RATING"]:
             R.add("NOZZLE", m, "rating", state="NOT_APPLICABLE", conf=0.7, **c("RATING"))
         if facing:
