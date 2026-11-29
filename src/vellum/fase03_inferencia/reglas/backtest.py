@@ -8,7 +8,8 @@ Mide lo que el jurado y la empresa necesitan saber de la capa:
 * **cobertura del intervalo** p05–p95 cuando la regla lo da.
 
 Sobre equipos reales validados (versiones APPROVED de validated_extractions y modified_extractions) es la curva de aprendizaje de la empresa; aquí
-corre sobre las muestras del repo para fijar la puerta de regresión (``scores/inference_baseline.json``).
+corre sobre las muestras del repo para fijar la puerta de regresión (``bench/inferencia_linea_base.json``, con
+``python -m vellum ficheros infer-backtest --check``).
 """
 from __future__ import annotations
 

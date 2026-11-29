@@ -1,0 +1,84 @@
+{
+ "masked": 159,
+ "filled": 89,
+ "coverage": 0.56,
+ "accuracy": 0.944,
+ "by_grade": {
+  "A": {
+   "n": 11,
+   "hit": 11,
+   "top2": 11,
+   "accuracy": 1.0,
+   "top2_accuracy": 1.0
+  },
+  "B": {
+   "n": 68,
+   "hit": 68,
+   "top2": 68,
+   "accuracy": 1.0,
+   "top2_accuracy": 1.0
+  },
+  "C": {
+   "n": 3,
+   "hit": 3,
+   "top2": 3,
+   "accuracy": 1.0,
+   "top2_accuracy": 1.0
+  },
+  "D": {
+   "n": 7,
+   "hit": 2,
+   "top2": 2,
+   "accuracy": 0.286,
+   "top2_accuracy": 0.286
+  }
+ },
+ "interval_coverage": 0.5,
+ "by_rule": {
+  "DES.HEAD_MATERIAL@1": {
+   "n": 1,
+   "hit": 1,
+   "accuracy": 1.0
+  },
+  "DES.NOZZLE_MATERIAL@1": {
+   "n": 1,
+   "hit": 1,
+   "accuracy": 1.0
+  },
+  "DES.TEST_PRESSURE@1": {
+   "n": 1,
+   "hit": 1,
+   "accuracy": 1.0
+  },
+  "GEOM.CAPACITY@1": {
+   "n": 5,
+   "hit": 5,
+   "accuracy": 1.0
+  },
+  "GEOM.TL_FROM_SECTIONS@1": {
+   "n": 1,
+   "hit": 1,
+   "accuracy": 1.0
+  },
+  "NOZ.MIN_CLASS@1": {
+   "n": 2,
+   "hit": 2,
+   "accuracy": 1.0
+  },
+  "NOZ.SIBLING_MODE@1": {
+   "n": 68,
+   "hit": 68,
+   "accuracy": 1.0
+  },
+  "WGT.EMPTY_PRIOR@1": {
+   "n": 5,
+   "hit": 0,
+   "accuracy": 0.0
+  },
+  "WGT.TEST@1": {
+   "n": 5,
+   "hit": 5,
+   "accuracy": 1.0
+  }
+ }
+}

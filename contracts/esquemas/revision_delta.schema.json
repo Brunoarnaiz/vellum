@@ -1,0 +1,500 @@
+{
+ "$defs": {
+  "Box": {
+   "description": "Caja en coordenadas de página PDF (puntos, origen arriba-izquierda, como PyMuPDF).",
+   "properties": {
+    "x0": {
+     "title": "X0",
+     "type": "number"
+    },
+    "y0": {
+     "title": "Y0",
+     "type": "number"
+    },
+    "x1": {
+     "title": "X1",
+     "type": "number"
+    },
+    "y1": {
+     "title": "Y1",
+     "type": "number"
+    }
+   },
+   "required": [
+    "x0",
+    "y0",
+    "x1",
+    "y1"
+   ],
+   "title": "Box",
+   "type": "object"
+  },
+  "Change": {
+   "properties": {
+    "id": {
+     "title": "Id",
+     "type": "string"
+    },
+    "kind": {
+     "title": "Kind",
+     "type": "string"
+    },
+    "change_type": {
+     "title": "Change Type",
+     "type": "string"
+    },
+    "element": {
+     "title": "Element",
+     "type": "string"
+    },
+    "field": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Field"
+    },
+    "path": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Path"
+    },
+    "before": {
+     "default": null,
+     "title": "Before"
+    },
+    "after": {
+     "default": null,
+     "title": "After"
+    },
+    "unit": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Unit"
+    },
+    "delta": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Delta"
+    },
+    "intrinsic_delta": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Intrinsic Delta"
+    },
+    "delta_pct": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Delta Pct"
+    },
+    "message": {
+     "title": "Message",
+     "type": "string"
+    },
+    "confidence_a": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Confidence A"
+    },
+    "confidence_b": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Confidence B"
+    },
+    "status": {
+     "default": "confirmado",
+     "title": "Status",
+     "type": "string"
+    },
+    "source_a": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Source"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "source_b": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Source"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "derived": {
+     "items": {
+      "$ref": "#/$defs/Change"
+     },
+     "title": "Derived",
+     "type": "array"
+    },
+    "primary_id": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Primary Id"
+    },
+    "explanation": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Explanation"
+    },
+    "disciplines": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Disciplines",
+     "type": "array"
+    }
+   },
+   "required": [
+    "id",
+    "kind",
+    "change_type",
+    "element",
+    "message"
+   ],
+   "title": "Change",
+   "type": "object"
+  },
+  "DocType": {
+   "enum": [
+    "GA",
+    "HDM",
+    "VESOR",
+    "DATASHEET",
+    "VENDOR",
+    "ESTRUCTURA",
+    "OTHER"
+   ],
+   "title": "DocType",
+   "type": "string"
+  },
+  "EvidenceRef": {
+   "additionalProperties": false,
+   "description": "Localizador de evidencia documental en su generación de preprocesado.",
+   "else": {
+    "properties": {
+     "row": {
+      "type": "null"
+     },
+     "col": {
+      "type": "null"
+     }
+    }
+   },
+   "if": {
+    "properties": {
+     "ref_type": {
+      "const": "TABLE_CELL"
+     }
+    }
+   },
+   "properties": {
+    "ref_type": {
+     "$ref": "#/$defs/RefType"
+    },
+    "ref_id": {
+     "pattern": "\\S",
+     "title": "Ref Id",
+     "type": "string"
+    },
+    "page_id": {
+     "anyOf": [
+      {
+       "pattern": "\\S",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Page Id"
+    },
+    "preproc_version": {
+     "anyOf": [
+      {
+       "pattern": "\\S",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Preproc Version"
+    },
+    "box": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Box"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "row": {
+     "anyOf": [
+      {
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Row"
+    },
+    "col": {
+     "anyOf": [
+      {
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Col"
+    }
+   },
+   "required": [
+    "ref_type",
+    "ref_id"
+   ],
+   "then": {
+    "properties": {
+     "row": {
+      "type": "integer"
+     },
+     "col": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "row",
+     "col"
+    ]
+   },
+   "title": "EvidenceRef",
+   "type": "object"
+  },
+  "RefType": {
+   "enum": [
+    "SPAN",
+    "TABLE_CELL",
+    "REGION",
+    "TILE"
+   ],
+   "title": "RefType",
+   "type": "string"
+  },
+  "Source": {
+   "properties": {
+    "doc": {
+     "title": "Doc",
+     "type": "string"
+    },
+    "doc_type": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/DocType"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "rev": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Rev"
+    },
+    "page": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Page"
+    },
+    "boxes": {
+     "items": {
+      "$ref": "#/$defs/Box"
+     },
+     "title": "Boxes",
+     "type": "array"
+    },
+    "word_ids": {
+     "items": {
+      "type": "integer"
+     },
+     "title": "Word Ids",
+     "type": "array"
+    },
+    "text": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Text"
+    },
+    "refs": {
+     "items": {
+      "$ref": "#/$defs/EvidenceRef"
+     },
+     "title": "Refs",
+     "type": "array"
+    }
+   },
+   "required": [
+    "doc"
+   ],
+   "title": "Source",
+   "type": "object"
+  }
+ },
+ "properties": {
+  "tag": {
+   "title": "Tag",
+   "type": "string"
+  },
+  "rev_a": {
+   "title": "Rev A",
+   "type": "string"
+  },
+  "rev_b": {
+   "title": "Rev B",
+   "type": "string"
+  },
+  "tolerances_version": {
+   "title": "Tolerances Version",
+   "type": "string"
+  },
+  "changes": {
+   "items": {
+    "$ref": "#/$defs/Change"
+   },
+   "title": "Changes",
+   "type": "array"
+  },
+  "administrative": {
+   "items": {
+    "$ref": "#/$defs/Change"
+   },
+   "title": "Administrative",
+   "type": "array"
+  },
+  "pending": {
+   "items": {
+    "$ref": "#/$defs/Change"
+   },
+   "title": "Pending",
+   "type": "array"
+  }
+ },
+ "required": [
+  "tag",
+  "rev_a",
+  "rev_b",
+  "tolerances_version"
+ ],
+ "title": "RevisionDelta",
+ "type": "object"
+}
