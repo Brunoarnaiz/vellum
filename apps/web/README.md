@@ -38,7 +38,7 @@ clave `Publishable` que imprime `supabase status`. Las subidas necesitan además
 Desplegada en **https://vellum-five-orcin.vercel.app** (proyecto `vellum` del equipo `brunoarnaizs-projects`).
 
 - Variables del proyecto (Production, Preview y Development): `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY`;
-  cuando Datum esté desplegado, también `VITE_DATUM_API_URL`. Son públicas: Vite las mete en el JavaScript.
+  y la URL de la API de Datum en `VITE_DATUM_API_URL`. Son públicas: Vite las mete en el JavaScript.
 - Supabase, Authentication → URL Configuration: esa URL como Site URL, y en Redirect URLs junto a
   `http://localhost:5173/**` (enlace por correo y confirmación de cuenta).
 - Supabase: migraciones aplicadas (`make db-push`) y Edge Function desplegada (`supabase functions deploy documents-upload`).
@@ -57,9 +57,9 @@ Para desplegar solo al hacer push hay que conectar el repo (Project Settings →
 
 ## Lo que no está (todavía)
 
-- **Datum**: la interfaz del chat está migrada, pero su API (fase 06) no. Sin `VITE_DATUM_API_URL`, el chat se abre y
-  avisa. Usa las mismas rutas que en hack-tc03 (`/api/chat`, `/api/chat/sesiones`, `/api/chat/modelos`,
-  `/api/chat/tools`, `/api/chat/adjuntos`) con `Authorization: Bearer <JWT de Supabase>`.
+- **Datum** necesita su API desplegada (`apps/datum-api`, en https://vellum-datum.vercel.app; ver
+  `docs/fases/06-revision.md`) y su URL en `VITE_DATUM_API_URL`; sin ella, el chat se abre y avisa. Rutas `/api/chat*` con `Authorization: Bearer <JWT de
+  Supabase>`; los PDF adjuntos suben directo a Storage con la URL firmada que da la API.
 - **Colas y orquestador**: un documento subido queda `UPLOADED` hasta que la fase 01 lo procesa
   (`python -m vellum ingesta …`); el progreso sale de las filas que ya han escrito las fases.
 - `Visor.tsx`, `engine.ts` y `styles.css` siguen enteros, como en hack-tc03; partirlos es trabajo aparte.

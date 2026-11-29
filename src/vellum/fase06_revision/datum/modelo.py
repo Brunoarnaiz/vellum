@@ -58,9 +58,9 @@ def modelos_disponibles() -> dict[str, Any]:
 
 
 def resolver_familia(solicitada: str | None) -> str:
-    """La familia pedida si existe; si no, la de por defecto."""
+    """La familia pedida (``haiku`` o un ID que la contenga, como ``claude-haiku-5-5``); si no, la de por defecto."""
     s = (solicitada or "").strip().lower()
-    return s if s in {m["id"] for m in FAMILIAS} else familia_por_defecto()
+    return next((m["id"] for m in FAMILIAS if m["id"] in s), None) or familia_por_defecto()
 
 
 class Modelo:

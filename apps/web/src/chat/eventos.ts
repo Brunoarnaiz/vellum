@@ -1,4 +1,4 @@
-// De los eventos del chat (SSE, docs/chat/README.md §14) y de las conversaciones guardadas en ops.chat_sessions a las
+// De los eventos del chat (SSE, docs/chat/README.md §14) y de las conversaciones guardadas en datum_sessions a las
 // líneas de la terminal. Puro: sin React, para poder repintar una sesión igual que se vio en directo.
 import type { ChatEvent } from "./sse";
 
@@ -331,7 +331,7 @@ function leerResultado(raw: string): { j: Record<string, unknown> | null; skill?
   }
 }
 
-/** Repinta una sesión de ops.chat_sessions con las mismas líneas que se vieron en directo, más el coste de cada respuesta. */
+/** Repinta una sesión de datum_sessions con las mismas líneas que se vieron en directo, más el coste de cada respuesta. */
 export function repintar(mensajes: MensajeGuardado[]): Linea[] {
   const out: Linea[] = [];
   const nombres = new Map<string, { name: string; input: Record<string, unknown> }>();

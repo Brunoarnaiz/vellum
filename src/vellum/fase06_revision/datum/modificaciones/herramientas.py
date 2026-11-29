@@ -122,6 +122,10 @@ def planificar(args: dict[str, Any], ctx, _cat) -> dict[str, Any]:
            "validated_extraction_id": base["validated_extraction_id"],
            "base_modification_id": base["modification_id"], "cambios": vista.changes,
            "n_changes": len(vista.changes), "avisos": vista.warnings,
+           # la tarjeta de la web (en directo y al reabrir la conversación)
+           "permiso": {"titulo": f"Plan de cambio {plan_id}", "boton": "Aplicar", "mensaje": f"Aplica el plan {plan_id}",
+                       "nota": ("Nada se escribe hasta que pulses «Aplicar»: entonces se guarda como versión nueva del "
+                                "JSON; su IFC lo compila el tramo IFC del orquestador.")},
            "siguiente_paso": ("Muestra la tabla de cambios (elemento · campo · antes · después) y los avisos, y pide al "
                               "usuario que pulse el botón «Aplicar». No llames a aplicar_modificacion hasta que llegue "
                               "la confirmación del botón.")}
@@ -139,14 +143,16 @@ def aplicar(args: dict[str, Any], ctx, _cat) -> dict[str, Any]:
                 "siguiente_paso": "Vuelve a llamar a planificar_modificacion para generar un plan_id nuevo."}
     if plan_id not in ctx.permitidos:
         return {"estado": "PENDIENTE_PERMISO", "plan_id": plan_id, "tag": plan["tag"], "rev": plan["rev"],
-                "cambios": plan["cambios"], "motivo": f"Falta pulsar el botón «Aplicar» del plan {plan_id}.",
+                "cambios": plan["cambios"], "permiso": plan.get("permiso"),
+                "motivo": f"Falta pulsar el botón «Aplicar» del plan {plan_id}.",
                 "siguiente_paso": "Pide al usuario que pulse «Aplicar» en la tarjeta del plan."}
     ctx.permitidos.discard(plan_id)                     # el permiso vale una sola vez
     if not ctx.user_id:
         return {"estado": "ERROR", "motivo": "Guardar una versión necesita un usuario con sesión.",
                 "siguiente_paso": "Dile al usuario que entre con su cuenta para aplicar cambios."}
-    base = versiones.leer(ctx.db, plan["validated_extraction_id"], plan["base_modification_id"])
-    if not versiones.puede_escribir(ctx.db, ctx.user_id, base["equipment_id"]):
+    db = ctx.db_escritura                              # el permiso se mira con todo a la vista y se guarda con él
+    base = versiones.leer(db, plan["validated_extraction_id"], plan["base_modification_id"])
+    if not versiones.puede_escribir(db, ctx.user_id, base["equipment_id"]):
         return {"estado": "ERROR", "motivo": f"No tienes permiso de escritura en ningún plano de {base['tag']}.",
                 "siguiente_paso": "Dile al usuario que pida acceso de escritura al dueño del plano o a un ADMIN."}
     nueva = apply_plan(base, plan_edits(base["payload"], plan["instruccion"]), modified_by=ctx.usuario,
@@ -154,7 +160,7 @@ def aplicar(args: dict[str, Any], ctx, _cat) -> dict[str, Any]:
     if _firma(nueva.changes) != _firma(plan["cambios"]):
         return {"estado": "ERROR", "motivo": "Los cambios ya no coinciden con los de la vista previa.",
                 "siguiente_paso": "Vuelve a planificar la modificación y enséñale los cambios nuevos al usuario."}
-    versiones.guardar(ctx.db, nueva)
+    versiones.guardar(db, nueva)
     return {"estado": "RESUELTO", "tag": base["tag"], "rev": base["rev"], "modification_id": nueva.modification_id,
             "base_modification_id": base["modification_id"], "json_sha256": nueva.json_sha256,
             "n_changes": len(nueva.changes), "cambios": nueva.changes, "avisos": nueva.warnings,
@@ -163,11 +169,12 @@ def aplicar(args: dict[str, Any], ctx, _cat) -> dict[str, Any]:
                                "valores de la versión anterior. Su estado, con ver_versiones.")}
 
 
-def planes_en(historial: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
-    """Los planes de esta conversación: los resultados RESUELTO de planificar_modificacion, por plan_id."""
+def planes_en(historial: list[dict[str, Any]],
+              herramientas: tuple[str, ...] = ("planificar_modificacion",)) -> dict[str, dict[str, Any]]:
+    """Los planes de esta conversación: los resultados RESUELTO de las herramientas que planifican, por plan_id."""
     llamadas = {b.get("id") for m in historial if m.get("role") == "assistant"
                 for b in m.get("content") or [] if isinstance(b, dict) and b.get("type") == "tool_use"
-                and b.get("name") == "planificar_modificacion"}
+                and b.get("name") in herramientas}
     planes: dict[str, dict[str, Any]] = {}
     for m in historial:
         if m.get("role") != "user" or not isinstance(m.get("content"), list):

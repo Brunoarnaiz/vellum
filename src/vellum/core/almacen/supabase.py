@@ -15,6 +15,7 @@ import itertools
 import json
 import mimetypes
 import shutil
+import threading
 import time
 from collections.abc import Iterator
 from contextlib import contextmanager
@@ -202,6 +203,27 @@ class AlmacenSupabase(Almacen):
         with self._db().transaction():
             yield
 
+    def anadir(self, tabla, igual, *, listas=None, sumar=None, poner=None):
+        from psycopg import sql
+        from psycopg.types.json import Jsonb
+        listas, sumar, poner = listas or {}, sumar or {}, poner or {}
+        comprobar_columnas(tabla, [{**listas, **sumar, **poner}], self.columnas(tabla))
+        partes, params = [], []
+        for c, v in listas.items():
+            partes.append(sql.SQL("{0} = coalesce({0}, '[]'::jsonb) || %s").format(sql.Identifier(c)))
+            params.append(Jsonb(list(v), dumps=_dumps))
+        for c, v in sumar.items():
+            partes.append(sql.SQL("{0} = coalesce({0}, 0) + %s").format(sql.Identifier(c)))
+            params.append(v)
+        for c, v in poner.items():
+            partes.append(sql.SQL("{0} = %s").format(sql.Identifier(c)))
+            params.append(Jsonb(v, dumps=_dumps) if isinstance(v, (dict, list)) else _python(v))
+        if not partes:
+            return 0
+        where, wp = self._where(tabla, igual, None)
+        q = sql.SQL("UPDATE {} SET {}").format(sql.Identifier("public", tabla), sql.SQL(", ").join(partes)) + where
+        return self._db().execute(q, params + wp).rowcount
+
     # ------------------------------------------------------------ Storage
 
     def _sesion(self):
@@ -240,6 +262,19 @@ class AlmacenSupabase(Almacen):
                         headers={"Content-Type": tipo, "x-upsert": "true", "cache-control": "3600"})
         if r.status_code >= 300:
             raise AlmacenError(f"Storage no aceptó {bucket}/{clave}: {r.status_code} {r.text[:300]}")
+
+    def firmar_subida(self, bucket, clave):
+        if bucket not in BUCKETS:
+            raise AlmacenError(f"No existe el bucket {bucket} (hay {', '.join(BUCKETS)})")
+        r = self._pedir("POST", f"{self._storage}/object/upload/sign/{self._url_clave(bucket, clave)}",
+                        headers={"x-upsert": "true"})
+        if r.status_code >= 300:
+            raise AlmacenError(f"Storage no firmó la subida a {bucket}/{clave}: {r.status_code} {r.text[:300]}")
+        from urllib.parse import parse_qs, urlparse
+        token = parse_qs(urlparse(r.json()["url"]).query).get("token", [""])[0]
+        if not token:
+            raise AlmacenError("Storage firmó la subida sin token")
+        return {"path": clave, "token": token}
 
     def bajar(self, bucket, clave):
         local = self.cache_dir / bucket / clave.strip("/")
@@ -305,3 +340,50 @@ def _python(v):
     if hasattr(v, "item") and not isinstance(v, (str, bytes)):  # escalar de numpy
         return v.item()
     return v
+
+
+class AlmacenUsuario(AlmacenSupabase):
+    """Lecturas con los permisos de un usuario de Supabase Auth (RLS), como las haría la web con su JWT.
+
+    Cada lectura va en su transacción con ``role = authenticated`` y ``request.jwt.claims`` (lo mismo que hace
+    PostgREST), así que ``auth.uid()`` y las políticas de ``sec`` ven a ese usuario. No escribe: lo que guarda un
+    servicio en nombre del usuario va por un ``AlmacenSupabase`` normal, después de comprobar sus permisos.
+    """
+
+    def __init__(self, database_url: str | None, claims: dict, cache_dir: Path):
+        if not (claims or {}).get("sub"):
+            raise AlmacenError("Las lecturas como usuario necesitan los claims de su JWT (sub)")
+        super().__init__(database_url, None, None, cache_dir)
+        self._claims = _dumps(claims)
+        self.descripcion = f"Supabase como {claims.get('email') or claims['sub']}"
+        # Las herramientas de una vuelta se ejecutan a la vez en hilos y comparten esta conexión: sin el candado, sus
+        # transacciones se cruzan (psycopg: OutOfOrderTransactionNesting). Reentrante: transaccion() anida lecturas.
+        self._cerrojo = threading.RLock()
+
+    @contextmanager
+    def _como(self) -> Iterator[None]:
+        with self._cerrojo:
+            c = self._db()
+            with c.transaction():
+                c.execute("SELECT set_config('role', 'authenticated', true), "
+                          "set_config('request.jwt.claims', %s, true)", (self._claims,))
+                yield
+
+    def leer(self, tabla, columnas=None, *, igual=None, en=None, orden=None):
+        with self._como():
+            return super().leer(tabla, columnas, igual=igual, en=en, orden=orden)
+
+    def contar(self, tabla, *, igual=None, en=None):
+        with self._como():
+            return super().contar(tabla, igual=igual, en=en)
+
+    @contextmanager
+    def transaccion(self) -> Iterator[None]:
+        with self._como():
+            yield
+
+    def _solo_lectura(self, *_a, **_kw):
+        raise AlmacenError("Este almacén lee como el usuario (RLS) y no escribe")
+
+    guardar = actualizar = borrar = anadir = _solo_lectura
+    subir = borrar_ficheros = _solo_lectura
