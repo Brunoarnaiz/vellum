@@ -25,7 +25,7 @@ from vellum.core.almacen import Almacen
 from vellum.core.contrato.capas import readings_sha256, validate_readings
 from vellum.core.contrato.capas.lecturas import required_missing
 
-from .evidencia import cargar_evidencia
+from .evidencia import cargar_evidencia, job_doc_ids
 
 BUCKET = "extractions"
 SUPERSEDABLE = ("EXTRACTED", "INFERRED")     # estados que una extracción más nueva deja atrás
@@ -79,18 +79,29 @@ def vigentes(db: Almacen, tags: list[str] | None = None) -> list[dict]:
     return list(best.values())
 
 
+def documentos_de(extraccion: dict) -> set[str]:
+    """Los documentos que leyó de verdad una extracción: los de su orden (guardados en el JSON crudo) que tenían
+    páginas. Uno sin páginas al extraer queda en el JSON con ``data_alert`` nulo (``cargar_evidencia`` la deduce de
+    sus páginas); así se reconocen también las extracciones de antes de que las órdenes dejaran fuera los documentos
+    sin preprocesar."""
+    return {d["doc_id"] for d in ((extraccion.get("payload") or {}).get("documents") or [])
+            if d.get("doc_id") and d.get("data_alert") is not None}
+
+
 def pendientes(db: Almacen, jobs: list[dict], todas: bool = False) -> list[dict]:
-    """Órdenes que hay que ejecutar: por defecto, las de un GA preprocesado cuyo equipo y revisión aún no tienen
-    extracción vigente (subir la versión del extractor no reextrae todo sola: es una decisión, ``todas``). Con
-    ``todas``, las que aún no tienen su extracción (otra versión, otros documentos)."""
+    """Órdenes que hay que ejecutar: por defecto, las de un GA preprocesado cuyo equipo y revisión no tienen extracción
+    vigente o la tienen con otros documentos (llegó o se preprocesó una hoja de datos, un VESOR…: hay evidencia nueva).
+    Subir la versión del extractor no reextrae todo solo: es una decisión, ``todas``. Con ``todas``, las que aún no
+    tienen su extracción (otra versión, otros documentos)."""
     hechas = {r["extraction_id"] for r in db.leer("extractions", ["extraction_id"],
                                                     en={"extraction_id": [extraction_id(j) for j in jobs]})}
-    con_vigente = {(r.get("equipment_id"), int(r.get("rev") or 0)) for r in vigentes(db)}
+    vigente = {(r.get("equipment_id"), int(r.get("rev") or 0)): r for r in vigentes(db)}
     out = []
     for j in jobs:
         if extraction_id(j) in hechas or j.get("ga_status") != "PREPROCESSED":
             continue
-        if not todas and (j["equipment_id"], int(j["rev"] or 0)) in con_vigente:
+        v = vigente.get((j["equipment_id"], int(j["rev"] or 0)))
+        if not todas and v is not None and documentos_de(v) == set(job_doc_ids(j)):
             continue
         out.append(j)
     return out
