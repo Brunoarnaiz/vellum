@@ -4,7 +4,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(24);
+select plan(25);
 
 create temp table nuevas (tabla text primary key, capa text) on commit drop;
 insert into nuevas values
@@ -67,6 +67,11 @@ select is(
       and (not p.prosecdef or not coalesce(p.proconfig::text[] @> array['search_path=""'], false))),
   0,
   'las funciones del token son security definer con search_path vacío'
+);
+
+select ok(
+  pg_get_functiondef('sec.puede_ver_fichero(text, text)'::regprocedure) ~ 'when ''ifc'' then',
+  'la función de ficheros conserva el caso del bucket ifc (el visor 3D) además del correo'
 );
 
 -- ---------------------------------------------------------------- reglas de los datos
