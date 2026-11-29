@@ -122,6 +122,10 @@ def planificar(args: dict[str, Any], ctx, _cat) -> dict[str, Any]:
            "validated_extraction_id": base["validated_extraction_id"],
            "base_modification_id": base["modification_id"], "cambios": vista.changes,
            "n_changes": len(vista.changes), "avisos": vista.warnings,
+           # la tarjeta de la web (en directo y al reabrir la conversación)
+           "permiso": {"titulo": f"Plan de cambio {plan_id}", "boton": "Aplicar", "mensaje": f"Aplica el plan {plan_id}",
+                       "nota": ("Nada se escribe hasta que pulses «Aplicar»: entonces se guarda como versión nueva del "
+                                "JSON; su IFC lo compila el tramo IFC del orquestador.")},
            "siguiente_paso": ("Muestra la tabla de cambios (elemento · campo · antes · después) y los avisos, y pide al "
                               "usuario que pulse el botón «Aplicar». No llames a aplicar_modificacion hasta que llegue "
                               "la confirmación del botón.")}
@@ -139,7 +143,8 @@ def aplicar(args: dict[str, Any], ctx, _cat) -> dict[str, Any]:
                 "siguiente_paso": "Vuelve a llamar a planificar_modificacion para generar un plan_id nuevo."}
     if plan_id not in ctx.permitidos:
         return {"estado": "PENDIENTE_PERMISO", "plan_id": plan_id, "tag": plan["tag"], "rev": plan["rev"],
-                "cambios": plan["cambios"], "motivo": f"Falta pulsar el botón «Aplicar» del plan {plan_id}.",
+                "cambios": plan["cambios"], "permiso": plan.get("permiso"),
+                "motivo": f"Falta pulsar el botón «Aplicar» del plan {plan_id}.",
                 "siguiente_paso": "Pide al usuario que pulse «Aplicar» en la tarjeta del plan."}
     ctx.permitidos.discard(plan_id)                     # el permiso vale una sola vez
     if not ctx.user_id:

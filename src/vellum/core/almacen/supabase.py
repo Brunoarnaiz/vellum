@@ -15,6 +15,7 @@ import itertools
 import json
 import mimetypes
 import shutil
+import threading
 import time
 from collections.abc import Iterator
 from contextlib import contextmanager
@@ -355,14 +356,18 @@ class AlmacenUsuario(AlmacenSupabase):
         super().__init__(database_url, None, None, cache_dir)
         self._claims = _dumps(claims)
         self.descripcion = f"Supabase como {claims.get('email') or claims['sub']}"
+        # Las herramientas de una vuelta se ejecutan a la vez en hilos y comparten esta conexión: sin el candado, sus
+        # transacciones se cruzan (psycopg: OutOfOrderTransactionNesting). Reentrante: transaccion() anida lecturas.
+        self._cerrojo = threading.RLock()
 
     @contextmanager
     def _como(self) -> Iterator[None]:
-        c = self._db()
-        with c.transaction():
-            c.execute("SELECT set_config('role', 'authenticated', true), set_config('request.jwt.claims', %s, true)",
-                      (self._claims,))
-            yield
+        with self._cerrojo:
+            c = self._db()
+            with c.transaction():
+                c.execute("SELECT set_config('role', 'authenticated', true), "
+                          "set_config('request.jwt.claims', %s, true)", (self._claims,))
+                yield
 
     def leer(self, tabla, columnas=None, *, igual=None, en=None, orden=None):
         with self._como():
