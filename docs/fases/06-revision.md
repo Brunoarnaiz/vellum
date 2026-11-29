@@ -60,21 +60,26 @@ guardar_compilacion(db, comp); guardar_validacion(db, v); guardar_delta(db, d)
 
 El asistente: responde sobre los planos con el valor exacto de `extracted_fields` y su evidencia (página y recuadro).
 Viene de `chat/`, `chatbot/` y `rag/` de hack-tc03 (unas 9.000 líneas sin tests, escritas por un enjambre de agentes)
-y se migra **por tramos**. Están el 1 (**consulta**) y el 2 (**modificaciones**); el resto, abajo.
+y se ha migrado **por tramos**: consulta, modificaciones, la API para la web (con los PDF adjuntos y `crear_html`).
+El servidor MCP no se hace: no hace falta.
 
 | Módulo | Qué hace |
 |---|---|
 | `consulta/` | Del texto del ingeniero al campo: TAG, revisión y marca por coincidencia exacta; el dato por un diccionario cerrado (`conceptos`); si no está en el JSON, busca en las tablas y el texto del documento de origen. Las 5 herramientas: `consultar_campo`, `buscar_boquilla_por_servicio`, `buscar_en_documento`, `ver_evidencia`, `listar_conceptos` |
 | `modificaciones/` | Cambiar datos de un equipo como versión nueva del JSON: `planificador` (instrucción → plan, determinista), `aplicador` (plan → versión que cumple el contrato), `versiones` (árbol, guardar y quién puede) y las 3 herramientas: `ver_versiones`, `planificar_modificacion`, `aplicar_modificacion` |
-| `guias/` | Guías (skills) en Markdown: `ficha_equipo` (entra sola si hay un plano abierto en la web), `boquillas`, `evidencia`, `comparar_revisiones`, `modificaciones` |
+| `adjuntos` | PDF adjuntos al chat y su alta como plano o revisión por la Edge Function `documents-upload`: `planificar_alta_documento` y `registrar_documento` (tras «Registrar») |
+| `html` | `crear_html`: un informe HTML que la web ofrece para descargar |
+| `guias/` | Guías (skills) en Markdown: `ficha_equipo` (entra sola si hay un plano abierto en la web), `documentos` (entra sola con un adjunto), `boquillas`, `evidencia`, `comparar_revisiones`, `modificaciones` |
 | `catalogo` | `datum_tools`: `publicar` lleva el catálogo del código a la tabla; cada turno lee el activo. Una herramienta que escribe no corre sin su guía delante |
 | `modelo` | Una vuelta en streaming por `core.ia` (API de Anthropic o AI Gateway de Vercel), por familias; Haiku por defecto (`VELLUM_DATUM_MODELO`) |
 | `bucle` | Un turno: herramientas en paralelo, guías, coste y tope de contexto |
 | `sesiones` | `datum_sessions`: cada conversación es de su usuario (`user_id` de Supabase Auth) |
-| `turno` | Un turno de principio a fin; lo usan la CLI y, cuando llegue, la API |
+| `turno` | Un turno de principio a fin; lo usan la CLI y la API |
+| `../api/` | La API HTTP de la web (FastAPI): ver abajo |
 
 Tablas (migración `20261129120000_datum`): `datum_tools` (herramientas y guías; la web lee las activas) y
-`datum_sessions` (conversaciones; cada usuario lee solo las suyas). Escribe la API con la clave secreta.
+`datum_sessions` (conversaciones; cada usuario lee solo las suyas). Escribe la API con la clave secreta. Los PDF
+adjuntos esperan en el bucket privado `datum` (migración `20261129160000_datum_adjuntos`, sin políticas).
 
 ```bash
 python -m vellum datum publicar                       # catálogo del código → datum_tools (--ver: sin escribir)
@@ -82,6 +87,7 @@ python -m vellum datum catalogo                       # lo activo en la tabla
 python -m vellum datum preguntar "presión de diseño de 30V07 rev 2" [--email ana@x.es] [--sesion ID]
 python -m vellum datum preguntar "sube la N1 200 mm" --email ana@x.es                 # planifica: sale el plan-…
 python -m vellum datum preguntar "adelante" --email ana@x.es --sesion ID --permitir plan-…   # el botón «Aplicar»
+python -m vellum datum servir [--puerto 8000]         # la API de la web en local (uvicorn)
 ```
 
 `--almacen local:<carpeta>` va antes de la orden. Con `--email` la conversación se guarda (el correo tiene que estar
@@ -103,6 +109,47 @@ Cada versión se valida con `capas.validate_model` y se firma con `capas.model_s
 IFC) antes de guardarla. Para quitar la escritura sin desplegar: `enabled = false` en la fila
 `aplicar_modificacion` de `datum_tools`.
 
+### La API para la web (`api/`)
+
+`POST /api/chat` es un turno en streaming (SSE): `session`, `thinking_start`/`thinking` (el razonamiento resumido de
+cada vuelta), `tool`/`tool_input`/`tool_result`/`evidence` (cada herramienta con sus argumentos, su resultado y su
+tiempo), `skill`, `permiso` (la tarjeta con el botón), `text`, `step`, `done` (tokens, coste, contexto) y `error`;
+cada 15 s sin eventos, un `: latido`. Si la web corta el stream (Esc), el turno se cancela. Además:
+`GET /api/chat/modelos`, `/tools`, `/sesiones`, `/sesiones/{id}`, `POST /api/chat/adjuntos`,
+`DELETE /api/chat/adjuntos/{id}` y `GET /api/salud`. Es el contrato de `apps/web/src/chat/sse.ts`.
+
+- **Quién llama.** El JWT de Supabase del usuario (`Authorization: Bearer`), validado por el propio Supabase Auth
+  (`/auth/v1/user`, recordado un minuto).
+- **Lecturas como el usuario.** `core.almacen.AlmacenUsuario` lee con `role = authenticated` y sus claims (como
+  PostgREST): Datum solo habla de los planos que ve. Lo que se guarda (su conversación, la versión nueva tras
+  «Aplicar» si puede escribir en el plano, el alta tras «Registrar») va con el almacén de servicio.
+- **Varios procesos.** Cada petición abre y cierra sus conexiones; añadir mensajes a una conversación es un solo
+  `UPDATE … messages || …` (`Almacen.anadir`), así que dos procesos no se pisan.
+- **Adjuntos sin pasar por la API.** Vercel corta los cuerpos a 4,5 MB: la API da sitio y una URL firmada del bucket
+  `datum` y el navegador sube el PDF directo a Storage (con su SHA-256, páginas y el texto del principio, por pdf.js).
+- **El «Aplicar» del chat** va por la API de Datum (recalcula el plan y lo valida con el contrato en Python);
+  `review-apply` queda para las respuestas a preguntas de la pantalla de revisión.
+
+Despliegue: proyecto de Vercel `vellum-datum`, en **https://vellum-datum.vercel.app** (Python, región `dub1`, al
+lado de Supabase en eu-west-1), con
+`apps/datum-api/desplegar.sh`, que monta solo `core` y `fase06_revision/{api,datum}` (sin ifcopenshell ni numpy).
+Variables del proyecto: `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `SUPABASE_PUBLISHABLE_KEY`,
+`VERCEL_AI_GATEWAY`, `VELLUM_DATUM_MODELO` y `VELLUM_CACHE_DIR=/tmp/vellum`; en la web, `VITE_DATUM_API_URL` con su
+URL. Orígenes permitidos (CORS): localhost:5173 y la web de producción; más con `VELLUM_DATUM_ORIGENES`.
+
+El razonamiento que se ve es el **resumen** que da la API (`display: "summarized"`), y la API lo escribe en inglés
+aunque el prompt pida español (comprobado con Haiku: la instrucción no lo cambia).
+
+### Adjuntos y `crear_html`
+
+Un PDF adjunto en el chat entra en la cola del turno como `[Adjunto] «nombre» · adjunto_id=…` y trae la guía
+`documentos`. El modelo saca el TAG y el tipo del nombre (`GAD_<TAG>_revN`…) o del texto; `planificar_alta_documento`
+decide revisión siguiente (si hay un plano vigente de ese equipo y tipo) o plano nuevo y se lo pregunta a
+`documents-upload` (`accion: plan`) con el JWT del usuario: la lógica de planos y los permisos son los de los botones
+«Subir revisión» y «Subir plano», sin importar la fase 01. Tras «Registrar», `registrar_documento` hace `subir` →
+Storage → `confirmar`; si la ruta ya no es la planificada (entró otra revisión), no escribe nada. `crear_html` viene
+tal cual de hack-tc03: el HTML va en la llamada y la web lo enseña con «Descargar» y vista previa aislada.
+
 ### Cómo se ha comprobado
 
 - Consulta: misma salida que hack-tc03 en 88 de 88 llamadas sobre el plano sintético (la batería de 60 preguntas con
@@ -119,6 +166,14 @@ IFC) antes de guardarla. Para quitar la escritura sin desplegar: `enabled = fals
   el valor nuevo (test de punta a punta). Guardar y listar versiones, también en Postgres.
 - Con Haiku real: planificar → tarjeta → «Aplicar» guarda una versión válida; un «te doy permiso» de palabra no
   guarda nada (0,002 USD).
+- API con modelo falso: streaming con razonamiento y herramientas en orden, sesiones de cada usuario, 401/503, el
+  JWT (caducado, anónimo, rechazado, recordado) y el flujo entero de un adjunto (sitio → subida → plan → «Registrar»
+  → alta) contra una `documents-upload` falsa. En Postgres: `AlmacenUsuario` solo ve lo suyo y no escribe, aguanta
+  lecturas en paralelo, y cuatro procesos añadiendo a la vez a una conversación dejan los 100 mensajes.
+- En el navegador, contra un Supabase local con `EJ-V-0001` y Haiku (≈0,02 USD): pregunta con el razonamiento de
+  cada vuelta y las herramientas a la vista, planificar → «Aplicar» → versión en `modified_extractions`, reabrir la
+  conversación (se repinta igual), adjuntar un PDF → «Registrar» (Edge Function real) y `crear_html`. La prueba
+  destapó que las herramientas en paralelo cruzaban transacciones en la misma conexión: arreglado con un candado.
 
 ### Diferencias con hack-tc03
 
@@ -144,16 +199,12 @@ IFC) antes de guardarla. Para quitar la escritura sin desplegar: `enabled = fals
   sin disparo de Jobs y sin el interruptor de solo lectura (`enabled = false` en `datum_tools` hace lo mismo).
   `chatbot_model` guarda el modelo del asistente (hack-tc03 ponía «deterministic»).
 
-### Lo que falta, por tramos
+### Tramos
 
 1. ~~Consulta~~.
-2. ~~Modificaciones~~. Queda abierto si el «Aplicar» de la web pasa por la API de Datum o por la Edge Function
-   `review-apply` del esquema de flujo (que también guarda las respuestas a las preguntas).
-3. **API** (`api/`, FastAPI): el contrato que ya usa `apps/web` (`POST /api/chat` en SSE, `/api/chat/modelos`,
-   `/sesiones`, `/sesiones/{id}`, `/tools`, `/adjuntos`) con el JWT de Supabase y las lecturas como el usuario (RLS).
-   Añadir mensajes a una conversación tendrá que ser atómico en Postgres si hay varios procesos. Adjuntos → Edge
-   Function `documents-upload`; `crear_html`.
-4. **MCP** (`mcp/`, de `ga2mcp/`): solo lectura, con las herramientas de consulta.
+2. ~~Modificaciones~~.
+3. ~~API~~ (`api/`), con adjuntos y `crear_html`.
+4. MCP (`mcp/`, de `ga2mcp/`): no se hace, no hace falta.
 
 No se migran: el respaldo por vectores, `SqliteStore`, el planificador con LLM (sus modos daban 400 en Sonnet y
 Opus 5.5), la ruta `EquipmentModel` del aplicador (la fase 03 solo escribe capa B), la orden de `ops.ifc_jobs`, Perplexity (sin clave en producción), el handler `sql`, `dashboard/disparo.py` (Jobs de Databricks),
@@ -163,4 +214,4 @@ Opus 5.5), la ruta `EquipmentModel` del aplicador (la fase 03 solo escribe capa 
 ## Sin migrar
 
 - El banco sintético de revisiones (`ga2model/synth/`): no está en el camino al IFC y usa los validadores de la fase 03.
-- De Datum, los tramos 3 y 4 de arriba: `api/` y `mcp/` siguen vacíos.
+- De Datum, el servidor MCP (`mcp/`): no hace falta.

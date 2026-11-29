@@ -8,9 +8,9 @@ de la conversación invalida la caché y el razonamiento guardado de los modelos
 Cada conversación es de un usuario (``user_id`` de Supabase Auth): solo él la lee y le añade mensajes.
 
 Viene de ``chat/sesiones.py`` de hack-tc03 (``ops.chat_sessions``), sin el modo en memoria, la compactación, la ventana
-de 20 turnos ni la orquestación del turno (``turno.py``). Añadir mensajes es leer y reescribir la fila: dentro de un
-proceso el candado por conversación lo serializa; varios procesos a la vez sobre la misma conversación (la API con
-varios trabajadores) necesitarán un añadido atómico en Postgres.
+de 20 turnos ni la orquestación del turno (``turno.py``). Añadir mensajes es una sola operación (``Almacen.anadir``:
+en Postgres, ``messages = messages || …``), así que varios procesos de la API no se pisan; dentro de un proceso, el
+candado por conversación además pone los turnos de una misma conversación en fila.
 """
 
 from __future__ import annotations
@@ -71,9 +71,10 @@ def historial_api(raw: list[dict[str, Any]]) -> list[dict[str, Any]]:
 class Sesiones:
     """Las conversaciones de ``datum_sessions`` en un almacén (``vellum.core.almacen``)."""
 
-    def __init__(self, db):
+    def __init__(self, db, candados: dict[str, asyncio.Lock] | None = None):
+        """``candados``: los de todo el proceso (la API crea unas Sesiones por petición y los comparte)."""
         self.db = db
-        self._candados: dict[str, asyncio.Lock] = {}
+        self._candados: dict[str, asyncio.Lock] = {} if candados is None else candados
 
     def candado(self, session_id: str) -> asyncio.Lock:
         return self._candados.setdefault(session_id, asyncio.Lock())
@@ -97,21 +98,23 @@ class Sesiones:
         return self._fila(session_id, user_id)
 
     def anadir(self, session_id: str, user_id: str, mensajes: list[dict[str, Any]], modelo: str | None = None) -> None:
-        """Añade mensajes al final y suma sus tokens y su coste."""
+        """Añade mensajes al final y suma sus tokens y su coste, en una sola operación del almacén (en Postgres, un
+        UPDATE con ``messages || …``): dos procesos que añaden a la vez no se pisan."""
         for m in mensajes:
             if m.get("role") not in {"user", "assistant"} or not isinstance(m.get("content"), (str, list)):
                 raise ValueError("Cada mensaje es user o assistant y su content, texto o lista de bloques")
-        fila = self._fila(session_id, user_id)
         ahora = _ahora()
-        nuevos = [{**m, "at": ahora} for m in mensajes]
-        coste = Decimal(str(fila["cost_usd"] or 0)) + sum(Decimal(str(m.get("cost_usd", 0))) for m in mensajes)
-        self.db.actualizar(TABLA, [{
-            "session_id": session_id, "messages": list(fila["messages"] or []) + nuevos,
-            "tokens_in": int(fila["tokens_in"] or 0) + sum(int(m.get("tokens_in", 0)) for m in mensajes),
-            "tokens_out": int(fila["tokens_out"] or 0) + sum(int(m.get("tokens_out", 0)) for m in mensajes),
-            "cost_usd": coste.quantize(Decimal("0.000001")),          # numeric(12,6): Postgres no acepta float
-            "model": next((m["model"] for m in reversed(mensajes) if m.get("model")), modelo or fila["model"]),
-            "updated_at": ahora}], "session_id")
+        modelo = next((m["model"] for m in reversed(mensajes) if m.get("model")), modelo)
+        coste = sum((Decimal(str(m.get("cost_usd", 0))) for m in mensajes), Decimal(0))
+        n = self.db.anadir(TABLA, {"session_id": session_id, "user_id": user_id},
+                           listas={"messages": [{**m, "at": ahora} for m in mensajes]},
+                           sumar={"tokens_in": sum(int(m.get("tokens_in", 0)) for m in mensajes),
+                                  "tokens_out": sum(int(m.get("tokens_out", 0)) for m in mensajes),
+                                  "cost_usd": coste.quantize(Decimal("0.000001"))},   # numeric(12,6): nunca float
+                           poner={"updated_at": dt.datetime.fromisoformat(ahora)}
+                           | ({"model": modelo} if modelo else {}))
+        if not n:
+            raise PermissionError("La conversación no existe o no es tuya")
 
     def listar(self, user_id: str) -> list[dict[str, Any]]:
         """Las 50 últimas conversaciones del usuario (la lista de la web), de la más reciente a la más antigua."""

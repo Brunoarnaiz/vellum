@@ -101,6 +101,8 @@ class _Stream:
         for b in self.r["content"]:
             if b["type"] == "thinking":
                 yield NS(type="content_block_start", content_block=NS(type="thinking"))
+                if b.get("thinking"):
+                    yield NS(type="content_block_delta", delta=NS(type="thinking_delta", thinking=b["thinking"]))
             elif b["type"] == "text":
                 yield NS(type="content_block_delta", delta=NS(type="text_delta", text=b["text"]))
 

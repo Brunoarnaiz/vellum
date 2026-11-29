@@ -28,7 +28,7 @@ from pathlib import Path
 
 from .base import BUCKETS, Almacen, AlmacenError  # noqa: F401
 from .local import AlmacenLocal  # noqa: F401
-from .supabase import AlmacenSupabase  # noqa: F401
+from .supabase import AlmacenSupabase, AlmacenUsuario  # noqa: F401
 
 LOCAL_POR_DEFECTO = "out/almacen"
 
@@ -61,3 +61,12 @@ def conectar(destino: str | None = None) -> Almacen:
                            "(cp .env.example .env) o usa --almacen local para trabajar sin red")
     cache = Path(os.environ.get("VELLUM_CACHE_DIR") or Path.home() / ".cache" / "vellum")
     return AlmacenSupabase(os.environ["DATABASE_URL"], os.environ["SUPABASE_URL"], clave, cache)
+
+
+def conectar_como(claims: dict) -> AlmacenUsuario:
+    """Supabase con los permisos de un usuario (RLS): ``claims`` es el contenido de su JWT, ya verificado."""
+    cargar_env()
+    if not os.environ.get("DATABASE_URL"):
+        raise AlmacenError("Falta DATABASE_URL para leer como el usuario")
+    cache = Path(os.environ.get("VELLUM_CACHE_DIR") or Path.home() / ".cache" / "vellum")
+    return AlmacenUsuario(os.environ["DATABASE_URL"], claims, cache)
