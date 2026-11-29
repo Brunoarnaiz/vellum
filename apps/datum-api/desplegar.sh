@@ -19,7 +19,8 @@ if [[ -z "${VERCEL_TOKEN:-}" || -z "${VERCEL_SCOPE:-}" ]] && [[ -f "$RAIZ/.env" 
   VERCEL_TOKEN="${VERCEL_TOKEN:-$(grep -m1 '^VERCEL_TOKEN=' "$RAIZ/.env" | cut -d= -f2-)}"
   VERCEL_SCOPE="${VERCEL_SCOPE:-$(grep -m1 '^VERCEL_SCOPE=' "$RAIZ/.env" | cut -d= -f2-)}"
 fi
-: "${VERCEL_TOKEN:?falta VERCEL_TOKEN}" "${VERCEL_SCOPE:?falta VERCEL_SCOPE}"
+VERCEL_SCOPE="${VERCEL_SCOPE:-brunoarnaizs-projects}"         # el equipo de la web (vellum-five-orcin.vercel.app)
+: "${VERCEL_TOKEN:?falta VERCEL_TOKEN}"
 
 mkdir -p "$DEST/vellum/fase06_revision"
 cp "$AQUI/index.py" "$AQUI/requirements.txt" "$AQUI/vercel.json" "$DEST/"
