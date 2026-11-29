@@ -4,6 +4,7 @@
     catalogo                                  herramientas y guías activas de datum_tools
     preguntar "…" [--tag T] [--rev N]         un turno en la terminal; con --email se guarda la conversación
               [--modelo haiku|sonnet|opus] [--email E] [--sesion ID] [--permitir PLAN]
+    servir [--host H] [--puerto P]            la API HTTP de la web (fase06_revision/api) con uvicorn
 
 Opción común: ``--almacen supabase | local | local:<carpeta>`` (por defecto VELLUM_ALMACEN o supabase).
 ``preguntar`` llama al modelo (ANTHROPIC_API_KEY o VERCEL_AI_GATEWAY); por defecto Haiku (VELLUM_DATUM_MODELO).
@@ -73,6 +74,17 @@ def _preguntar(db: Almacen, a: argparse.Namespace) -> int:
     return 0
 
 
+def _servir(a: argparse.Namespace) -> int:
+    import uvicorn
+
+    from vellum.core.almacen import cargar_env
+    from vellum.fase06_revision.api.app import crear_app
+
+    cargar_env()
+    uvicorn.run(crear_app(), host=a.host, port=a.puerto, log_level="info")
+    return 0
+
+
 COMMANDS = {"publicar": _publicar, "catalogo": _catalogo, "preguntar": _preguntar}
 
 
@@ -92,12 +104,17 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--email", help="usuario de app_users: guarda la conversación en datum_sessions")
     s.add_argument("--sesion", help="continúa esta conversación (necesita --email)")
     s.add_argument("--permitir", metavar="PLAN", help="pulsa «Aplicar» en ese plan de la conversación")
+    s = sub.add_parser("servir", help="la API HTTP de Datum para la web")
+    s.add_argument("--host", default="127.0.0.1")
+    s.add_argument("--puerto", type=int, default=8000)
     return ap
 
 
 def main(argv: list[str] | None = None, db: Almacen | None = None) -> int:
     """``db``: un almacén ya abierto (tests); si no, el de --almacen o VELLUM_ALMACEN."""
     args = build_parser().parse_args(argv)
+    if args.command == "servir":
+        return _servir(args)
     own = db is None
     try:
         db = db or conectar(args.almacen)

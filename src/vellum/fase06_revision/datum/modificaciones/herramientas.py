@@ -145,8 +145,9 @@ def aplicar(args: dict[str, Any], ctx, _cat) -> dict[str, Any]:
     if not ctx.user_id:
         return {"estado": "ERROR", "motivo": "Guardar una versión necesita un usuario con sesión.",
                 "siguiente_paso": "Dile al usuario que entre con su cuenta para aplicar cambios."}
-    base = versiones.leer(ctx.db, plan["validated_extraction_id"], plan["base_modification_id"])
-    if not versiones.puede_escribir(ctx.db, ctx.user_id, base["equipment_id"]):
+    db = ctx.db_escritura                              # el permiso se mira con todo a la vista y se guarda con él
+    base = versiones.leer(db, plan["validated_extraction_id"], plan["base_modification_id"])
+    if not versiones.puede_escribir(db, ctx.user_id, base["equipment_id"]):
         return {"estado": "ERROR", "motivo": f"No tienes permiso de escritura en ningún plano de {base['tag']}.",
                 "siguiente_paso": "Dile al usuario que pida acceso de escritura al dueño del plano o a un ADMIN."}
     nueva = apply_plan(base, plan_edits(base["payload"], plan["instruccion"]), modified_by=ctx.usuario,
@@ -154,7 +155,7 @@ def aplicar(args: dict[str, Any], ctx, _cat) -> dict[str, Any]:
     if _firma(nueva.changes) != _firma(plan["cambios"]):
         return {"estado": "ERROR", "motivo": "Los cambios ya no coinciden con los de la vista previa.",
                 "siguiente_paso": "Vuelve a planificar la modificación y enséñale los cambios nuevos al usuario."}
-    versiones.guardar(ctx.db, nueva)
+    versiones.guardar(db, nueva)
     return {"estado": "RESUELTO", "tag": base["tag"], "rev": base["rev"], "modification_id": nueva.modification_id,
             "base_modification_id": base["modification_id"], "json_sha256": nueva.json_sha256,
             "n_changes": len(nueva.changes), "cambios": nueva.changes, "avisos": nueva.warnings,

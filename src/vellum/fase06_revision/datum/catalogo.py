@@ -65,12 +65,17 @@ class Contexto:
     session_id: str | None
     usuario: str
     consultor: Consultor
-    db: Any = None                                           # el almacén, para las modificaciones
+    db: Any = None                                           # el almacén de las lecturas (en la API, con RLS)
     user_id: str | None = None                               # usuario de Supabase Auth; sin él no se escribe
     modelo: str | None = None                                # modelo del asistente (modified_extractions.chatbot_model)
     guias: set[str] = field(default_factory=set)
     permitidos: set[str] = field(default_factory=set)       # planes con el botón «Aplicar» pulsado en este turno
     planes: dict[str, dict[str, Any]] = field(default_factory=dict)   # plan_id → resultado de planificar
+    escritura: Any = None                                    # el que guarda (sin RLS); sin él, ``db``
+
+    @property
+    def db_escritura(self) -> Any:
+        return self.escritura if self.escritura is not None else self.db
 
 
 # ------------------------------------------------------------------ funciones del registro
