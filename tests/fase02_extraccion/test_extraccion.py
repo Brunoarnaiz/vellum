@@ -127,6 +127,36 @@ def test_extraccion_nueva_deja_la_anterior_superseded(almacen):
     assert {r["extraction_id"] for r in X.vigentes(almacen)} == {X.extraction_id(j) for j in nuevas}
 
 
+def test_hoja_de_datos_sin_preprocesar_no_entra_y_al_llegar_reextrae(almacen):
+    """Un HDM sin páginas no va en la orden (el JSON crudo no puede citarlo como fuente); cuando se preprocesa, las
+    órdenes cambian de documentos y vuelven a estar pendientes sin --all."""
+    sembrar(almacen)
+    almacen.actualizar("documents", [{"doc_id": "hdm", "ingest_status": "UPLOADED"}], "doc_id")
+    jobs = [j for j in O.ordenes(almacen) if j["rev"] in (1, 2)]
+    assert [j["hdm_doc_id"] for j in jobs] == [None, None]
+    assert "HDM sin preprocesar (UPLOADED)" in jobs[0]["warnings"]
+    X.run(almacen, X.pendientes(almacen, O.ordenes(almacen)), DeterministicExtractor(), verbose=False)
+    primeras = {r["extraction_id"] for r in almacen.leer("extractions")}
+    assert all("hdm" not in X.documentos_de(r) for r in almacen.leer("extractions"))
+    assert X.pendientes(almacen, O.ordenes(almacen)) == []
+
+    almacen.actualizar("documents", [{"doc_id": "hdm", "ingest_status": "PREPROCESSED"}], "doc_id")
+    nuevas = X.pendientes(almacen, O.ordenes(almacen))
+    assert [(j["rev"], j["hdm_doc_id"]) for j in nuevas] == [(1, "hdm"), (2, "hdm")]
+    X.run(almacen, nuevas, DeterministicExtractor(), verbose=False)
+    assert {r["extraction_id"]: r["status"] for r in almacen.leer("extractions") if r["extraction_id"] in primeras} \
+        == {i: "SUPERSEDED" for i in primeras}
+    assert all("hdm" in X.documentos_de(r) for r in X.vigentes(almacen))
+    assert X.pendientes(almacen, O.ordenes(almacen)) == []
+
+
+def test_documentos_leidos_de_una_extraccion():
+    """Un documento sin páginas al extraer (data_alert nulo en el JSON crudo) no cuenta como leído."""
+    ex = {"payload": {"documents": [{"doc_id": "ga", "data_alert": False}, {"doc_id": "hdm", "data_alert": None},
+                                    {"doc_id": "vesor", "data_alert": True}]}}
+    assert X.documentos_de(ex) == {"ga", "vesor"} and X.documentos_de({}) == set()
+
+
 def test_ga_sin_paginas_falla_y_no_escribe(almacen):
     sembrar(almacen)
     almacen.borrar("text_spans", igual={"doc_id": "ga-2"})
