@@ -17,7 +17,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
-BUCKETS = ("documents", "pages", "extractions", "ifc", "reports")
+BUCKETS = ("documents", "pages", "extractions", "ifc", "reports", "datum")
 
 
 class AlmacenError(Exception):
@@ -104,6 +104,11 @@ class Almacen(ABC):
     @abstractmethod
     def borrar_ficheros(self, bucket: str, prefijo: str) -> int:
         """Borra los ficheros bajo una carpeta del bucket. Devuelve cuántos."""
+
+    def firmar_subida(self, bucket: str, clave: str) -> dict[str, str]:
+        """Permiso para que otro (el navegador) suba un fichero a esa clave: ``{"path", "token"}`` para
+        ``PUT /storage/v1/object/upload/sign/<bucket>/<path>?token=…`` (la ``uploadToSignedUrl`` de supabase-js)."""
+        raise AlmacenError(f"{self.descripcion} no firma subidas")
 
     def subir_varios(self, bucket: str, pares: list[tuple[Path, str]], hilos: int = 8) -> None:
         """Sube (fichero local, clave) en paralelo."""

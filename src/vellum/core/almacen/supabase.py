@@ -262,6 +262,19 @@ class AlmacenSupabase(Almacen):
         if r.status_code >= 300:
             raise AlmacenError(f"Storage no aceptó {bucket}/{clave}: {r.status_code} {r.text[:300]}")
 
+    def firmar_subida(self, bucket, clave):
+        if bucket not in BUCKETS:
+            raise AlmacenError(f"No existe el bucket {bucket} (hay {', '.join(BUCKETS)})")
+        r = self._pedir("POST", f"{self._storage}/object/upload/sign/{self._url_clave(bucket, clave)}",
+                        headers={"x-upsert": "true"})
+        if r.status_code >= 300:
+            raise AlmacenError(f"Storage no firmó la subida a {bucket}/{clave}: {r.status_code} {r.text[:300]}")
+        from urllib.parse import parse_qs, urlparse
+        token = parse_qs(urlparse(r.json()["url"]).query).get("token", [""])[0]
+        if not token:
+            raise AlmacenError("Storage firmó la subida sin token")
+        return {"path": clave, "token": token}
+
     def bajar(self, bucket, clave):
         local = self.cache_dir / bucket / clave.strip("/")
         if local.exists():

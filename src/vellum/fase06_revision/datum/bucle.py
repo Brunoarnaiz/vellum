@@ -22,7 +22,7 @@ import uuid
 from collections.abc import Awaitable, Callable
 from typing import Any
 
-from .catalogo import Contexto, evidencias, resumen
+from .catalogo import PLANIFICAN, Contexto, evidencias, resumen
 from .guias import guia, guias_en
 
 MAX_VUELTAS = int(os.environ.get("VELLUM_DATUM_MAX_VUELTAS", "12"))
@@ -140,12 +140,13 @@ async def _ejecutar(b: Any, catalogo: Any, ctx: Contexto, emit: Emit, cortada: b
     ok = res.get("estado") != "ERROR"
     await emit({"type": "tool_result", "id": b.id, "name": b.name, "ok": ok, "estado": res.get("estado"),
                 "summary": resumen(b.name, res), "ms": int((time.monotonic() - t0) * 1000)})
-    # La tarjeta «Aplicar» sale en cuanto hay un plan listo (la guía prohíbe aplicar antes del botón) y otra vez si
-    # aplicar_modificacion llega sin el clic
-    plan_listo = b.name == "planificar_modificacion" and res.get("estado") == "RESUELTO" and res.get("plan_id")
+    # La tarjeta con el botón («Aplicar» o «Registrar») sale en cuanto hay un plan listo (la guía prohíbe escribir
+    # antes del clic) y otra vez si la herramienta que escribe llega sin él. Un alta de documento trae su tarjeta
+    # (tipo, título, datos, botón) en «permiso».
+    plan_listo = b.name in PLANIFICAN and res.get("estado") == "RESUELTO" and res.get("plan_id")
     if plan_listo or res.get("estado") == "PENDIENTE_PERMISO":
         await emit({"type": "permiso", "tool_id": b.id, "plan_id": res.get("plan_id"), "tag": res.get("tag"),
-                    "rev": res.get("rev"), "cambios": res.get("cambios", [])})
+                    "rev": res.get("rev"), "cambios": res.get("cambios", []), **(res.get("permiso") or {})})
     guia_extra = res.pop("_guia", None)
     if b.name == "load_skill" and ok and res.get("guia") is not None:
         await emit({"type": "skill", "name": res["guia"].name, "reason": "cargada"})

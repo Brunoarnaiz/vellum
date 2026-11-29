@@ -164,11 +164,12 @@ def aplicar(args: dict[str, Any], ctx, _cat) -> dict[str, Any]:
                                "valores de la versión anterior. Su estado, con ver_versiones.")}
 
 
-def planes_en(historial: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
-    """Los planes de esta conversación: los resultados RESUELTO de planificar_modificacion, por plan_id."""
+def planes_en(historial: list[dict[str, Any]],
+              herramientas: tuple[str, ...] = ("planificar_modificacion",)) -> dict[str, dict[str, Any]]:
+    """Los planes de esta conversación: los resultados RESUELTO de las herramientas que planifican, por plan_id."""
     llamadas = {b.get("id") for m in historial if m.get("role") == "assistant"
                 for b in m.get("content") or [] if isinstance(b, dict) and b.get("type") == "tool_use"
-                and b.get("name") == "planificar_modificacion"}
+                and b.get("name") in herramientas}
     planes: dict[str, dict[str, Any]] = {}
     for m in historial:
         if m.get("role") != "user" or not isinstance(m.get("content"), list):

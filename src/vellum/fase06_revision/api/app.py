@@ -5,9 +5,12 @@
     GET    /api/chat/tools               el catálogo activo de datum_tools (herramientas y guías)
     GET    /api/chat/sesiones            las 50 últimas conversaciones del usuario
     GET    /api/chat/sesiones/{id}       una conversación con su transcripción completa
+    POST   /api/chat/adjuntos            sitio para un PDF adjunto: su id y la subida firmada a Storage
+    DELETE /api/chat/adjuntos/{id}       quita un adjunto que no se llegó a enviar
     GET    /api/salud                    para el despliegue (sin sesión)
 
-Todas las rutas de datos piden el JWT de Supabase del usuario. Las lecturas van con sus permisos (``AlmacenUsuario``:
+Todas las rutas de datos piden el JWT de Supabase del usuario. Los PDF adjuntos no pasan por aquí: el navegador los
+sube directo a Storage con la URL firmada (Vercel no admite cuerpos de más de 4,5 MB); ver ``datum/adjuntos.py``. Las lecturas van con sus permisos (``AlmacenUsuario``:
 RLS, así Datum solo habla de los planos que él ve); lo que se guarda (su conversación y, tras el botón «Aplicar», la
 versión nueva si puede escribir en el plano) va con el almacén de servicio. Cada petición abre y cierra sus
 conexiones, así que vale igual con un proceso que con muchos (Vercel).
@@ -35,6 +38,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
+from ..datum import adjuntos
 from ..datum.catalogo import leer as leer_catalogo
 from ..datum.modelo import modelos_disponibles
 from ..datum.sesiones import Sesiones
@@ -53,7 +57,15 @@ class ChatIn(BaseModel):
     contexto: dict[str, Any] | None = None       # lo que tiene abierto la web: tag, rev, doc_id, pagina
     modelo: str | None = None                    # familia (haiku, sonnet, opus) o un ID que la contenga
     permitir: str | None = None                  # plan_id cuyo botón «Aplicar» acaba de pulsar
-    adjuntos: list[str] | None = None
+    adjuntos: list[str] | None = None            # adjunto_id de los PDF que van con este mensaje
+
+
+class AdjuntoIn(BaseModel):
+    file_name: str = Field(min_length=1, max_length=255)
+    size: int
+    sha256: str
+    page_count: int | None = None
+    texto: str | None = Field(default=None, max_length=20_000)   # el principio del PDF (pdf.js), para el TAG
 
 
 def _almacenes(u: Usuario) -> tuple[Any, Any]:
@@ -68,6 +80,7 @@ class Servicios:
     verificar: Callable[[str], Usuario] = field(default_factory=Verificador)
     almacenes: Callable[[Usuario], tuple[Any, Any]] = _almacenes     # (lecturas como el usuario, escritura)
     cliente: Any = None                                              # cliente del modelo (None: el de vellum.core.ia)
+    subidas: Any = None                                              # Edge Function y Storage (None: adjuntos.Subidas)
 
 
 def _origenes() -> list[str]:
@@ -147,9 +160,41 @@ def crear_app(servicios: Servicios | None = None) -> FastAPI:
         return {"id": str(fila["session_id"]), "title": fila["title"], "tag": fila["tag"],
                 "messages": fila["messages"] or []}
 
+    @app.post("/api/chat/adjuntos")
+    def adjunto_nuevo(body: AdjuntoIn, u: Usuario = Depends(usuario)) -> dict[str, Any]:
+        db, esc = lecturas(u)
+        try:
+            return adjuntos.nuevo(esc, u.id, file_name=body.file_name, size=body.size, sha256=body.sha256,
+                                  page_count=body.page_count, texto=body.texto or "")
+        except adjuntos.AdjuntoError as e:
+            raise HTTPException(422, str(e)) from e
+        finally:
+            _cerrar(db, esc)
+
+    @app.delete("/api/chat/adjuntos/{adjunto_id}")
+    def adjunto_borrar(adjunto_id: str, u: Usuario = Depends(usuario)) -> dict[str, bool]:
+        db, esc = lecturas(u)
+        try:
+            return {"borrado": adjuntos.borrar(esc, u.id, adjunto_id)}
+        finally:
+            _cerrar(db, esc)
+
+    def _metas(esc: Any, u: Usuario, ids: list[str]) -> list[dict[str, Any]]:
+        if len(ids) > adjuntos.MAX_POR_TURNO:
+            raise HTTPException(422, f"Como mucho {adjuntos.MAX_POR_TURNO} PDF por mensaje")
+        metas = [adjuntos.leer(esc, u.id, a) for a in ids]
+        if any(m is None for m in metas):
+            raise HTTPException(404, "Un PDF adjunto ya no está: vuelve a adjuntarlo")
+        return metas  # type: ignore[return-value]
+
     @app.post("/api/chat")
     async def chat(body: ChatIn, u: Usuario = Depends(usuario)) -> StreamingResponse:
         db, esc = await asyncio.to_thread(lecturas, u)
+        try:
+            metas = await asyncio.to_thread(_metas, esc, u, body.adjuntos or [])
+        except HTTPException:
+            await asyncio.to_thread(_cerrar, db, esc)
+            raise
         cola: asyncio.Queue[dict[str, Any] | None] = asyncio.Queue()
 
         async def emit(ev: dict[str, Any]) -> None:
@@ -159,7 +204,8 @@ def crear_app(servicios: Servicios | None = None) -> FastAPI:
             try:
                 await turno(db, mensaje=body.mensaje, usuario=u.email or u.id, emit=emit, user_id=u.id,
                             sesion=body.sesion, pantalla=body.contexto, familia=body.modelo, permitir=body.permitir,
-                            sesiones=Sesiones(esc, candados), escritura=esc, cliente=s.cliente)
+                            sesiones=Sesiones(esc, candados), escritura=esc, adjuntos=metas, token=u.token,
+                            subidas=s.subidas, cliente=s.cliente)
             except PermissionError as e:
                 await emit({"type": "error", "code": "PermissionError", "message": str(e)})
             except asyncio.CancelledError:
