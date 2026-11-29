@@ -82,9 +82,11 @@ def test_otra_cabecera_de_boquillas_reabre_la_seccion():
 def test_boquilla_anulada_en_el_ga_no_existe_tampoco_en_la_hoja_de_datos():
     """31V07 rev2: «N5 (deleted)» y «K5 (Deleted)» en el GA; la hoja de datos, más antigua, aún lista N5 de 18"."""
     ga = tabla(GA, [ROLES, FILA("N1"), ["N5 (deleted)"] + [""] * 10, ["K5 (Deleted)"] + [""] * 10])
-    hdm = tabla(HDM, [ROLES, FILA("N1"), FILA("N5", '18"', "150#", "PSV CONNECTION")])
-    out, trace = extraer(tables=[ga], hdm_tables=[hdm])
-    assert boquillas(out) == ["N1"]
+    hdm = tabla(HDM, [ROLES, FILA("N5", '18"', "150#", "PSV CONNECTION"), FILA("N1"), FILA("N2")])
+    # una cota leída DESPUÉS de quitar las anuladas: su rid no puede repetir el de otra lectura (pasaba en 31V07)
+    cota = [span(GA, 1, "N1", 100, 92), span(GA, 2, "EL.+1500", 100, 108, w=40)]
+    out, trace = extraer(spans=cota, tables=[ga], hdm_tables=[hdm])
+    assert boquillas(out) == ["N1", "N2"] and lect(out, "N1", "elevation")
     assert any("anuladas en el GA: K5, N5" in t for t in trace)
 
 
