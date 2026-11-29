@@ -106,6 +106,22 @@ def test_extraccion_nueva_deja_atras_la_anterior_y_su_definitivo(almacen):
         T.run_extraction(almacen, "vieja", now=AS_OF)
 
 
+def test_si_la_fase02_ya_supero_la_extraccion_vieja_su_definitivo_tambien_cae(almacen):
+    """La fase 02 deja SUPERSEDED la extracción vieja al guardar la nueva: su JSON definitivo y sus preguntas abiertas
+    tienen que caer igual al resolver la nueva (antes se quedaban VALIDATED y OPEN)."""
+    alta(almacen, "vieja", lecturas(), created_at="2026-11-26T09:00:00Z")
+    T.run_extraction(almacen, "vieja", now=AS_OF)
+    assert almacen.leer("review_questions", igual={"status": "OPEN"})
+    almacen.actualizar("extractions", [{"extraction_id": "vieja", "status": "SUPERSEDED"}], "extraction_id")
+    alta(almacen, "nueva", lecturas(), created_at="2026-11-26T10:00:00Z")
+    T.run_extraction(almacen, "nueva", now=AS_OF)
+    vx = {v["extraction_id"]: v["status"] for v in almacen.leer("validated_extractions")}
+    assert vx == {"vieja": "SUPERSEDED", "nueva": "VALIDATED"}
+    viejo = [v["validated_extraction_id"] for v in almacen.leer("validated_extractions", igual={"extraction_id": "vieja"})]
+    assert not [q for q in almacen.leer("review_questions", igual={"status": "OPEN"})
+                if q["validated_extraction_id"] in viejo]
+
+
 def test_la_rev2_lee_la_otra_revision_y_el_definitivo_de_la_anterior(almacen):
     alta(almacen, "r1", lecturas(1))
     T.run_extraction(almacen, "r1", now=AS_OF)

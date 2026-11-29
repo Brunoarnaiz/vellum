@@ -42,6 +42,47 @@ def _plan_frames(spans: list[dict]) -> list[tuple[float, float, float, float, fl
     return frames
 
 
+def _angle_groups(R: Readings, inside: list[dict], known: set[str], done: set[str], angles: list[dict],
+                  frame: tuple[float, float, float, float], datum: str | None) -> int:
+    """Un ángulo para un grupo de marcas: «270º M6 M1», «150° L9 L10». Las marcas que siguen al ángulo en su misma
+    línea, del mismo lado y en cadena (sin huecos), comparten el ángulo; la regla de la marca más cercana solo se lo
+    daba a la primera. Se exige además que la posición dibujada de cada marca en la planta no lo contradiga."""
+    cx, cy, a0, sense = frame
+    n = 0
+    for a in angles:
+        if a not in inside:
+            continue
+        val = angle_of(a["text"])
+        ax, ay = center(a["bbox_pt"])
+        geo_a = math.degrees(sense * (math.atan2(ax - cx, -(ay - cy)) - a0)) % 360
+        if min(abs(val - geo_a), 360 - abs(val - geo_a)) > 30:
+            continue                                   # el rótulo no está dibujado hacia su ángulo: no es de esta planta
+        h = a["bbox_pt"]["y1"] - a["bbox_pt"]["y0"]
+        row = sorted((s for s in inside if s is not a and _marks_in(s, known)
+                      and abs(center(s["bbox_pt"])[1] - ay) < max(px(4), 0.6 * h)),
+                     key=lambda s: abs(center(s["bbox_pt"])[0] - ax))
+        for side in (1, -1):
+            edge = a["bbox_pt"]["x1"] if side > 0 else a["bbox_pt"]["x0"]
+            for s in (q for q in row if (center(q["bbox_pt"])[0] - ax) * side > 0):
+                gap = (s["bbox_pt"]["x0"] - edge) if side > 0 else (edge - s["bbox_pt"]["x1"])
+                if gap > px(30):
+                    break                              # hueco: ya no es el grupo de este ángulo
+                edge = s["bbox_pt"]["x1"] if side > 0 else s["bbox_pt"]["x0"]
+                sx, sy = center(s["bbox_pt"])
+                geo = math.degrees(sense * (math.atan2(sx - cx, -(sy - cy)) - a0)) % 360
+                if min(abs(val - geo), 360 - abs(val - geo)) > 30:
+                    continue
+                for m in _marks_in(s, known):
+                    if m in done:
+                        continue
+                    R.add("NOZZLE", m, "orientation", value=val % 360, unit="deg", datum=datum,
+                          raw=f"{a['text']} {s['text']}", span=a, conf=0.8,
+                          note="grupo de marcas con un solo ángulo escrito")
+                    done.add(m)
+                    n += 1
+    return n
+
+
 def _orientations(R: Readings, spans: list[dict], known: set[str], horizontal: bool) -> None:
     angles = [s for s in spans if angle_of(s["text"]) is not None]
     done: set[str] = set()
@@ -85,6 +126,10 @@ def _orientations(R: Readings, spans: list[dict], known: set[str], horizontal: b
                           raw=f"{s['text']} {a['text']}", span=a, conf=0.85)
                     done.add(m)
                     found += 1
+        # los grupos se rotulan a menudo por fuera del círculo de la planta: se miran hasta 1,8 radios (con las dos
+        # comprobaciones de posición de _angle_groups, que evitan coger los de una planta vecina)
+        wide = [s for s in spans if math.dist(center(s["bbox_pt"]), (cx, cy)) < 1.8 * r]
+        found += _angle_groups(R, wide, known, done, angles, (cx, cy, a0, sense), datum)
         holds = [s for s in spans if HOLD_RE.search(s["text"]) and math.dist(center(s["bbox_pt"]), (cx, cy)) < 1.6 * r]
         if not found and holds:
             for m in sorted(known - done):

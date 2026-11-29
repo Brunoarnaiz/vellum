@@ -15,6 +15,10 @@ Código: `src/vellum/fase05_validacion_ifc/`. Viene de `ga2model/ifc/validate.py
 | G10 | Inspector de ida y vuelta sobre la malla real: envolvente, TL-TL, fondos, soportes, altura total, posición, elevación, azimut y dirección de boquillas, bridas fuera de la envolvente y choques | `ifc_inspections` |
 | G11 | Comparación por malla con el IFC de referencia (`documents` con `doc_type = REFERENCE_MODEL`), si es comparable | `reference_comparisons` |
 
+Una medida que da la forma (diámetro, TL-TL) inferida por estadística (grado D) o puesta por defecto es un fault
+bloqueante (`fase04_motor_ifc/faults.py`): el IFC queda en **DRAFT**, no se publica y la pregunta va al ingeniero.
+La herencia de lo leído en la otra revisión no bloquea. Mejor preguntar que publicar una forma inventada.
+
 Estado del artefacto: **VALIDATED** si pasan G08, G09 y G10 y no hay faults bloqueantes abiertos (los de pesos no
 cuentan); **REJECTED** si falla el esquema o la geometría; **DRAFT** en otro caso.
 

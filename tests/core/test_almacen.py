@@ -147,3 +147,13 @@ def test_postgres_ciclo_regiones_tablas_en_una_transaccion(pg_preparada, tmp_pat
     with pytest.raises(psycopg.errors.ForeignKeyViolation):
         db.guardar("text_spans", [{"span_id": "s1", "page_id": "no-existe", "doc_id": "d9"}], "span_id")
     db.cerrar()
+
+
+def test_si_la_red_corta_la_conexion_la_siguiente_operacion_reconecta(db):
+    """Un corte de red (SSL EOF contra el pooler) dejaba la conexión cerrada y todo lo que venía después fallaba con
+    «the connection is closed»: ahora la siguiente operación abre una conexión nueva."""
+    from vellum.core.almacen import AlmacenSupabase
+    if not isinstance(db, AlmacenSupabase):
+        pytest.skip("solo el almacén de Postgres tiene conexión")
+    db._db().close()
+    assert db.leer("processing_profiles", ["profile_id"])

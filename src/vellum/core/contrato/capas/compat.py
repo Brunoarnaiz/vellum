@@ -185,6 +185,15 @@ def to_equipment_model(model: dict, readings: dict | None = None) -> S.Equipment
         m.shell.thickness = L(first["thickness"])
         tl = {"v": last["s1"]["v"] - first["s0"]["v"], "b": "DERIVED",
               "src": [f"{shells[-1]['id']}.s1", f"{shells[0]['id']}.s0"], "rule": "GEO.TL_TL@1", "conf": 1.0}
+        # El TL-TL calculado vale lo que valga el peor de sus dos extremos: si uno se infirió (o va por defecto), el
+        # TL-TL también, con su grado y su confianza (antes salía COMPUTED con confianza 1 y la forma inventada pasaba).
+        ends = [last["s1"], first["s0"]]
+        tl["conf"] = min(float(e.get("conf", 1.0)) for e in ends)
+        weak = [e for e in ends if e.get("b") in ("INFERRED", "STANDARD", "DEFAULT")]
+        if weak:
+            w = max(weak, key=lambda e: ("ABCD".find(e.get("grade") or "D"), e.get("b") == "DEFAULT"))
+            tl.update(b=w["b"], **({"grade": w["grade"]} if w.get("grade") else {}),
+                      rule=w.get("rule") or "GEO.TL_TL@1")
         m.shell.tangent_length = L(tl)
         if len(shells) > 1:
             for sh in shells:

@@ -43,6 +43,11 @@ class AlmacenSupabase(Almacen):
     # ------------------------------------------------------------ conexión
 
     def _db(self):
+        if self._conn is not None and (self._conn.closed or getattr(self._conn, "broken", False)):
+            # La red cortó la conexión (29/11: «SSL error: unexpected eof» en una pasada larga contra el pooler).
+            # La operación que estaba en curso ya falló con su error; las siguientes abren una conexión nueva en vez
+            # de fallar todas con «the connection is closed».
+            self._conn = None
         if self._conn is None:
             if not self._database_url:
                 raise AlmacenError("Falta DATABASE_URL (ver .env.example: «Connect» → Session pooler)")
@@ -50,8 +55,10 @@ class AlmacenSupabase(Almacen):
             from psycopg.rows import dict_row
             # autocommit: cada operación abre su propia transacción (o un savepoint dentro de transaccion()).
             # prepare_threshold=None: sin sentencias preparadas, que el pooler en modo transacción no admite.
+            # keepalives: una conexión que pasa minutos esperando (una compilación, una página con OCR) no se cae sola
             self._conn = psycopg.connect(self._database_url, autocommit=True, prepare_threshold=None,
-                                         row_factory=dict_row, application_name="vellum")
+                                         row_factory=dict_row, application_name="vellum",
+                                         keepalives=1, keepalives_idle=30, keepalives_interval=10, keepalives_count=5)
             # Los uuid (usuarios de Supabase Auth) se leen como texto, igual que el resto de identificadores y que
             # en el almacén local.
             from psycopg.types.string import TextLoader
