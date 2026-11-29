@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { api, type Catalogo, type Documento, type Modelo } from "./api";
-import { Acceso, SinConfigurar } from "./auth/Acceso";
+import { Acceso, PonerClave, SinConfigurar } from "./auth/Acceso";
 import { Icon } from "./icons";
 import { Planos } from "./planos/Planos";
 import { SubirPlano } from "./planos/SubirPlano";
@@ -10,7 +10,7 @@ import { PdfViewer, type PdfEstado } from "./pdf/PdfViewer";
 import { Visor, type PestanaVisor } from "./visor/Visor";
 import { Chat, type ChatContexto } from "./chat/Chat";
 import { Paleta, useToast, type Orden } from "./ui";
-import { configurado, supabase } from "./supabase";
+import { configurado, llegaParaPonerClave, supabase } from "./supabase";
 import { TIPO_DOC, claseEquipo, hace, iniciales, planosDe } from "./util";
 
 type Vista = "planos" | "visor";
@@ -18,15 +18,20 @@ type Vista = "planos" | "visor";
 /** Sin sesión de Supabase Auth no se ve nada (RLS no deja leer a anon): primero, la pantalla de entrada. */
 export default function App() {
   const [sesion, setSesion] = useState<Session | null | undefined>(undefined);
+  const [ponerClave, setPonerClave] = useState(llegaParaPonerClave);
   useEffect(() => {
     if (!configurado) return;
     supabase.auth.getSession().then(({ data }) => setSesion(data.session));
-    const { data } = supabase.auth.onAuthStateChange((_evento, s) => setSesion(s));
+    const { data } = supabase.auth.onAuthStateChange((evento, s) => {
+      setSesion(s);
+      if (evento === "PASSWORD_RECOVERY") setPonerClave(true);
+    });
     return () => data.subscription.unsubscribe();
   }, []);
   if (!configurado) return <SinConfigurar />;
   if (sesion === undefined) return <div className="acceso"><span className="spin" /></div>;
   if (!sesion) return <Acceso />;
+  if (ponerClave) return <PonerClave email={sesion.user.email ?? ""} onHecho={() => setPonerClave(false)} />;
   return <Dashboard key={sesion.user.id} />;
 }
 
