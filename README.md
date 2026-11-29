@@ -28,3 +28,10 @@ cp .env.example .env   # y rellena los valores de tu proyecto de Supabase: cada 
 ```
 
 Los datos de los planos (PDF, Excel, CSV…) y los secretos no entran nunca en git.
+
+## Comprobaciones
+
+`make ci` hace en local lo mismo que el CI sin Docker: lint, tests de Python, Edge Functions (Deno) y build de la
+web. `make test-db` pasa los pgTAP de `supabase/tests` (antes, `supabase db start`). En GitHub lo corre
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) en cada pull request y en `main`, con un Postgres desechable
+para los tests que lo necesitan; no usa secretos ni llama a modelos.
