@@ -192,6 +192,11 @@ class AlmacenLocal(Almacen):
         if Path(origen).resolve() != dst.resolve():
             shutil.copyfile(origen, dst)
 
+    def firmar_subida(self, bucket, clave):
+        """En local no hay Storage al que subir: quien lo use copia el fichero con ``subir`` (tests)."""
+        self._ruta(bucket, clave)                     # valida bucket y clave
+        return {"path": clave.strip("/"), "token": "local"}
+
     def bajar(self, bucket, clave):
         p = self._ruta(bucket, clave)
         if not p.is_file():

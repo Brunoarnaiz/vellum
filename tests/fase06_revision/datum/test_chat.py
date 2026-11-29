@@ -55,11 +55,12 @@ def test_definiciones_en_orden_fijo_y_load_skill_solo_con_las_guias(db_plano):
     defs = leer(db_plano).definiciones()
     assert [d["name"] for d in defs] == ["consultar_campo", "buscar_boquilla_por_servicio", "buscar_en_documento",
                                          "ver_evidencia", "listar_conceptos", "ver_versiones",
-                                         "planificar_modificacion", "aplicar_modificacion", "load_skill",
-                                         "search_skills"]
+                                         "planificar_modificacion", "aplicar_modificacion",
+                                         "planificar_alta_documento", "registrar_documento", "crear_html",
+                                         "load_skill", "search_skills"]
     load = next(d for d in defs if d["name"] == "load_skill")
-    assert load["input_schema"]["properties"]["nombre"]["enum"] == ["boquillas", "comparar_revisiones", "evidencia",
-                                                                    "ficha_equipo", "modificaciones"]
+    assert load["input_schema"]["properties"]["nombre"]["enum"] == ["boquillas", "comparar_revisiones", "documentos",
+                                                                    "evidencia", "ficha_equipo", "modificaciones"]
 
 
 def test_una_herramienta_usada_sin_su_guia_la_trae_detras(db_plano):

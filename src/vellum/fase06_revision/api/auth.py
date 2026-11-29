@@ -36,6 +36,7 @@ class Usuario:
     id: str
     email: str
     claims: dict[str, Any] = field(hash=False, compare=False)
+    token: str = field(default="", repr=False, hash=False, compare=False)
 
 
 def claims_de(token: str) -> dict[str, Any]:
@@ -94,4 +95,5 @@ class Verificador:
         datos = r.json()
         if str(datos.get("id")) != str(claims.get("sub")) or claims.get("role") != "authenticated":
             raise NoAutorizado("El token no es de un usuario con sesión")
-        return Usuario(id=str(datos["id"]), email=str(datos.get("email") or claims.get("email") or ""), claims=claims)
+        return Usuario(id=str(datos["id"]), email=str(datos.get("email") or claims.get("email") or ""), claims=claims,
+                       token=token)

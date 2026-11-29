@@ -2,8 +2,8 @@
 
 Cada guía es un Markdown de ``guias/`` con su cabecera (name, description, triggers, examples). ``publicar`` las sube a
 ``datum_tools`` (kind = skill) y el turno las lee de allí. Una guía entra en la conversación de tres formas: por
-disparador (``pantalla``: el usuario tiene un plano abierto en la web), porque el modelo la carga con ``load_skill``,
-o porque usa una herramienta que cuelga de ella. Una vez dentro sigue delante toda la conversación.
+disparador (``pantalla``: el usuario tiene un plano abierto en la web; ``adjunto``: ha adjuntado un PDF), porque el
+modelo la carga con ``load_skill``, o porque usa una herramienta que cuelga de ella. Una vez dentro sigue delante toda la conversación.
 
 Viene de ``chat/skills.py`` de hack-tc03, sin la elección por embedding (los vectores eran de Databricks).
 """
@@ -69,7 +69,16 @@ def guias_en(messages: list[dict[str, Any]]) -> set[str]:
     return nombres
 
 
-def elegir(guias: dict[str, Any], pantalla: bool, ya: set[str]) -> list[tuple[Any, str]]:
-    """[(guía, motivo)] que entran solas en este turno: las de disparador ``pantalla`` si hay un plano abierto."""
-    return [(g, "disparador") for g in guias.values()
-            if g.name not in ya and pantalla and "pantalla" in (g.triggers or [])]
+def elegir(guias: dict[str, Any], pantalla: bool, ya: set[str], adjunto: bool = False) -> list[tuple[Any, str]]:
+    """[(guía, motivo)] que entran solas en este turno: las de disparador ``pantalla`` si hay un plano abierto y las
+    de ``adjunto`` si llega un PDF."""
+    out: list[tuple[Any, str]] = []
+    for g in guias.values():
+        disparadores = g.triggers or []
+        if g.name in ya:
+            continue
+        if adjunto and "adjunto" in disparadores:
+            out.append((g, "adjunto"))
+        elif pantalla and "pantalla" in disparadores:
+            out.append((g, "disparador"))
+    return out
