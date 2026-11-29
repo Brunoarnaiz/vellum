@@ -126,7 +126,8 @@ registrar, y volver a registrar no cambia números de revisión.
 
 ## Pendiente
 
-- Los Jobs y el orquestador que encadenan las fases (`core/orquestador`, la cola `extraction_jobs` hacia la fase 02).
+- ~~Los Jobs y el orquestador que encadenan las fases~~: hecho, el worker (`python -m vellum worker run`, ver
+  [`../orquestador.md`](../orquestador.md#worker)) preprocesa y clasifica lo que se sube y lo pasa a la fase 02.
 - La web: que el dueño cambie el acceso o comparta desde la interfaz (hoy, `access` con la clave secreta) y que las
   Edge Functions de subida escriban `plan_acl` igual que `register`.
 - Políticas de Storage para los buckets `extractions`, `ifc` y `reports` cuando sus rutas estén fijadas (hoy, solo ADMIN).
