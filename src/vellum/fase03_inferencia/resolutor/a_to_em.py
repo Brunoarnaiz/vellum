@@ -151,14 +151,16 @@ def _raw_number(r: dict, conv=None) -> Any:
 PLAN_MIN_R, PLAN_MAX_R, PLAN_SPREAD, PLAN_MISMATCH_DEG, PLAN_SNAP = 0.15, 1.6, 12.0, 30.0, 5.0
 
 
-def _plan_orientations(rd: "_Readings") -> dict[str, tuple[float, "Prov"]]:
+def _plan_orientations(rd: "_Readings") -> dict[str, list[tuple[float, "Prov"]]]:
+    """Orientación de cada marca por su posición en la planta. Una marca puede tener varias posiciones (el rótulo de
+    la planta y el del alzado, si cae cerca de otra planta): se devuelven todas y quien las usa decide."""
     plans: dict[str, dict] = {}
     for (e, k, f), rows in rd.by.items():
         if e == "DRAWING" and k.startswith("PLAN") and rows:
             r = rows[0]
             plans.setdefault(k, {"rids": []})[f] = r.get("value") if r.get("value") is not None else r.get("text")
             plans[k]["rids"].append(r["rid"])
-    out: dict[str, tuple[float, Prov]] = {}
+    out: dict[str, list[tuple[float, Prov]]] = {}
     for mk in rd.keys("NOZZLE"):
         xs, ys = rd.by.get(("NOZZLE", mk, "plan_x"), []), rd.by.get(("NOZZLE", mk, "plan_y"), [])
         for rx in xs:
@@ -182,9 +184,22 @@ def _plan_orientations(rd: "_Readings") -> dict[str, tuple[float, "Prov"]]:
             prov = Prov(rids=[rx["rid"], ry["rid"]] + pl["rids"], conf=0.55, data_alert=alert,
                         rule="GEO.THETA_FROM_PLAN_POSITION@1", grade="C", spread=PLAN_SPREAD,
                         note=f"{mk}: orientación estimada por la posición de su marca en la planta (≈{a:g}°, ±12°)")
-            out.setdefault(mk, (a, prov))
-            break
+            out.setdefault(mk, []).append((a, prov))
     return out
+
+
+def _schedule(r: dict) -> str | None:
+    """Schedule de una boquilla sin la palabra: «Sch.80», «SCH 80» y «80» son el mismo (antes eran un conflicto entre
+    el GA y la hoja de datos). Un espesor («Thk. 26») no se toca: no es un número de schedule."""
+    t = str(r.get("text") if r.get("text") is not None else r.get("value") or "").strip()
+    if not t:
+        return None
+    m = re.fullmatch(r"(?:SCH(?:EDULE)?\.?\s*)?(\d{1,3}S?|XX?S|STD)", t, re.I)
+    return m.group(1).upper() if m else t
+
+
+def _ang(a: float, b: float) -> float:
+    return abs((a - b + 180) % 360 - 180)
 
 
 @dataclass
@@ -627,13 +642,21 @@ def readings_to_em(doc: dict, equipment: dict | None = None) -> Resolved:
         if fc and fc.value is not None:
             fc = Pick(FACING.get(str(fc.value).upper().strip(), "OTHER"), fc.prov)
         ori_pick = _pick(rd, "NOZZLE", mk, "orientation", to_theta, tol=ANG_TOL)
-        pt = plan_theta.get(mk)
-        if pt is not None:
-            th, prov = pt
+        pts = plan_theta.get(mk) or []
+        if pts:
             if ori_pick is None or ori_pick.value is None:
-                if ori_pick is None or ori_pick.prov.drawing_state is None:
+                # sin ángulo escrito: la posición solo vale si todas las de la marca coinciden (si se contradicen, no se
+                # sabe cuál es la de la planta y no se inventa)
+                th, prov = pts[0]
+                if all(_ang(t, th) <= PLAN_MISMATCH_DEG for t, _ in pts) and \
+                        (ori_pick is None or ori_pick.prov.drawing_state is None):
                     ori_pick = Pick(th, prov)
-            elif abs((ori_pick.value - th + 180) % 360 - 180) > PLAN_MISMATCH_DEG:
+            else:
+                # con ángulo escrito: solo hay conflicto si ninguna posición dibujada lo respalda (antes se cogía la
+                # primera, a veces la del rótulo del alzado: tres falsos conflictos de tres en las columnas de TR)
+                th, prov = min(pts, key=lambda tp: _ang(tp[0], ori_pick.value))
+        if pts and ori_pick is not None and ori_pick.value is not None and ori_pick.prov is not prov:
+            if _ang(ori_pick.value, th) > PLAN_MISMATCH_DEG:
                 b.issues.append({"code": "VALIDATION_WARNING", "severity": "MAJOR", "component": f"NOZZLE:{mk}",
                                  "param": "theta",
                                  "message": f"{mk}: orientación leída {ori_pick.value:g}° no cuadra con su posición en la "
@@ -652,7 +675,7 @@ def readings_to_em(doc: dict, equipment: dict | None = None) -> Resolved:
                        rating=b.traced(S.Integer, f"{p}.rating", rating),
                        rating_system=S.Text(value=rsys, confidence=1.0, method=S.Method.COMPUTED),
                        facing=b.traced(S.Text, f"{p}.facing", fc), flange_type=b.traced(S.Text, f"{p}.flange_type", ft),
-                       schedule=b.traced(S.Text, f"{p}.schedule", _pick(rd, "NOZZLE", mk, "schedule")),
+                       schedule=b.traced(S.Text, f"{p}.schedule", _pick(rd, "NOZZLE", mk, "schedule", _schedule)),
                        service=b.traced(S.Text, f"{p}.service", _pick(rd, "NOZZLE", mk, "service")),
                        location=S.NozzleLocationField(value=loc, confidence=0.9, method=S.Method.COMPUTED),
                        direction=S.NozzleDirectionField(value=S.NozzleDirection.AXIAL if on_head
