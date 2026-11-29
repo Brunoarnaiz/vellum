@@ -7,6 +7,10 @@ No son datos reales: los valores son inventados y solo sirven para comprobar que
 
 from __future__ import annotations
 
+import copy
+from types import SimpleNamespace as NS
+
+import anthropic.types as T
 import pytest
 
 from vellum.fase06_revision.datum.consulta import DatosMemoria, Version
@@ -76,3 +80,51 @@ def db_plano(tmp_path):
                              {"user_id": BEA, "email": "bea@x.es", "active": False}], "user_id")
     publicar(db)
     return db
+
+
+# ------------------------------------------------------------------ modelo falso
+
+class _Stream:
+    def __init__(self, r):
+        self.r = r
+
+    async def __aenter__(self):
+        return self
+
+    async def __aexit__(self, *a):
+        return False
+
+    def __aiter__(self):
+        return self._eventos()
+
+    async def _eventos(self):
+        for b in self.r["content"]:
+            if b["type"] == "thinking":
+                yield NS(type="content_block_start", content_block=NS(type="thinking"))
+            elif b["type"] == "text":
+                yield NS(type="content_block_delta", delta=NS(type="text_delta", text=b["text"]))
+
+    async def get_final_message(self):
+        return T.Message.model_validate({
+            "id": "msg_1", "type": "message", "role": "assistant", "model": "claude-haiku-5-5",
+            "content": self.r["content"], "stop_reason": self.r.get("stop", "end_turn"), "stop_sequence": None,
+            "usage": {"input_tokens": 1000, "output_tokens": 200}})
+
+
+class ClienteFalso:
+    """Imita ``AsyncAnthropic().messages.stream``: devuelve las respuestas del guion en orden y apunta cada llamada."""
+
+    def __init__(self, *guion):
+        self.guion = list(guion)
+        self.llamadas: list[dict] = []
+        self.messages = self
+
+    def stream(self, **kw):
+        self.llamadas.append(copy.deepcopy(kw))
+        return _Stream(self.guion.pop(0))
+
+
+@pytest.fixture
+def falso():
+    """``falso(respuesta, …)``: un cliente que imita el streaming del SDK con respuestas guionizadas."""
+    return ClienteFalso

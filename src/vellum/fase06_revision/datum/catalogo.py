@@ -10,8 +10,8 @@
   que escribe no corre sin la guía de su skill delante.
 
 Viene de ``chat/catalogo.py`` y ``chat/publicar.py`` de hack-tc03. Sin el handler ``sql`` (funciones de Unity
-Catalog que ninguna fila usaba), sin embeddings, sin Perplexity y, de momento, sin las herramientas que escriben
-(modificaciones y alta de documentos) ni ``crear_html``, que llegan en los tramos siguientes.
+Catalog que ninguna fila usaba), sin embeddings, sin Perplexity y, de momento, sin el alta de documentos ni
+``crear_html``, que llegan con la API.
 """
 
 from __future__ import annotations
@@ -27,6 +27,7 @@ from .consulta import Consultor
 from .consulta import ejecutar as ejecutar_consulta
 from .consulta import para_anthropic as consulta_para_anthropic
 from .guias import cargar_md
+from .modificaciones import herramientas as modificaciones
 
 TABLA = "datum_tools"
 COLUMNAS = ["name", "kind", "description", "input_schema", "target", "skill", "read_only", "enabled", "position",
@@ -64,8 +65,12 @@ class Contexto:
     session_id: str | None
     usuario: str
     consultor: Consultor
+    db: Any = None                                           # el almacén, para las modificaciones
+    user_id: str | None = None                               # usuario de Supabase Auth; sin él no se escribe
+    modelo: str | None = None                                # modelo del asistente (modified_extractions.chatbot_model)
     guias: set[str] = field(default_factory=set)
-    permitidos: set[str] = field(default_factory=set)       # planes con el botón pulsado (tramo de modificaciones)
+    permitidos: set[str] = field(default_factory=set)       # planes con el botón «Aplicar» pulsado en este turno
+    planes: dict[str, dict[str, Any]] = field(default_factory=dict)   # plan_id → resultado de planificar
 
 
 # ------------------------------------------------------------------ funciones del registro
@@ -106,7 +111,12 @@ REGISTRO: dict[str, Callable[[dict[str, Any], Contexto, Catalogo], dict[str, Any
     **{f"consulta.{h['name']}": _consulta(h["name"]) for h in consulta_para_anthropic()},
     "chat.load_skill": _load_skill,
     "chat.search_skills": _search_skills,
+    "modificaciones.ver_versiones": modificaciones.ver_versiones,
+    "modificaciones.planificar": modificaciones.planificar,
+    "modificaciones.aplicar": modificaciones.aplicar,
 }
+_DESTINO_MOD = {"ver_versiones": "modificaciones.ver_versiones", "planificar_modificacion": "modificaciones.planificar",
+                "aplicar_modificacion": "modificaciones.aplicar"}
 
 
 # ------------------------------------------------------------------ catálogo del código
@@ -119,6 +129,9 @@ def filas_codigo() -> list[Fila]:
     filas = [Fila(name=h["name"], kind="tool", description=h["description"], input_schema=h["input_schema"],
                   target=f"consulta.{h['name']}", skill=_SKILL_DE.get(h["name"]), position=10 * (i + 1))
              for i, h in enumerate(consulta_para_anthropic())]
+    filas += [Fila(name=d["name"], kind="tool", description=d["description"], input_schema=d["input_schema"],
+                   target=_DESTINO_MOD[d["name"]], skill=d["skill"], read_only=d["read_only"], position=d["position"])
+              for d in modificaciones.DEFINICIONES]
     filas += [
         Fila(name="load_skill", kind="tool", target="chat.load_skill", position=90,
              description=("Carga la guía de una skill de la lista del sistema cuando la pregunta va de eso y su guía "
@@ -251,6 +264,14 @@ def resumen(nombre: str, res: dict[str, Any]) -> str:
         return f"AMBIGUO · {len(opts)} opciones" if opts else f"AMBIGUO · {str(res.get('motivo', ''))[:80]}"
     if estado in ("ERROR", "NO_ENCONTRADO", "SIN_DATOS"):
         return f"{estado} · {str(res.get('motivo', ''))[:80]}"
+    if estado == "PENDIENTE_PERMISO":
+        return f"esperando «Aplicar» · {len(res.get('cambios', []))} cambios"
+    if "cambios" in res:
+        return (f"{estado} · {len(res['cambios'])} cambios"
+                + (f" · {res['modification_id']}" if res.get("modification_id") else ""))
+    if nombre == "ver_versiones" and res.get("versiones"):
+        vs = res["versiones"]
+        return f"{len(vs)} versión(es) · {vs[0].get('n_branches', 1)} rama(s)"
     vals = list(_valores(res))
     if vals:
         v = vals[0]
