@@ -101,6 +101,24 @@ La web se levanta con `npm run dev` en `apps/web` ([`apps/web/README.md`](apps/w
 Los planos, las hojas de datos y los secretos no entran nunca en git: los datos reales viven fuera del repo
 (`data/` o `$VELLUM_DATOS`) y los tests que los necesitan se saltan si no están.
 
+## Desplegarlo en tu propia infraestructura
+
+Nada del repo apunta a un proyecto concreto: todo sale de tu `.env` y de las variables de cada despliegue.
+
+1. **Supabase**: crea un proyecto, rellena `.env` desde `.env.example` y aplica el esquema y la Edge Function:
+   `supabase link --project-ref <ref>`, `make db-push` y `supabase functions deploy documents-upload`. En
+   Authentication, decide si se permite crear cuentas o las das tú; el primer ADMIN se da con
+   `python -m vellum ingesta users --email … --role ADMIN`.
+2. **Planos**: `python -m vellum ingesta upload <carpeta>` los sube y `python -m vellum ingesta run` los registra,
+   preprocesa y clasifica; o se suben desde la web y los procesa el worker ([`docs/fases/01-ingesta.md`](docs/fases/01-ingesta.md)).
+3. **Worker**: la imagen de [`infra/`](infra/README.md) en cualquier sitio que mantenga un contenedor encendido, con
+   `DATABASE_URL`, `SUPABASE_URL` y `SUPABASE_SECRET_KEY`. No necesita claves de modelos.
+4. **Web**: un proyecto de Vercel con raíz `apps/web` y `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY`
+   ([`apps/web/README.md`](apps/web/README.md)).
+5. **Datum** (opcional, es lo único que gasta en modelos): `apps/datum-api/desplegar.sh` con tu `VERCEL_TOKEN`, las
+   variables de tu Supabase, tu clave de modelos y `VELLUM_DATUM_ORIGENES` con la URL de tu web; después
+   `python -m vellum datum publicar` y `VITE_DATUM_API_URL` en la web ([`docs/fases/06-revision.md`](docs/fases/06-revision.md#datum-datum)).
+
 ## Comprobaciones
 
 `make ci` hace en local lo mismo que el CI sin Docker: lint, tests de Python, Edge Functions (Deno) y build de la
@@ -112,9 +130,8 @@ para los tests que lo necesitan; no usa secretos ni llama a modelos.
 
 | | |
 |---|---|
-| Probado de punta a punta | Recipientes (vessels) del reto, del PDF al IFC publicado, en el proyecto de Supabase |
-| Desplegado | Web en https://vellum-five-orcin.vercel.app y API de Datum en https://vellum-datum.vercel.app |
-| Sin desplegar | El worker: la imagen está lista ([`infra/`](infra/README.md)) y falta decidir dónde corre. Mientras tanto, un plano subido desde la web se queda en `UPLOADED` hasta que se procesa a mano |
+| Probado de punta a punta | Recipientes (vessels) del reto, del PDF al IFC publicado, sobre Supabase |
+| Worker | La imagen está lista ([`infra/`](infra/README.md)); sin un worker en marcha, un plano subido desde la web se queda en `UPLOADED` |
 | Fuera de alcance por ahora | Equipos mecánicos (bombas, compresores): se paran en la fase 02 y la fase 03 todavía no tiene un camino para máquinas |
 | Diseñado, sin código | Las Edge Functions de integraciones (`review-apply`, `events-dispatch`, `crm-webhook`, `email-inbound`, `api-v1`) y el scoreboard del jurado |
 
