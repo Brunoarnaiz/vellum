@@ -1,4 +1,4 @@
-"""Informe de la capa de inferencia (contrato para agentes/MCP: ``contracts/inference_report.schema.json``)."""
+"""Informe de la capa de inferencia (contrato para agentes: ``contracts/esquemas/inference_report.schema.json``)."""
 from __future__ import annotations
 
 from typing import Any

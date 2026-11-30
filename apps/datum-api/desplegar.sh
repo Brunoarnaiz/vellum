@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
-# Despliega la API de Datum en Vercel (proyecto vellum-datum, región dub1, al lado de Supabase en eu-west-1).
+# Despliega la API de Datum en tu cuenta de Vercel (proyecto VELLUM_DATUM_PROYECTO, por defecto vellum-datum).
+# La región está en vercel.json (dub1): ponla junto a la de tu proyecto de Supabase.
 #
 #   apps/datum-api/desplegar.sh [carpeta-de-montaje]
 #
 # Monta una carpeta con index.py, requirements.txt, vercel.json y solo la parte de vellum que usa Datum
 # (core y fase06_revision/{api,datum}: sin ifcopenshell, numpy ni las demás fases) y la despliega en producción.
-# Necesita VERCEL_TOKEN y VERCEL_SCOPE en el entorno o en el .env de la raíz. Las variables del proyecto en Vercel
+# Necesita VERCEL_TOKEN (y VERCEL_SCOPE si el proyecto va en un equipo) en el entorno o en el .env de la raíz. Las variables del proyecto en Vercel
 # (DATABASE_URL, SUPABASE_URL, SUPABASE_SECRET_KEY, SUPABASE_PUBLISHABLE_KEY, VERCEL_AI_GATEWAY,
-# VELLUM_DATUM_MODELO, VELLUM_CACHE_DIR=/tmp/vellum) se ponen una vez con `vercel env add` (ver docs/fases/06-revision.md).
+# VELLUM_DATUM_MODELO, VELLUM_CACHE_DIR=/tmp/vellum y VELLUM_DATUM_ORIGENES con la URL de tu web) se ponen una vez con `vercel env add` (ver docs/fases/06-revision.md).
 set -euo pipefail
 
 AQUI="$(cd "$(dirname "$0")" && pwd)"
@@ -19,7 +20,8 @@ if [[ -z "${VERCEL_TOKEN:-}" || -z "${VERCEL_SCOPE:-}" ]] && [[ -f "$RAIZ/.env" 
   VERCEL_TOKEN="${VERCEL_TOKEN:-$(grep -m1 '^VERCEL_TOKEN=' "$RAIZ/.env" | cut -d= -f2-)}"
   VERCEL_SCOPE="${VERCEL_SCOPE:-$(grep -m1 '^VERCEL_SCOPE=' "$RAIZ/.env" | cut -d= -f2-)}"
 fi
-VERCEL_SCOPE="${VERCEL_SCOPE:-brunoarnaizs-projects}"         # el equipo de la web (vellum-five-orcin.vercel.app)
+ALCANCE=()
+[[ -n "${VERCEL_SCOPE:-}" ]] && ALCANCE=(--scope "$VERCEL_SCOPE")   # vacío: la cuenta personal del token
 : "${VERCEL_TOKEN:?falta VERCEL_TOKEN}"
 
 mkdir -p "$DEST/vellum/fase06_revision"
@@ -33,5 +35,5 @@ done
 echo "montado en $DEST ($(du -sh "$DEST" | cut -f1))"
 
 cd "$DEST"
-vercel link --yes --project "$PROYECTO" --scope "$VERCEL_SCOPE" --token "$VERCEL_TOKEN" >/dev/null
-vercel deploy --prod --yes --scope "$VERCEL_SCOPE" --token "$VERCEL_TOKEN"
+vercel link --yes --project "$PROYECTO" "${ALCANCE[@]}" --token "$VERCEL_TOKEN" >/dev/null
+vercel deploy --prod --yes "${ALCANCE[@]}" --token "$VERCEL_TOKEN"

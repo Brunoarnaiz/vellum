@@ -67,34 +67,20 @@ ALMACEN = {
 }
 
 # Lo que había en el flujo original y aún no está en la base (ops y vistas): se dibuja con borde discontinuo
-PENDIENTES_FLUJO = {
-    # id: (columna, fila, nombre que se ve, frase corta, de qué grupo de PENDIENTE es)
-    "execution_gates": ("c2", 19, "execution_gates", "cada control G08–G11 con su resultado", "ops"),
-    "v_kpi": ("c3", 20, "v_kpi_*", "KPIs de calidad, referencia y revisiones", "vista"),
-}
+PENDIENTES_FLUJO: dict = {}
 
 INICIO = {"id": "pdf", "col": "c2", "fila": 3, "titulo": "PDF subido",
-          "texto": "plano GA, hoja de datos, orientación o IFC de referencia, subido o traído del correo · Storage documents"}
+          "texto": "plano GA, hoja de datos, orientación o IFC de referencia, subido desde la web o en lote · Storage documents"}
 FIN = {"id": "dashboard", "col": "c2", "fila": 22, "titulo": "Dashboard",
        "texto": "visor 3D · KPIs · revisiones · chat"}
 
 # Los agentes: qué leen (flecha gris), qué escriben (flecha negra), qué consultan o actualizan (etiqueta) y el ciclo
 # de revisión (flecha discontinua). clase: determinista · humano · asistente. rotulos: texto sobre una flecha.
 AGENTES = [
-    {"id": "crm", "nombre": "CRM", "fase": "01", "col": "L", "fila": 0, "clase": "determinista",
-     "texto": "Trae del CRM de la empresa sus clientes, proveedores y contactos: por webhook genérico, CSV o a mano.",
-     "corre": "Edge Function crm-webhook · CLI", "codigo": "src/vellum/fase01_ingesta/clientes · supabase/functions/crm-webhook",
-     "escribe": ["clients", "client_contacts"]},
-    {"id": "correo", "nombre": "Correo", "fase": "01", "col": "c3", "fila": 1, "clase": "determinista",
-     "texto": "Busca en los buzones conectados correos con planos de clientes; si el remitente es conocido entra solo, si no queda como propuesta.",
-     "corre": "Edge Functions email-connect · email-inbound", "codigo": "src/vellum/fase01_ingesta/correo",
-     "lee": ["mailboxes", "client_contacts"], "escribe": ["inbound_emails", "pdf"],
-     "consulta": ["clients"], "actualiza": ["mailboxes"], "etiquetas": ["Haiku solo si hay duda", "PDF → Storage documents"],
-     "rotulos": {"pdf": "adjunto"}},
     {"id": "registro", "nombre": "Registro", "fase": "01", "col": "c2", "fila": 4, "clase": "determinista",
      "texto": "Da de alta cada fichero: TAG y revisión por el nombre, y a qué plano pertenece.",
-     "corre": "Edge Function documents-upload", "codigo": "src/vellum/fase01_ingesta (registro)",
-     "lee": ["pdf", "inbound_emails"], "escribe": ["documents", "plan_acl"]},
+     "corre": "Edge Function documents-upload · CLI ingesta register", "codigo": "src/vellum/fase01_ingesta (registro)",
+     "lee": ["pdf"], "escribe": ["documents", "plan_acl"]},
     {"id": "preprocesado", "nombre": "Preprocesado", "fase": "01", "col": "c2", "fila": 6, "clase": "determinista",
      "texto": "Mide cada página y la lee por la primera puerta que funcione:",
      "rutas": [("A", "PyMuPDF", "texto del PDF"),
@@ -105,12 +91,12 @@ AGENTES = [
     {"id": "clasificador", "nombre": "Clasificador", "fase": "01", "col": "c2", "fila": 8, "clase": "determinista",
      "texto": "Propone con reglas (nombre, TAG, carpeta y texto) tipo de documento, familia, clase y soporte, el perfil que les toca y, por el cajetín, cliente y proveedor.",
      "corre": "worker", "codigo": "src/vellum/fase01_ingesta/clasificacion",
-     "lee": ["lectura", "processing_profiles"], "escribe": ["classifications"], "actualiza": ["documents"],
+     "lee": ["lectura", "processing_profiles"], "escribe": ["classifications", "equipment"], "actualiza": ["documents"],
      "consulta": ["clients"]},
-    {"id": "revisor", "nombre": "Revisión Haiku", "fase": "01", "col": "c1", "fila": 10, "clase": "asistente",
-     "texto": "Claude Haiku revisa las propuestas con la vista general del GA y vota; las etiquetas definitivas van al equipo.",
-     "corre": "worker → API de Claude", "codigo": "src/vellum/fase01_ingesta/clasificacion",
-     "lee": ["classifications"], "escribe": ["equipment"], "actualiza": ["classifications"],
+    {"id": "revisor", "nombre": "Revisión con LLM", "fase": "01", "col": "c1", "fila": 10, "clase": "asistente",
+     "texto": "Opcional: Claude revisa las propuestas con la vista general del GA y vota; las etiquetas definitivas van al equipo.",
+     "corre": "CLI classify --llm → API de Claude (Sonnet recomendado)", "codigo": "src/vellum/fase01_ingesta/clasificacion",
+     "lee": ["classifications"], "actualiza": ["classifications", "equipment"],
      "etiquetas": ["si no cuadra → NEEDS_REVIEW"]},
     {"id": "extractor", "nombre": "Extractor", "fase": "02", "col": "c2", "fila": 11, "clase": "determinista",
      "texto": "Lee tablas y textos con reglas y escribe el JSON crudo; cada dato cita su sitio en el plano.",
@@ -124,9 +110,9 @@ AGENTES = [
      "escribe": ["validated_extractions", "review_questions"],
      "consulta": ["processing_profiles"], "etiquetas": ["juez IA opcional, apagado"]},
     {"id": "ingeniero", "nombre": "Ingeniero", "fase": "06", "col": "R", "fila": 14, "clase": "humano",
-     "texto": "Contesta las preguntas con un clic. Cada respuesta es una versión nueva; si vale para el proyecto, propone una regla.",
-     "corre": "web → Edge Function review-apply", "codigo": "apps/web · supabase/functions/review-apply",
-     "lee": ["review_questions"], "ciclo": ["modified_extractions"], "actualiza": ["review_questions", "inference_rules"]},
+     "texto": "Revisa las preguntas abiertas y fija desde el chat lo que el plano no dice. Cada cambio es una versión nueva, auditada.",
+     "corre": "web → API de Datum", "codigo": "apps/web · src/vellum/fase06_revision/datum/modificaciones",
+     "lee": ["review_questions"], "ciclo": ["modified_extractions"]},
     {"id": "desglose", "nombre": "Desglose", "fase": "04", "col": "c3", "fila": 16, "clase": "determinista",
      "texto": "Parte cada versión del JSON en campos sueltos, listos para buscar y para el visor.",
      "corre": "worker", "codigo": "src/vellum/fase04_motor_ifc/campos",
@@ -138,7 +124,7 @@ AGENTES = [
      "consulta": ["processing_profiles"], "etiquetas": ["IFC → Storage ifc"]},
     {"id": "datum", "nombre": "Datum", "fase": "06", "col": "R", "fila": 17, "clase": "asistente",
      "texto": "Responde con la evidencia del plano y propone cambios; solo se escriben al pulsar «Aplicar».",
-     "corre": "API de Datum (Python) → review-apply", "codigo": "src/vellum/fase06_revision/datum · api",
+     "corre": "API de Datum (Python)", "codigo": "src/vellum/fase06_revision/datum · api",
      "lee": ["extracted_fields", "datum_tools"], "escribe": ["datum_sessions"], "ciclo": ["modified_extractions"],
      "consulta": ["documents", "ifc_models"]},
     {"id": "delta", "nombre": "Delta", "fase": "06", "col": "c1", "fila": 18, "clase": "determinista",
@@ -149,35 +135,36 @@ AGENTES = [
     {"id": "controles", "nombre": "Controles G08–G11", "fase": "05", "col": "c2", "fila": 18, "clase": "determinista",
      "texto": "Esquema (G08), reglas IDS (G09), geometría medida sobre la malla (G10) y referencia (G11).",
      "corre": "worker", "codigo": "src/vellum/fase05_validacion_ifc/g08…g11",
-     "lee": ["ifc_artifacts"], "escribe": ["execution_gates", "ifc_inspections", "reference_comparisons"],
+     "lee": ["ifc_artifacts"], "escribe": ["ifc_inspections", "reference_comparisons"],
      "actualiza": ["ifc_artifacts"], "consulta": ["documents"]},
     {"id": "publicacion", "nombre": "Publicación", "fase": "05", "col": "c2", "fila": 20, "clase": "determinista",
      "texto": "¿Todos los controles en PASS? Publica el IFC. Si no, queda REJECTED y se corrige con una versión nueva.",
      "corre": "worker", "codigo": "src/vellum/fase05_validacion_ifc/publicacion",
-     "lee": ["execution_gates"], "escribe": ["ifc_models"], "rotulos": {"ifc_models": "solo si todo PASS"},
-     "consulta": ["ifc_artifacts"]},
+     "lee": ["ifc_artifacts"], "escribe": ["ifc_models"], "rotulos": {"ifc_models": "solo si todo PASS"}},
 ]
 
 # Tablas que no escribe ningún agente del flujo, y quién las escribe
 SIN_AGENTE = {
     "processing_profiles": "la carga inicial (datos_iniciales) o un administrador",
+    "inference_rules": "un administrador: reglas de empresa, cliente o proyecto (las APPROVED las aplica la inferencia)",
     "app_users": "Supabase Auth, al dar de alta un usuario",
-    "mailboxes": "su dueño, al conectar el buzón con OAuth (Edge Function email-connect)",
+    "mailboxes": "reservada para la entrada de planos por correo (ver docs/hoja-de-ruta.md)",
+    "inbound_emails": "reservada para la entrada de planos por correo (ver docs/hoja-de-ruta.md)",
+    "clients": "un administrador; reservada también para la integración con el CRM (ver docs/hoja-de-ruta.md)",
+    "client_contacts": "un administrador; reservada también para la integración con el CRM (ver docs/hoja-de-ruta.md)",
     "plan_members": "el dueño del plano o un ADMIN, al compartirlo",
     "datum_tools": "python -m vellum datum publicar, desde el código",
 }
 
 # Lo que se lee sin un agente en medio: las vistas y el dashboard. (de, a)
 ENLACES = [
-    ("ifc_inspections", "v_kpi"), ("reference_comparisons", "v_kpi"),
-    ("ifc_models", "dashboard"), ("v_kpi", "dashboard"), ("revision_diffs", "dashboard"),
+    ("ifc_models", "dashboard"), ("revision_diffs", "dashboard"),
 ]
 
 # Flechas que necesitan salir o entrar por un lado concreto para no cruzar cajas:
 # (de, a): (lado de salida, lado de entrada[, punto de salida, punto de entrada]) con el punto de 0 a 1 a lo largo
 # del lado. La banda de la lectura es ancha: cada flecha sale por debajo, encima de su destino.
 LADOS = {
-    ("inbound_emails", "registro"): ("bottom", "right"),
     ("preprocesado", "lectura"): ("bottom", "top", 0.5, 0.15),
     ("lectura", "clasificador"): ("bottom", "top", 0.15, 0.5),
     ("lectura", "extractor"): ("bottom", "right", 0.52, 0.5),
@@ -189,7 +176,6 @@ LADOS = {
     ("ingeniero", "modified_extractions"): ("bottom", "right"),
     ("datum", "modified_extractions"): ("top", "right"),
     ("motor", "ifc_component_map"): ("left", "top"),
-    ("v_kpi", "dashboard"): ("bottom", "right"),
     ("revision_diffs", "dashboard"): ("bottom", "left"),
 }
 
@@ -200,17 +186,11 @@ BUCKETS = {
     "extractions": ("copias de los JSON", ["extractions"]),
     "ifc": ("IFC compilados, publicados y coloreados", ["ifc_artifacts", "ifc_models", "revision_diffs"]),
     "reports": ("informes y BCF", ["revision_diffs"]),
+    "datum": ("PDF adjuntos al chat de Datum", ["datum_sessions"]),
 }
 
 # Lo que aún no existe
-PENDIENTE = [
-    {"titulo": "ops · colas del orquestador", "texto": "Órdenes de extracción y del motor IFC, intentos, traza de "
-     "cada control (G08–G11) y backtest de la inferencia.",
-     "tablas": ["extraction_jobs", "extraction_attempts", "ifc_jobs", "execution_gates", "inference_backtest"]},
-    {"titulo": "vistas", "texto": "IFC vigente por equipo, versiones que se pueden publicar y KPIs de calidad.",
-     "tablas": ["v_ifc_current", "v_ifc_publishable", "v_ifc_source_versions", "v_kpi_ifc_quality",
-                "v_kpi_reference_audit", "v_kpi_revisions_summary"]},
-]
+PENDIENTE: list = []
 
 # Lo que le interesa al ingeniero de la empresa, en el orden en que lo usa. Columnas elegidas; el resto se pliega.
 INGENIERO = [
@@ -237,7 +217,7 @@ INGENIERO = [
      ]},
     {"paso": "3", "titulo": "Lo que tienes que confirmar", "texto": "Como mucho tres preguntas por equipo, con opciones leídas del plano.",
      "tablas": [
-        ("review_questions", "La duda que más avisos cierra. Se contesta con un clic; el IFC no espera por ella.",
+        ("review_questions", "La duda que más avisos cierra, con opciones leídas del plano. El IFC no espera por ella.",
          ["tag", "rev", "audience", "kind", "question_text", "options", "current_option_id", "priority", "status",
           "answer_option_id", "answer_value", "answer_scope", "answered_by", "answered_at", "tq_ref"]),
      ]},

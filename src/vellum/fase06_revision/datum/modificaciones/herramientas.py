@@ -125,7 +125,7 @@ def planificar(args: dict[str, Any], ctx, _cat) -> dict[str, Any]:
            # la tarjeta de la web (en directo y al reabrir la conversación)
            "permiso": {"titulo": f"Plan de cambio {plan_id}", "boton": "Aplicar", "mensaje": f"Aplica el plan {plan_id}",
                        "nota": ("Nada se escribe hasta que pulses «Aplicar»: entonces se guarda como versión nueva del "
-                                "JSON; su IFC lo compila el tramo IFC del orquestador.")},
+                                "JSON; el worker recompila su IFC.")},
            "siguiente_paso": ("Muestra la tabla de cambios (elemento · campo · antes · después) y los avisos, y pide al "
                               "usuario que pulse el botón «Aplicar». No llames a aplicar_modificacion hasta que llegue "
                               "la confirmación del botón.")}
@@ -164,9 +164,9 @@ def aplicar(args: dict[str, Any], ctx, _cat) -> dict[str, Any]:
     return {"estado": "RESUELTO", "tag": base["tag"], "rev": base["rev"], "modification_id": nueva.modification_id,
             "base_modification_id": base["modification_id"], "json_sha256": nueva.json_sha256,
             "n_changes": len(nueva.changes), "cambios": nueva.changes, "avisos": nueva.warnings,
-            "siguiente_paso": ("Confirma al usuario el modification_id de la versión nueva. Su IFC se compila con el "
-                               "tramo IFC (python -m vellum ifc run); hasta entonces las consultas siguen dando los "
-                               "valores de la versión anterior. Su estado, con ver_versiones.")}
+            "siguiente_paso": ("Confirma al usuario el modification_id de la versión nueva. El worker recompila su IFC "
+                               "en cuanto se guarda; hasta entonces las consultas siguen dando los valores de la "
+                               "versión anterior. Su estado, con ver_versiones.")}
 
 
 def planes_en(historial: list[dict[str, Any]],

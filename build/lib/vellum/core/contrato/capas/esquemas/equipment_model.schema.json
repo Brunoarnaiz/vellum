@@ -1,0 +1,2510 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ga2model.local/contracts/equipment_model/1.0",
+  "title": "GA2MODEL · capa B · JSON canónico del equipo · 1.0",
+  "description": "El JSON definitivo del equipo, listo para el motor IFC: un valor por parámetro, unidades fijas, un sistema de coordenadas, medidas de norma explícitas y procedencia en cada número. Lo escribe la inferencia (fase 03) en silver.validated_extractions a partir de la capa A; los cambios del ingeniero (chatbot) dan una versión nueva en silver.modified_extractions. El motor solo lee `v`. Ver docs/contratos/CONTRATO_UNIFICADO.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "equipment",
+    "inputs",
+    "frame",
+    "components",
+    "attributes",
+    "issues"
+  ],
+  "properties": {
+    "schema": {
+      "const": "ga2model.model/1.0"
+    },
+    "equipment": {
+      "$ref": "#/$defs/equipment"
+    },
+    "inputs": {
+      "$ref": "#/$defs/inputs"
+    },
+    "frame": {
+      "$ref": "#/$defs/frame"
+    },
+    "components": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/component"
+      }
+    },
+    "attributes": {
+      "$ref": "#/$defs/attributes"
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/issue"
+      }
+    }
+  },
+  "$defs": {
+    "src_ref": {
+      "description": "Lectura de la capa A (r:<id>), cambio del ingeniero (chg:<change_id> de silver.modified_extractions) o parámetro del propio modelo (TIPO:CLAVE.param, frame.world.param).",
+      "type": "string",
+      "pattern": "^(r:[A-Za-z0-9_-]+|chg:[A-Za-z0-9_-]+|[A-Z_]+:[A-Z0-9][A-Z0-9_-]*\\.[a-z][a-z0-9_]*|frame\\.world\\.[a-z]+)$"
+    },
+    "rule_ref": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9_]*(\\.[A-Z0-9_]+)+@[0-9A-Za-z.]+$"
+    },
+    "basis": {
+      "enum": [
+        "READ",
+        "RECONCILED",
+        "HUMAN",
+        "DERIVED",
+        "STANDARD",
+        "INFERRED",
+        "DEFAULT"
+      ]
+    },
+    "param_core": {
+      "description": "Envoltorio común: v (valor) + b (base) + procedencia. Los tipos concretos fijan el tipo de v y cierran las propiedades.",
+      "type": "object",
+      "required": [
+        "v",
+        "b"
+      ],
+      "properties": {
+        "v": true,
+        "b": {
+          "$ref": "#/$defs/basis"
+        },
+        "src": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/src_ref"
+          },
+          "uniqueItems": true
+        },
+        "rule": {
+          "$ref": "#/$defs/rule_ref"
+        },
+        "conf": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "drawing_state": {
+          "enum": [
+            "HOLD",
+            "TBD"
+          ]
+        },
+        "alt": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "v",
+              "src"
+            ],
+            "properties": {
+              "v": true,
+              "src": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/src_ref"
+                },
+                "minItems": 1
+              },
+              "conf": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            }
+          }
+        },
+        "grade": {
+          "enum": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ],
+          "description": "Grado de la capa de inferencia (fase 03): A derivado exacto · B norma o regla del plano · C cálculo · D prior o herencia. Solo con b DERIVED (A), STANDARD (B) o INFERRED (C, D)"
+        },
+        "p05": {
+          "type": "number",
+          "description": "Inferencia: percentil 5 del valor, en la unidad del parámetro"
+        },
+        "p95": {
+          "type": "number",
+          "description": "Inferencia: percentil 95"
+        },
+        "alternatives": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "description": "Inferencia categórica: probabilidad de cada opción ({\"150\": 0.7, \"300\": 0.3})"
+        },
+        "data_alert": {
+          "type": "boolean",
+          "description": "Dato no garantizado (0105): alguna lectura de src tiene data_alert. Ausente = false"
+        },
+        "ev": {
+          "$ref": "#/$defs/evidence_direct"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "b": {
+                "enum": [
+                  "READ",
+                  "RECONCILED",
+                  "HUMAN",
+                  "DERIVED",
+                  "STANDARD",
+                  "INFERRED"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "src"
+            ],
+            "properties": {
+              "src": {
+                "minItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "b": {
+                "enum": [
+                  "RECONCILED",
+                  "DERIVED",
+                  "STANDARD",
+                  "INFERRED",
+                  "DEFAULT"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "rule"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "b": {
+                "const": "RECONCILED"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "alt"
+            ],
+            "properties": {
+              "alt": {
+                "minItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "b": {
+                "const": "DEFAULT"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "conf": {
+                "const": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "grade"
+            ]
+          },
+          "then": {
+            "properties": {
+              "b": {
+                "enum": [
+                  "DERIVED",
+                  "STANDARD",
+                  "INFERRED"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "grade"
+            ],
+            "properties": {
+              "b": {
+                "const": "DERIVED"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "grade": {
+                "const": "A"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "grade"
+            ],
+            "properties": {
+              "b": {
+                "const": "STANDARD"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "grade": {
+                "const": "B"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "grade"
+            ],
+            "properties": {
+              "b": {
+                "const": "INFERRED"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "grade": {
+                "enum": [
+                  "C",
+                  "D"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "anyOf": [
+              {
+                "required": [
+                  "p05"
+                ]
+              },
+              {
+                "required": [
+                  "p95"
+                ]
+              },
+              {
+                "required": [
+                  "alternatives"
+                ]
+              }
+            ]
+          },
+          "then": {
+            "required": [
+              "grade"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "b": {
+                "const": "HUMAN"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "src"
+            ],
+            "properties": {
+              "src": {
+                "contains": {
+                  "type": "string",
+                  "pattern": "^(chg:|r:)"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "num": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/param_core"
+        }
+      ],
+      "properties": {
+        "v": {
+          "type": "number"
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "len": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/param_core"
+        }
+      ],
+      "properties": {
+        "v": {
+          "type": "number"
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "len_pos": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/param_core"
+        }
+      ],
+      "properties": {
+        "v": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "len_nonneg": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/param_core"
+        }
+      ],
+      "properties": {
+        "v": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "ang": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/param_core"
+        }
+      ],
+      "properties": {
+        "v": {
+          "type": "number",
+          "minimum": 0,
+          "exclusiveMaximum": 360
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "ang_span": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/param_core"
+        }
+      ],
+      "properties": {
+        "v": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 360
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "unit_comp": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/param_core"
+        }
+      ],
+      "properties": {
+        "v": {
+          "type": "number",
+          "minimum": -1,
+          "maximum": 1
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "count": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/param_core"
+        }
+      ],
+      "properties": {
+        "v": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "txt": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/param_core"
+        }
+      ],
+      "properties": {
+        "v": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "e_section": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/param_core"
+        }
+      ],
+      "properties": {
+        "v": {
+          "enum": [
+            "PIPE",
+            "ANGLE",
+            "BEAM",
+            "BOX"
+          ]
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "e_saddle_role": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/param_core"
+        }
+      ],
+      "properties": {
+        "v": {
+          "enum": [
+            "FIXED",
+            "SLIDING"
+          ]
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "e_rating_system": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/param_core"
+        }
+      ],
+      "properties": {
+        "v": {
+          "enum": [
+            "ASME_B16_5",
+            "ASME_B16_47A",
+            "ASME_B16_47B",
+            "EN_1092_1",
+            "API_6A",
+            "OTHER"
+          ]
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "e_flange_type": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/param_core"
+        }
+      ],
+      "properties": {
+        "v": {
+          "enum": [
+            "WN",
+            "LWN",
+            "SO",
+            "BL",
+            "LJ",
+            "SW",
+            "THD",
+            "PAD",
+            "OTHER"
+          ]
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "e_facing": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/param_core"
+        }
+      ],
+      "properties": {
+        "v": {
+          "enum": [
+            "RF",
+            "FF",
+            "RTJ",
+            "MFM",
+            "TG",
+            "OTHER"
+          ]
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "e_axis": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/param_core"
+        }
+      ],
+      "properties": {
+        "v": {
+          "enum": [
+            "X",
+            "Y",
+            "Z"
+          ]
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "attr": {
+      "description": "Atributo no geométrico: parámetro con unidad normalizada (u) y texto literal (raw). El motor no lo usa para geometría.",
+      "allOf": [
+        {
+          "$ref": "#/$defs/param_core"
+        }
+      ],
+      "required": [
+        "u"
+      ],
+      "properties": {
+        "v": {
+          "type": [
+            "number",
+            "string"
+          ]
+        },
+        "u": {
+          "enum": [
+            "barg",
+            "bara",
+            "degC",
+            "mm",
+            "kg",
+            "m3",
+            "kN",
+            "kN.m",
+            ""
+          ]
+        },
+        "raw": {
+          "type": "string"
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "attr_group": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9_]*$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/attr"
+      }
+    },
+    "evidence": {
+      "description": "Por qué existe el componente y por qué es de ese kind (fila de la tabla de boquillas, lectura «2:1 S.E. HEAD»…).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "b"
+      ],
+      "properties": {
+        "b": {
+          "$ref": "#/$defs/basis"
+        },
+        "src": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/src_ref"
+          },
+          "uniqueItems": true
+        },
+        "rule": {
+          "$ref": "#/$defs/rule_ref"
+        },
+        "conf": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "data_alert": {
+          "type": "boolean"
+        }
+      }
+    },
+    "equipment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tag",
+        "rev",
+        "family",
+        "class",
+        "profile_id",
+        "template"
+      ],
+      "properties": {
+        "tag": {
+          "type": "string",
+          "minLength": 1
+        },
+        "rev": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "rev_label": {
+          "type": "string"
+        },
+        "family": {
+          "enum": [
+            "STATIC",
+            "ROTATING",
+            "STRUCTURE",
+            "UNKNOWN"
+          ]
+        },
+        "class": {
+          "enum": [
+            "VERTICAL_VESSEL",
+            "HORIZONTAL_VESSEL",
+            "COLUMN",
+            "TANK",
+            "PUMP",
+            "COMPRESSOR",
+            "TURBINE",
+            "UNKNOWN"
+          ]
+        },
+        "profile_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "template": {
+          "enum": [
+            "vessel",
+            "tank",
+            "rotating",
+            "generic_box"
+          ]
+        },
+        "label_version": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "inputs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "extraction_ids",
+        "readings_sha256",
+        "resolver_version",
+        "rules_version",
+        "std_tables_version",
+        "as_of"
+      ],
+      "properties": {
+        "extraction_ids": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "readings_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "resolver_version": {
+          "type": "string"
+        },
+        "rules_version": {
+          "type": "string"
+        },
+        "std_tables_version": {
+          "type": "string"
+        },
+        "as_of": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "frame": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "origin",
+        "world"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "AXISYMMETRIC",
+            "CARTESIAN"
+          ]
+        },
+        "axis": {
+          "enum": [
+            "VERTICAL",
+            "HORIZONTAL"
+          ]
+        },
+        "origin": {
+          "enum": [
+            "TL_START",
+            "SHELL_BASE",
+            "DRAWING_DATUM"
+          ]
+        },
+        "theta_zero": {
+          "enum": [
+            "PLANT_NORTH",
+            "TOP"
+          ]
+        },
+        "origin_note": {
+          "type": "string",
+          "minLength": 1
+        },
+        "world": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "x",
+            "y",
+            "z",
+            "azimuth"
+          ],
+          "properties": {
+            "x": {
+              "$ref": "#/$defs/len"
+            },
+            "y": {
+              "$ref": "#/$defs/len"
+            },
+            "z": {
+              "$ref": "#/$defs/len"
+            },
+            "azimuth": {
+              "$ref": "#/$defs/ang"
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "AXISYMMETRIC"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "axis",
+              "theta_zero"
+            ],
+            "properties": {
+              "origin": {
+                "enum": [
+                  "TL_START",
+                  "SHELL_BASE"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "CARTESIAN"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "origin_note"
+            ],
+            "properties": {
+              "origin": {
+                "const": "DRAWING_DATUM"
+              }
+            },
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "axis"
+                  ]
+                },
+                {
+                  "required": [
+                    "theta_zero"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "axis"
+            ],
+            "properties": {
+              "axis": {
+                "const": "VERTICAL"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "theta_zero": {
+                "const": "PLANT_NORTH"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "axis"
+            ],
+            "properties": {
+              "axis": {
+                "const": "HORIZONTAL"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "theta_zero": {
+                "const": "TOP"
+              },
+              "origin": {
+                "const": "TL_START"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "component": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "type",
+        "kind",
+        "params"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Z]+:[A-Z0-9][A-Z0-9_-]*$"
+        },
+        "type": {
+          "enum": [
+            "SHELL",
+            "HEAD",
+            "SUPPORT",
+            "NOZZLE",
+            "PLATFORM",
+            "LADDER",
+            "INTERNAL",
+            "BASEPLATE",
+            "CASING",
+            "DRIVER",
+            "BODY"
+          ]
+        },
+        "kind": {
+          "type": "string"
+        },
+        "host": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[A-Z]+:[A-Z0-9][A-Z0-9_-]*$"
+        },
+        "end": {
+          "enum": [
+            "START",
+            "END"
+          ]
+        },
+        "mount": {
+          "enum": [
+            "RADIAL",
+            "AXIAL",
+            "CARTESIAN"
+          ]
+        },
+        "params": {
+          "type": "object"
+        },
+        "evidence": {
+          "$ref": "#/$defs/evidence"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "SHELL"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "id": {
+                "pattern": "^SHELL:"
+              },
+              "kind": {
+                "enum": [
+                  "CYLINDER",
+                  "CONE"
+                ]
+              }
+            },
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "end"
+                  ]
+                },
+                {
+                  "required": [
+                    "mount"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "SHELL"
+              },
+              "kind": {
+                "const": "CYLINDER"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/$defs/p_shell_cylinder"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "SHELL"
+              },
+              "kind": {
+                "const": "CONE"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/$defs/p_shell_cone"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "HEAD"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "end"
+            ],
+            "properties": {
+              "id": {
+                "pattern": "^HEAD:"
+              },
+              "kind": {
+                "enum": [
+                  "ELLIPSOIDAL",
+                  "HEMISPHERICAL",
+                  "TORISPHERICAL",
+                  "CONICAL",
+                  "FLAT",
+                  "SPHERICAL_CAP"
+                ]
+              },
+              "params": {
+                "$ref": "#/$defs/p_head"
+              }
+            },
+            "not": {
+              "required": [
+                "mount"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "HEAD"
+              },
+              "kind": {
+                "const": "TORISPHERICAL"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "required": [
+                  "crown_radius",
+                  "knuckle_radius"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "HEAD"
+              },
+              "kind": {
+                "const": "SPHERICAL_CAP"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "required": [
+                  "crown_radius"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "SUPPORT"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "id": {
+                "pattern": "^SUPPORT:"
+              },
+              "kind": {
+                "enum": [
+                  "SKIRT",
+                  "LEGS",
+                  "SADDLE",
+                  "LUGS",
+                  "FLAT_BOTTOM"
+                ]
+              }
+            },
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "end"
+                  ]
+                },
+                {
+                  "required": [
+                    "mount"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "SUPPORT"
+              },
+              "kind": {
+                "const": "SKIRT"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/$defs/p_skirt"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "SUPPORT"
+              },
+              "kind": {
+                "const": "LEGS"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/$defs/p_legs"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "SUPPORT"
+              },
+              "kind": {
+                "const": "SADDLE"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/$defs/p_saddle"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "SUPPORT"
+              },
+              "kind": {
+                "const": "LUGS"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/$defs/p_lugs"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "SUPPORT"
+              },
+              "kind": {
+                "const": "FLAT_BOTTOM"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/$defs/p_flat_bottom"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "NOZZLE"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "mount",
+              "host"
+            ],
+            "properties": {
+              "id": {
+                "pattern": "^NOZZLE:"
+              },
+              "kind": {
+                "enum": [
+                  "NOZZLE",
+                  "MANHOLE",
+                  "INSTRUMENT",
+                  "VENT",
+                  "DRAIN",
+                  "HANDHOLE"
+                ]
+              }
+            },
+            "not": {
+              "required": [
+                "end"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "NOZZLE"
+              },
+              "mount": {
+                "const": "RADIAL"
+              }
+            },
+            "required": [
+              "mount"
+            ]
+          },
+          "then": {
+            "properties": {
+              "host": {
+                "type": "string",
+                "pattern": "^SHELL:"
+              },
+              "params": {
+                "$ref": "#/$defs/p_nozzle_radial"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "NOZZLE"
+              },
+              "mount": {
+                "const": "AXIAL"
+              }
+            },
+            "required": [
+              "mount"
+            ]
+          },
+          "then": {
+            "properties": {
+              "host": {
+                "type": "string",
+                "pattern": "^HEAD:"
+              },
+              "params": {
+                "$ref": "#/$defs/p_nozzle_axial"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "NOZZLE"
+              },
+              "mount": {
+                "const": "CARTESIAN"
+              }
+            },
+            "required": [
+              "mount"
+            ]
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/$defs/p_nozzle_cartesian"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "PLATFORM"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "id": {
+                "pattern": "^PLATFORM:"
+              },
+              "kind": {
+                "enum": [
+                  "CIRCULAR",
+                  "RECTANGULAR"
+                ]
+              }
+            },
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "end"
+                  ]
+                },
+                {
+                  "required": [
+                    "mount"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "PLATFORM"
+              },
+              "kind": {
+                "const": "CIRCULAR"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/$defs/p_platform_circular"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "PLATFORM"
+              },
+              "kind": {
+                "const": "RECTANGULAR"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/$defs/p_platform_rectangular"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "LADDER"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "id": {
+                "pattern": "^LADDER:"
+              },
+              "kind": {
+                "enum": [
+                  "CAGED",
+                  "UNCAGED"
+                ]
+              },
+              "params": {
+                "$ref": "#/$defs/p_ladder"
+              }
+            },
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "end"
+                  ]
+                },
+                {
+                  "required": [
+                    "mount"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "INTERNAL"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "id": {
+                "pattern": "^INTERNAL:"
+              },
+              "kind": {
+                "enum": [
+                  "TRAY",
+                  "FLOATING_ROOF",
+                  "DEMISTER",
+                  "BAFFLE"
+                ]
+              },
+              "params": {
+                "$ref": "#/$defs/p_internal"
+              }
+            },
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "end"
+                  ]
+                },
+                {
+                  "required": [
+                    "mount"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "BASEPLATE"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "id": {
+                "pattern": "^BASEPLATE:"
+              },
+              "kind": {
+                "const": "BOX"
+              },
+              "params": {
+                "$ref": "#/$defs/p_box"
+              }
+            },
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "end"
+                  ]
+                },
+                {
+                  "required": [
+                    "mount"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "enum": [
+                  "CASING",
+                  "DRIVER",
+                  "BODY"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "BOX",
+                  "CYLINDER"
+                ]
+              }
+            },
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "end"
+                  ]
+                },
+                {
+                  "required": [
+                    "mount"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "CASING"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "id": {
+                "pattern": "^CASING:"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "DRIVER"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "id": {
+                "pattern": "^DRIVER:"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "BODY"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "id": {
+                "pattern": "^BODY:"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "enum": [
+                  "CASING",
+                  "DRIVER",
+                  "BODY"
+                ]
+              },
+              "kind": {
+                "const": "BOX"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/$defs/p_box"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "enum": [
+                  "CASING",
+                  "DRIVER",
+                  "BODY"
+                ]
+              },
+              "kind": {
+                "const": "CYLINDER"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/$defs/p_cylinder"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "p_shell_cylinder": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "s0",
+        "s1",
+        "inner_diameter",
+        "thickness"
+      ],
+      "properties": {
+        "s0": {
+          "$ref": "#/$defs/len"
+        },
+        "s1": {
+          "$ref": "#/$defs/len"
+        },
+        "inner_diameter": {
+          "$ref": "#/$defs/len_pos"
+        },
+        "thickness": {
+          "$ref": "#/$defs/len_pos"
+        },
+        "material": {
+          "$ref": "#/$defs/txt"
+        }
+      }
+    },
+    "p_shell_cone": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "s0",
+        "s1",
+        "inner_diameter_s0",
+        "inner_diameter_s1",
+        "thickness"
+      ],
+      "properties": {
+        "s0": {
+          "$ref": "#/$defs/len"
+        },
+        "s1": {
+          "$ref": "#/$defs/len"
+        },
+        "inner_diameter_s0": {
+          "$ref": "#/$defs/len_pos"
+        },
+        "inner_diameter_s1": {
+          "$ref": "#/$defs/len_pos"
+        },
+        "thickness": {
+          "$ref": "#/$defs/len_pos"
+        },
+        "material": {
+          "$ref": "#/$defs/txt"
+        }
+      }
+    },
+    "p_head": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "s_tangent",
+        "inner_diameter",
+        "thickness",
+        "depth"
+      ],
+      "properties": {
+        "s_tangent": {
+          "$ref": "#/$defs/len"
+        },
+        "inner_diameter": {
+          "$ref": "#/$defs/len_pos"
+        },
+        "thickness": {
+          "$ref": "#/$defs/len_pos"
+        },
+        "depth": {
+          "$ref": "#/$defs/len_nonneg"
+        },
+        "crown_radius": {
+          "$ref": "#/$defs/len_pos"
+        },
+        "knuckle_radius": {
+          "$ref": "#/$defs/len_pos"
+        },
+        "small_diameter": {
+          "$ref": "#/$defs/len_nonneg"
+        },
+        "straight_flange": {
+          "$ref": "#/$defs/len_nonneg"
+        },
+        "material": {
+          "$ref": "#/$defs/txt"
+        }
+      }
+    },
+    "p_skirt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "s_top",
+        "s_base",
+        "outer_diameter_top",
+        "outer_diameter_base",
+        "thickness",
+        "base_ring_outer_diameter",
+        "base_ring_inner_diameter",
+        "base_ring_thickness"
+      ],
+      "properties": {
+        "s_top": {
+          "$ref": "#/$defs/len"
+        },
+        "s_base": {
+          "$ref": "#/$defs/len"
+        },
+        "outer_diameter_top": {
+          "$ref": "#/$defs/len_pos"
+        },
+        "outer_diameter_base": {
+          "$ref": "#/$defs/len_pos"
+        },
+        "thickness": {
+          "$ref": "#/$defs/len_pos"
+        },
+        "base_ring_outer_diameter": {
+          "$ref": "#/$defs/len_pos"
+        },
+        "base_ring_inner_diameter": {
+          "$ref": "#/$defs/len_pos"
+        },
+        "base_ring_thickness": {
+          "$ref": "#/$defs/len_pos"
+        },
+        "anchor_count": {
+          "$ref": "#/$defs/count"
+        },
+        "anchor_diameter": {
+          "$ref": "#/$defs/len_pos"
+        },
+        "anchor_circle_diameter": {
+          "$ref": "#/$defs/len_pos"
+        },
+        "material": {
+          "$ref": "#/$defs/txt"
+        }
+      }
+    },
+    "p_legs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "count",
+        "theta_first",
+        "pitch_diameter",
+        "s_top",
+        "s_base",
+        "section",
+        "section_width"
+      ],
+      "properties": {
+        "count": {
+          "$ref": "#/$defs/count"
+        },
+        "theta_first": {
+          "$ref": "#/$defs/ang"
+        },
+        "pitch_diameter": {
+          "$ref": "#/$defs/len_pos"
+        },
+        "s_top": {
+          "$ref": "#/$defs/len"
+        },
+        "s_base": {
+          "$ref": "#/$defs/len"
+        },
+        "section": {
+          "$ref": "#/$defs/e_section"
+        },
+        "section_width": {
+          "$ref": "#/$defs/len_pos"
+        },
+        "section_depth": {
+          "$ref": "#/$defs/len_pos"
+        },
+        "section_thickness": {
+          "$ref": "#/$defs/len_pos"
+        },
+        "base_plate_width": {
+          "$ref": "#/$defs/len_pos"
+        },
+        "base_plate_thickness": {
+          "$ref": "#/$defs/len_pos"
+        },
+        "material": {
+          "$ref": "#/$defs/txt"
+        }
+      }
+    },
+    "p_saddle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "s_center",
+        "role",
+        "width",
+        "axis_height",
+        "contact_angle",
+        "base_plate_length"
+      ],
+      "properties": {
+        "s_center": {
+          "$ref": "#/$defs/len"
+        },
+        "role": {
+          "$ref": "#/$defs/e_saddle_role"
+        },
+        "width": {
+          "$ref": "#/$defs/len_pos"
+        },
+        "axis_height": {
+          "$ref": "#/$defs/len_pos"
+        },
+        "contact_angle": {
+          "$ref": "#/$defs/ang_span"
+        },
+        "base_plate_length": {
+          "$ref": "#/$defs/len_pos"
+        },
+        "base_plate_thickness": {
+          "$ref": "#/$defs/len_pos"
+        },
+        "material": {
+          "$ref": "#/$defs/txt"
+        }
+      }
+    },
+    "p_lugs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "count",
+        "theta_first",
+        "s_center",
+        "width",
+        "height",
+        "projection"
+      ],
+      "properties": {
+        "count": {
+          "$ref": "#/$defs/count"
+        },
+        "theta_first": {
+          "$ref": "#/$defs/ang"
+        },
+        "s_center": {
+          "$ref": "#/$defs/len"
+        },
+        "width": {
+          "$ref": "#/$defs/len_pos"
+        },
+        "height": {
+          "$ref": "#/$defs/len_pos"
+        },
+        "projection": {
+          "$ref": "#/$defs/len_pos"
+        },
+        "material": {
+          "$ref": "#/$defs/txt"
+        }
+      }
+    },
+    "p_flat_bottom": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "thickness",
+        "projection"
+      ],
+      "properties": {
+        "thickness": {
+          "$ref": "#/$defs/len_pos"
+        },
+        "projection": {
+          "$ref": "#/$defs/len_nonneg"
+        },
+        "slope": {
+          "$ref": "#/$defs/num"
+        },
+        "anchor_count": {
+          "$ref": "#/$defs/count"
+        },
+        "anchor_circle_diameter": {
+          "$ref": "#/$defs/len_pos"
+        },
+        "material": {
+          "$ref": "#/$defs/txt"
+        }
+      }
+    },
+    "p_nozzle_common": {
+      "description": "Parámetros comunes a los tres montajes. Las medidas de norma (cuello, brida) son explícitas (regla D6).",
+      "type": "object",
+      "required": [
+        "nps",
+        "dn",
+        "rating_class",
+        "rating_system",
+        "flange_type",
+        "facing",
+        "neck_outer_diameter",
+        "neck_thickness",
+        "flange_outer_diameter",
+        "flange_thickness"
+      ],
+      "properties": {
+        "nps": {
+          "$ref": "#/$defs/len_pos"
+        },
+        "dn": {
+          "$ref": "#/$defs/len_pos"
+        },
+        "rating_class": {
+          "$ref": "#/$defs/len_pos"
+        },
+        "rating_system": {
+          "$ref": "#/$defs/e_rating_system"
+        },
+        "flange_type": {
+          "$ref": "#/$defs/e_flange_type"
+        },
+        "facing": {
+          "$ref": "#/$defs/e_facing"
+        },
+        "schedule": {
+          "$ref": "#/$defs/txt"
+        },
+        "service": {
+          "$ref": "#/$defs/txt"
+        },
+        "neck_outer_diameter": {
+          "$ref": "#/$defs/len_pos"
+        },
+        "neck_thickness": {
+          "$ref": "#/$defs/len_pos"
+        },
+        "flange_outer_diameter": {
+          "$ref": "#/$defs/len_pos"
+        },
+        "flange_thickness": {
+          "$ref": "#/$defs/len_pos"
+        },
+        "material": {
+          "$ref": "#/$defs/txt"
+        }
+      }
+    },
+    "p_nozzle_radial": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/p_nozzle_common"
+        }
+      ],
+      "required": [
+        "s",
+        "theta",
+        "offset",
+        "face_distance"
+      ],
+      "properties": {
+        "s": {
+          "$ref": "#/$defs/len"
+        },
+        "theta": {
+          "$ref": "#/$defs/ang"
+        },
+        "offset": {
+          "$ref": "#/$defs/len"
+        },
+        "face_distance": {
+          "$ref": "#/$defs/len_pos"
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "p_nozzle_axial": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/p_nozzle_common"
+        }
+      ],
+      "required": [
+        "r",
+        "theta",
+        "face_s"
+      ],
+      "properties": {
+        "r": {
+          "$ref": "#/$defs/len_nonneg"
+        },
+        "theta": {
+          "$ref": "#/$defs/ang"
+        },
+        "face_s": {
+          "$ref": "#/$defs/len"
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "p_nozzle_cartesian": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/p_nozzle_common"
+        }
+      ],
+      "required": [
+        "x",
+        "y",
+        "z",
+        "dir_x",
+        "dir_y",
+        "dir_z",
+        "neck_length"
+      ],
+      "properties": {
+        "x": {
+          "$ref": "#/$defs/len"
+        },
+        "y": {
+          "$ref": "#/$defs/len"
+        },
+        "z": {
+          "$ref": "#/$defs/len"
+        },
+        "dir_x": {
+          "$ref": "#/$defs/unit_comp"
+        },
+        "dir_y": {
+          "$ref": "#/$defs/unit_comp"
+        },
+        "dir_z": {
+          "$ref": "#/$defs/unit_comp"
+        },
+        "neck_length": {
+          "$ref": "#/$defs/len_pos"
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "p_platform_circular": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "s",
+        "theta_start",
+        "theta_end",
+        "inner_radius",
+        "width",
+        "thickness"
+      ],
+      "properties": {
+        "s": {
+          "$ref": "#/$defs/len"
+        },
+        "theta_start": {
+          "$ref": "#/$defs/ang"
+        },
+        "theta_end": {
+          "$ref": "#/$defs/ang"
+        },
+        "inner_radius": {
+          "$ref": "#/$defs/len_pos"
+        },
+        "width": {
+          "$ref": "#/$defs/len_pos"
+        },
+        "thickness": {
+          "$ref": "#/$defs/len_pos"
+        }
+      }
+    },
+    "p_platform_rectangular": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "x",
+        "y",
+        "z",
+        "length",
+        "width",
+        "thickness"
+      ],
+      "properties": {
+        "x": {
+          "$ref": "#/$defs/len"
+        },
+        "y": {
+          "$ref": "#/$defs/len"
+        },
+        "z": {
+          "$ref": "#/$defs/len"
+        },
+        "length": {
+          "$ref": "#/$defs/len_pos"
+        },
+        "width": {
+          "$ref": "#/$defs/len_pos"
+        },
+        "thickness": {
+          "$ref": "#/$defs/len_pos"
+        }
+      }
+    },
+    "p_ladder": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "s_bottom",
+        "s_top",
+        "theta",
+        "radial_distance",
+        "width"
+      ],
+      "properties": {
+        "s_bottom": {
+          "$ref": "#/$defs/len"
+        },
+        "s_top": {
+          "$ref": "#/$defs/len"
+        },
+        "theta": {
+          "$ref": "#/$defs/ang"
+        },
+        "radial_distance": {
+          "$ref": "#/$defs/len_pos"
+        },
+        "width": {
+          "$ref": "#/$defs/len_pos"
+        }
+      }
+    },
+    "p_internal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "s",
+        "diameter",
+        "thickness"
+      ],
+      "properties": {
+        "s": {
+          "$ref": "#/$defs/len"
+        },
+        "diameter": {
+          "$ref": "#/$defs/len_pos"
+        },
+        "thickness": {
+          "$ref": "#/$defs/len_pos"
+        }
+      }
+    },
+    "p_box": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "x",
+        "y",
+        "z",
+        "length",
+        "width",
+        "height"
+      ],
+      "properties": {
+        "x": {
+          "$ref": "#/$defs/len"
+        },
+        "y": {
+          "$ref": "#/$defs/len"
+        },
+        "z": {
+          "$ref": "#/$defs/len"
+        },
+        "length": {
+          "$ref": "#/$defs/len_pos"
+        },
+        "width": {
+          "$ref": "#/$defs/len_pos"
+        },
+        "height": {
+          "$ref": "#/$defs/len_pos"
+        },
+        "material": {
+          "$ref": "#/$defs/txt"
+        }
+      }
+    },
+    "p_cylinder": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "x",
+        "y",
+        "z",
+        "axis",
+        "diameter",
+        "length"
+      ],
+      "properties": {
+        "x": {
+          "$ref": "#/$defs/len"
+        },
+        "y": {
+          "$ref": "#/$defs/len"
+        },
+        "z": {
+          "$ref": "#/$defs/len"
+        },
+        "axis": {
+          "$ref": "#/$defs/e_axis"
+        },
+        "diameter": {
+          "$ref": "#/$defs/len_pos"
+        },
+        "length": {
+          "$ref": "#/$defs/len_pos"
+        },
+        "material": {
+          "$ref": "#/$defs/txt"
+        }
+      }
+    },
+    "attributes": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "design": {
+          "$ref": "#/$defs/attr_group"
+        },
+        "operating": {
+          "$ref": "#/$defs/attr_group"
+        },
+        "weights": {
+          "$ref": "#/$defs/attr_group"
+        },
+        "capacity": {
+          "$ref": "#/$defs/attr_group"
+        },
+        "extra": {
+          "$ref": "#/$defs/attr_group"
+        }
+      }
+    },
+    "issue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "severity",
+        "message"
+      ],
+      "properties": {
+        "code": {
+          "enum": [
+            "CONFLICT",
+            "HOLD",
+            "TBD",
+            "DEFAULT_USED",
+            "INFERRED",
+            "LOW_CONFIDENCE",
+            "VALIDATION_WARNING",
+            "VALIDATION_ERROR",
+            "DATA_ALERT"
+          ]
+        },
+        "severity": {
+          "enum": [
+            "BLOCKER",
+            "MAJOR",
+            "MINOR",
+            "INFO"
+          ]
+        },
+        "component": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^([A-Z]+:[A-Z0-9][A-Z0-9_-]*|frame)$"
+        },
+        "param": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-z][a-z0-9_.]*$"
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        },
+        "src": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/src_ref"
+          }
+        }
+      }
+    },
+    "evidence_direct": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "doc_id",
+        "method"
+      ],
+      "description": "Evidencia de un valor que no sale de una lectura de la capa A: la inferencia que mira el plano (recortes, visión) o un cambio del ingeniero que cita dónde lo ve. Es lo que extracted_fields copia a source_*",
+      "properties": {
+        "doc_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "page_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "bbox": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 4,
+              "maxItems": 4
+            }
+          ]
+        },
+        "ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "ref_type": {
+          "enum": [
+            "SPAN",
+            "TABLE_CELL",
+            "REGION",
+            "TILE",
+            null
+          ]
+        },
+        "raw": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "method": {
+          "enum": [
+            "PDF_TEXT",
+            "DECODED_TEXT",
+            "OCR",
+            "VISION",
+            "HUMAN"
+          ]
+        },
+        "data_alert": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}
