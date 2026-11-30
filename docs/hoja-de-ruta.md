@@ -28,7 +28,6 @@ Las tablas ya están en el esquema (`clients`, `client_contacts`, `mailboxes`, `
 
 | | |
 |---|---|
-| **TAG de un plano nuevo** | Al abrir un plano nuevo desde la web, comprobar que su TAG no pertenece a un equipo que el usuario no puede ver; hoy daría acceso a ese equipo. Hasta entonces, mantener cerrada el alta libre de usuarios (ver la instalación en el [README](../README.md#3-usuarios)) |
 | **Gasto de Datum** | Tope de gasto por usuario y modelos permitidos por rol. Hoy cada usuario elige el modelo en el chat y el coste solo se registra (`datum_sessions.cost_usd`): usa el límite de gasto del proveedor |
 | **Storage** | Políticas de lectura con sesión para los buckets `extractions` y `reports` (hoy solo se leen con la clave secreta) |
 

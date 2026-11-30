@@ -11,11 +11,13 @@
 //   siempre            {file_name, sha256, size, page_count}
 //
 // Viene de hack-tc03: dashboard/server.py (revision_plan, revision_alta, plano_plan, plano_alta) y dashboard/altas.py.
-// La lógica de planos está en _shared/planos.ts (port de fase01_ingesta/revisiones.py). Aún no hay cola: el documento
-// queda UPLOADED y la fase 01 lo recoge en su siguiente pasada.
+// La lógica de planos está en _shared/planos.ts (port de fase01_ingesta/revisiones.py). Abrir un plano nuevo de un
+// equipo que ya existe pide poder escribir en uno de sus planos (_shared/acceso.ts). El documento
+// queda UPLOADED y su fila despierta al worker (cola ops.jobs).
 
 import { CORS, HttpError, json } from "../_shared/cors.ts";
 import { type Fila, type Linaje, planPlano, planRevision, RevisionError } from "../_shared/planos.ts";
+import { puedeAbrirPlano } from "../_shared/acceso.ts";
 import { admin, delUsuario, todas, type Usuario, usuario } from "../_shared/supabase.ts";
 
 const BUCKET = "documents";
@@ -81,6 +83,23 @@ async function puedeEscribir(sb: Sb, familia: string, userId: string): Promise<b
   return (perfil.data?.role === "ADMIN" && perfil.data?.active !== false) || !!acl.data || !!miembro.data;
 }
 
+/** Si el equipo ya existe, abrirle un plano nuevo pide poder escribir en uno de sus planos (ver _shared/acceso.ts). */
+async function puedeAbrirPlanoDe(sb: Sb, equipmentId: string, userId: string): Promise<boolean> {
+  const [equipo, perfil, planes, compartidos] = await Promise.all([
+    sb.from("equipment").select("equipment_id").eq("equipment_id", equipmentId).maybeSingle(),
+    sb.from("app_users").select("role,active").eq("user_id", userId).maybeSingle(),
+    sb.from("plan_acl").select("doc_family_id,owner_id").eq("equipment_id", equipmentId),
+    sb.from("plan_members").select("doc_family_id").eq("user_id", userId).eq("access", "WRITE"),
+  ]);
+  for (const r of [equipo, perfil, planes, compartidos]) if (r.error) throw new Error(`No se pudo comprobar el acceso: ${r.error.message}`);
+  return puedeAbrirPlano({
+    existe: !!equipo.data,
+    esAdmin: perfil.data?.role === "ADMIN" && perfil.data?.active !== false,
+    planes: (planes.data ?? []) as { doc_family_id: string; owner_id: string | null }[],
+    conEscritura: new Set((compartidos.data ?? []).map((m: { doc_family_id: string }) => m.doc_family_id)),
+  }, userId);
+}
+
 async function sha256De(datos: ArrayBuffer): Promise<string> {
   const h = await crypto.subtle.digest("SHA-256", datos);
   return [...new Uint8Array(h)].map((b) => b.toString(16).padStart(2, "0")).join("");
@@ -97,6 +116,9 @@ async function planificar(e: Entrada, u: Usuario, sb: Sb, filas: Fila[], vis: { 
       return { tipo: "revision" as const, ...p };
     }
     const p = await planPlano(filas, e.tag!, e.doc_type!, e.file_name, e.sha256, e.size, e.page_count ?? null, e.rev ?? null, u.email);
+    const equipo = p.nuevo.equipment_id as string | null;
+    if (equipo && !(await puedeAbrirPlanoDe(sb, equipo, u.id)))
+      throw new HttpError(403, `Ya hay un equipo ${p.nuevo.tag} que no tienes compartido con permiso de escritura: pide acceso a su dueño o a un ADMIN, o súbelo como revisión de uno de sus planos`);
     return { tipo: "plano" as const, ...p, cambios: [] as Linaje[], familia: [] as Fila[] };
   } catch (err) {
     if (err instanceof RevisionError && err.duplicado) {
