@@ -3,20 +3,20 @@
 version: "1.0"
 
 fuente_horas: >-
-  Técnicas Reunidas (enunciado del reto): 300–500 equipos × 3–5 revisiones × 2–4 h de
+  Enunciado del reto TC03: 300–500 equipos × 3–5 revisiones × 2–4 h de
   modelado manual del equipo por revisión = 1.800–10.000 h por proyecto. Es solo el
   remodelado del propio equipo; el retrabajo de tuberías, civil, estructuras e
   instrumentación NO está en esa cifra y no tenemos dato para él.
 
 parametros:
-  horas_por_revision: {min: 2, central: 3, max: 4}        # remodelado del equipo (cifra de TR)
+  horas_por_revision: {min: 2, central: 3, max: 4}        # remodelado del equipo (cifra del enunciado del reto)
   equipos_proyecto: {min: 300, central: 400, max: 500}
   revisiones_por_equipo: {min: 3, central: 4, max: 5}
   distancia_plataforma_mm: 1000      # boquilla a menos de esto de una plataforma -> estructuras
   umbral_peso_civil_pct: 5           # cambio de peso que obliga a revisar cimentación
   minutos_revision_ga2model: null    # tiempo medido en la App (revisión humana de los cambios)
-  tarifa_eur_h: null                 # solo con dato real de TR; sin él no se muestra coste
-  horas_por_dia: null                # solo con dato real de TR; sin él no se muestra plazo
+  tarifa_eur_h: null                 # solo con dato real de la empresa; sin él no se muestra coste
+  horas_por_dia: null                # solo con dato real de la empresa; sin él no se muestra plazo
 
 severidad:            # puntos de complejidad acumulados por disciplina (ordenan, no son horas)
   baja: 1

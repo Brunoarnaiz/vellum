@@ -44,7 +44,7 @@ class AlmacenSupabase(Almacen):
 
     def _db(self):
         if self._conn is not None and (self._conn.closed or getattr(self._conn, "broken", False)):
-            # La red cortó la conexión (29/11: «SSL error: unexpected eof» en una pasada larga contra el pooler).
+            # La red cortó la conexión (p. ej. «SSL error: unexpected eof» en una pasada larga contra el pooler).
             # La operación que estaba en curso ya falló con su error; las siguientes abren una conexión nueva en vez
             # de fallar todas con «the connection is closed».
             self._conn = None

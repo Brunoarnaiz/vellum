@@ -1,7 +1,7 @@
 # Planos sintéticos con verdad
 
-Planos GA en PDF **vectorial con texto real**, con la densidad de los de una EPC (Técnicas Reunidas como vara de
-medir), generados desde un modelo paramétrico. Del mismo modelo salen el plano y su verdad, así que se sabe el valor
+Planos GA en PDF **vectorial con texto real**, con la densidad de los de una gran
+ingeniería EPC, generados desde un modelo paramétrico. Del mismo modelo salen el plano y su verdad, así que se sabe el valor
 exacto de cada dato y la caja de la hoja donde está escrito. Son obra original del proyecto: se pueden publicar con
 el repo, a diferencia de los planos del reto o de fabricantes.
 
@@ -32,7 +32,7 @@ PYTHONPATH=src:. .venv/bin/python -m bench.sinteticos generar --out out/sintetic
 export PYTHONPATH=src VELLUM_ALMACEN=local:out/sinteticos-almacen
 mkdir -p out/sinteticos-entrada && cp -r out/sinteticos/Vessels out/sinteticos-entrada/
 .venv/bin/python -m vellum ingesta upload out/sinteticos-entrada
-.venv/bin/python -m vellum ingesta register      # `ingesta run` falla hoy en el registro (falta --owner)
+.venv/bin/python -m vellum ingesta register
 .venv/bin/python -m vellum ingesta preprocess --ocr none --workers 1
 .venv/bin/python -m vellum ingesta classify
 .venv/bin/python -m vellum extraccion run

@@ -1,6 +1,6 @@
 """Medidas de la envolvente que el extractor tiene que leer del plano en vez de dejarlas a la inferencia.
 
-Casos reales de los planos de Técnicas Reunidas (29/11), reproducidos con texto sintético: en todos, el diámetro o el
+Casos de planos reales de EPC, reproducidos con texto sintético: en todos, el diámetro o el
 TL-TL estaban escritos y la inferencia los rellenaba con un valor plausible y falso.
 """
 

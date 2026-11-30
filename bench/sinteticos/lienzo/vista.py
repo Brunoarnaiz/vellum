@@ -1,6 +1,6 @@
 """Vista a escala: pasa coordenadas de modelo (mm, x a la derecha, y arriba) a la hoja, con giro opcional.
 
-Una columna tumbada como las de TR es una vista con ``giro=90``: la cota a lo largo del eje sube en el modelo y
+Una columna tumbada como las de los GA de una EPC es una vista con ``giro=90``: la cota a lo largo del eje sube en el modelo y
 avanza hacia la izquierda en la hoja.
 """
 from __future__ import annotations

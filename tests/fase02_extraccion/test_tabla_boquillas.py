@@ -1,6 +1,6 @@
 """Tabla de boquillas y pesos: lo que no es una boquilla o no es un peso no debe llegar como tal al JSON crudo.
 
-Casos reales de los planos de Técnicas Reunidas (29/11) con texto sintético: accesorios y boquillas anuladas que
+Casos de planos reales de EPC con texto sintético: accesorios y boquillas anuladas que
 salían como boquillas (y como preguntas al ingeniero), un ángulo compartido por varias marcas, el peso del caso
 «upset», notas y cargas de cimentación leídas como pesos.
 """

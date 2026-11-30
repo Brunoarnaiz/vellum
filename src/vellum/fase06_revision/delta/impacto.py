@@ -7,7 +7,7 @@ párrafo a partir de estos datos; los números se insertan por plantilla.
 * Cambios agrupados por causa raíz y asignados a disciplinas (equipo,
   tuberías, civil, estructuras, instrumentación) con su severidad.
 * Entregables afectados por disciplina.
-* Horas de remodelado **del equipo** (2–4 h por revisión, cifra de TR), con la
+* Horas de remodelado **del equipo** (2–4 h por revisión, cifra del enunciado del reto), con la
   regla que produce cada número y la etiqueta "ESTIMACIÓN".
 * Coste y plazo solo si hay parámetros reales (tarifa, horas por día).
 * Cambios con confianza baja: "pendiente de confirmar", no cuentan.
@@ -137,7 +137,7 @@ class ExecutiveSummary(BaseModel):
         if self.cost:
             L.append(f"Coste ({self.cost.label}): {self.cost.min:,.0f}–{self.cost.max:,.0f} €. Regla: {self.cost.rule}")
         else:
-            L.append("Coste y plazo: no se muestran sin tarifas y capacidades reales de TR.")
+            L.append("Coste y plazo: no se muestran sin la tarifa y las horas por día de la empresa (reglas_impacto.yaml).")
         if self.assumptions:
             L += ["", "### Supuestos"] + [f"- {a}" for a in self.assumptions]
         return "\n".join(L)
@@ -216,7 +216,7 @@ def hours_per_revision(rules: Rules, has_changes: bool = True) -> Estimate | Non
         return None
     h = rules.parametros["horas_por_revision"]
     return Estimate(min=h["min"], central=h["central"], max=h["max"], unit="h",
-                    rule="remodelado manual del equipo por revisión (2–4 h, cifra de TR); "
+                    rule="remodelado manual del equipo por revisión (2–4 h, cifra del enunciado del reto); "
                          "no incluye el retrabajo de otras disciplinas")
 
 
@@ -247,12 +247,12 @@ def summarize(delta: RevisionDelta, model_b: EquipmentModel, model_a: EquipmentM
     if hours and rules.parametros.get("tarifa_eur_h"):
         t = float(rules.parametros["tarifa_eur_h"])
         cost = Estimate(min=hours.min * t, central=hours.central * t, max=hours.max * t, unit="EUR",
-                        rule=f"horas de remodelado × tarifa {t:g} €/h (dato de TR)")
+                        rule=f"horas de remodelado × tarifa {t:g} €/h (dato de la empresa)")
     sched = None
     if hours and rules.parametros.get("horas_por_dia"):
         hd = float(rules.parametros["horas_por_dia"])
         sched = Estimate(min=hours.min / hd, central=hours.central / hd, max=hours.max / hd, unit="días",
-                         rule=f"horas de remodelado / {hd:g} h por día (dato de TR)")
+                         rule=f"horas de remodelado / {hd:g} h por día (dato de la empresa)")
     sev_txt = ", ".join(f"{d.name} ({d.severity})" for d in disciplines) or "ninguna"
     if delta.changes:
         hl = (f"{len(delta.changes)} cambio(s) de ingeniería por causa raíz ({len(delta.all_changes())} con derivados). "
@@ -292,7 +292,7 @@ def project_projection(rules: Rules | None = None, **params: Any) -> Estimate:
     n, rv, h = p["equipos_proyecto"], p["revisiones_por_equipo"], p["horas_por_revision"]
     return Estimate(min=n["min"] * rv["min"] * h["min"], central=n["central"] * rv["central"] * h["central"],
                     max=n["max"] * rv["max"] * h["max"], unit="h",
-                    rule="equipos × revisiones × horas de remodelado por revisión (rango de TR 1.800–10.000 h)")
+                    rule="equipos × revisiones × horas de remodelado por revisión (rango del enunciado del reto: 1.800–10.000 h)")
 
 
 def sensitivity(rules: Rules | None = None) -> list[dict[str, Any]]:

@@ -653,7 +653,7 @@ def readings_to_em(doc: dict, equipment: dict | None = None) -> Resolved:
                     ori_pick = Pick(th, prov)
             else:
                 # con ángulo escrito: solo hay conflicto si ninguna posición dibujada lo respalda (antes se cogía la
-                # primera, a veces la del rótulo del alzado: tres falsos conflictos de tres en las columnas de TR)
+                # primera, a veces la del rótulo del alzado: tres falsos conflictos de tres en columnas de planos reales)
                 th, prov = min(pts, key=lambda tp: _ang(tp[0], ori_pick.value))
         if pts and ori_pick is not None and ori_pick.value is not None and ori_pick.prov is not prov:
             if _ang(ori_pick.value, th) > PLAN_MISMATCH_DEG:

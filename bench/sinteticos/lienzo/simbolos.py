@@ -8,7 +8,7 @@ from .hoja import AZUL, FINA, GRUESA, MEDIA, MUY_FINA, NEGRO, ROJO, Hoja
 
 
 def globo_hex(h: Hoja, x, y, texto: str, *, alto=2.5, color=AZUL, etiqueta=None) -> float:
-    """Hexágono de marca de boquilla (como TR), con el texto centrado. Devuelve el semiancho."""
+    """Hexágono de marca de boquilla (como en los GA de una EPC), con el texto centrado. Devuelve el semiancho."""
     w = max(h.ancho_texto(texto, alto) / 2 + 1.6, alto * 1.25)
     r = alto * 1.25
     pts = [(x - w, y), (x - w + r * 0.55, y - r), (x + w - r * 0.55, y - r), (x + w, y), (x + w - r * 0.55, y + r),
