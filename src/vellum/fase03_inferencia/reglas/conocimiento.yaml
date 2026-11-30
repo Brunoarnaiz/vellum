@@ -3,7 +3,8 @@
 # Precedencia (manda la de abajo): physics < public < company < client < project < equipment.
 # Aquí solo van la física y el conocimiento público (fórmulas de libro, series normalizadas de uso libre,
 # práctica habitual). Lo de la empresa, el cliente y el proyecto llega de un YAML con esta misma forma
-# (`ga2model infer --rules empresa.yaml proyecto.yaml`) o de las notas de los planos (ga2model.infer.notes).
+# (`python -m vellum ficheros infer --rules empresa.yaml proyecto.yaml`), de las reglas de proyecto (inference_rules)
+# o de las notas de los planos. Ver docs/configuracion-empresa.md.
 #
 # Cada parámetro: valor directo o {value, source}. Nada de esto es cálculo normativo: son valores para
 # modelar y comprobar, con su fuente para que el ingeniero sepa de dónde salen.
@@ -54,7 +55,7 @@ public:
     value: 4
     source: "Práctica habitual: pernos de anclaje en múltiplos de 4, a caballo de los ejes"
   # Prior genérico del peso en vacío frente al acero de envolvente y fondos. SIN CALIBRAR: se sustituye por
-  # el de la empresa en cuanto haya equipos validados (ga2model infer backtest lo estima).
+  # el de la empresa en cuanto haya equipos validados (python -m vellum ficheros infer-fit lo estima).
   empty_weight_factor:
     value: {p05: 1.10, p50: 1.35, p95: 1.90}
     source: "Prior genérico sin calibrar (boquillas, soldadura, internos y accesorios sobre el acero)"
