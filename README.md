@@ -16,6 +16,7 @@ su propio proyecto: el repositorio no lleva ninguna clave ni ningún identificad
 - [Instalarlo en tu empresa](#instalarlo-en-tu-empresa)
 - [Estado y límites](#estado-y-límites)
 - [Desarrollo](#desarrollo)
+- [Licencia](#licencia)
 
 ## Qué hace
 
@@ -343,6 +344,22 @@ Reglas del repositorio:
 - Una rama por trabajo; nada directo a `main`.
 - Los planos, los datos de clientes y los secretos no entran nunca en git.
 - Una migración ya aplicada no se edita: se añade otra.
+
+## Licencia
+
+Vellum es software libre con licencia [MIT](LICENSE): puedes usarlo, modificarlo y desplegarlo en tu empresa, también
+con fines comerciales, manteniendo el aviso de copyright.
+
+Algunas dependencias tienen licencias propias, y conviene revisarlas antes de desplegar:
+
+| Dependencia | Licencia | Dónde entra |
+|---|---|---|
+| [PyMuPDF](https://pymupdf.readthedocs.io/) | AGPL-3.0 o licencia comercial de Artifex | Ingesta y la imagen del worker. Si la AGPL no encaja en tu empresa, necesitas la licencia comercial |
+| ifcopenshell, ifctester, ifcdiff | LGPL-3.0 | Motor IFC, validación y diferencias entre revisiones |
+| psycopg | LGPL-3.0 | Conexión con Postgres |
+| web-ifc | MPL-2.0 | Visor 3D de la web |
+
+El resto (pydantic, numpy, trimesh, shapely, FastAPI, three.js, pdf.js, React…) son MIT, BSD o Apache-2.0.
 
 ## Origen
 
