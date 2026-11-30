@@ -265,7 +265,6 @@ footer{margin:60px 0 40px;padding-top:14px;border-top:1.5px solid var(--ink);fon
     <nav>
       <a class="chip" href="#mapa">↳ mapa</a>
       <a class="chip" href="#ingeniero">↳ para el ingeniero</a>
-      <a class="chip" href="#pendiente">↳ pendiente</a>
     </nav>
     <div class="legend">
       <span><i class="sw ref"></i>Ref · catálogos</span>
@@ -283,7 +282,7 @@ footer{margin:60px 0 40px;padding-top:14px;border-top:1.5px solid var(--ink);fon
     <p class="lead">De arriba abajo, el camino de un plano. Las cajas oscuras son los agentes (los procesos que hacen
       el trabajo), entre la tabla de la que leen y la tabla en la que escriben. Lo primero es la lectura del plano: la
       escribe el preprocesado y de ahí bajan los agentes que la usan. A la izquierda, quién ve qué (acceso) y los catálogos; a la derecha, quien
-      revisa. Con borde discontinuo, lo que aún no está en la base. Pasa el ratón por una caja para seguir sus flechas;
+      revisa. Pasa el ratón por una caja para seguir sus flechas;
       púlsala para ver qué hace o todas sus columnas.</p>
     <div class="mapa-hoja">
       <div class="mapa-ley">
@@ -291,7 +290,6 @@ footer{margin:60px 0 40px;padding-top:14px;border-top:1.5px solid var(--ink);fon
         <span><i class="ley-ag humano"></i>humano</span>
         <span><i class="ley-ag asistente"></i>asistente IA</span>
         <span><i class="ley-tb"></i>tabla (color de capa)</span>
-        <span><i class="ley-pd"></i>pendiente</span>
         <span><svg width="34" height="10"><path d="M2 5H28" stroke="#9aa1ab" stroke-width="1.6" fill="none" marker-end="url(#m-lee)"/></svg>lee</span>
         <span><svg width="34" height="10"><path d="M2 5H28" stroke="#151c26" stroke-width="1.7" fill="none" marker-end="url(#m-esc)"/></svg>escribe</span>
         <span><svg width="34" height="10"><path d="M2 5H28" stroke="#b4442f" stroke-width="1.8" stroke-dasharray="6 4" fill="none" marker-end="url(#m-cic)"/></svg>ciclo de revisión</span>
@@ -321,11 +319,6 @@ footer{margin:60px 0 40px;padding-top:14px;border-top:1.5px solid var(--ink);fon
     <p class="lead">Solo las columnas que le dicen algo a quien revisa planos. Las técnicas (identificadores internos,
       hashes, versiones del motor) quedan plegadas al final de cada tabla.</p>
     <div id="pasos"></div>
-  </section>
-
-  <section id="pendiente">
-    <div class="sec-h"><h2>Pendiente</h2><span class="kicker">todavía no existe en la base</span></div>
-    <div class="pend" id="pend"></div>
   </section>
 
   <footer id="pie"></footer>
@@ -587,9 +580,7 @@ const D = /*__DATOS__*/null;
         </article>`;
       }).join('')}</div></div></div>`).join('');
 
-  // ── pendiente y pie
-  $('#pend').innerHTML = D.pendiente.map(p => `<article><h4>${esc(p.titulo)}</h4><p>${esc(p.texto)}</p>
-    <div>${p.tablas.map(t => `<code>${t}</code>`).join('')}</div></article>`).join('');
+  // ── pie
   $('#pie').innerHTML = `Generado desde la base de datos el ${D.generado} con <code>python scripts/esquema_html.py</code>.
     Migraciones aplicadas: ${D.migraciones.map(v => `<code>${v}</code>`).join(' ')}. No edites este archivo a mano.`;
 

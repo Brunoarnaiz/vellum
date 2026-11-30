@@ -56,7 +56,7 @@ class ValidationReport(BaseModel):
         lines = [f"### Validación IFC — {self.file or ''}", "",
                  f"* Esquema: **{self.schema_name}** — errores de esquema: **{len(self.schema_errors)}**"]
         if self.ids is not None:
-            lines.append(f"* IDS GA2MODEL: **{'cumple' if self.ids.get('status') else 'NO cumple'}** "
+            lines.append(f"* IDS de Vellum: **{'cumple' if self.ids.get('status') else 'NO cumple'}** "
                          f"({self.ids.get('passed', 0)}/{self.ids.get('total', 0)} especificaciones)")
         lines += ["", "| Comprobación | Resultado | Detalle |", "|---|---|---|"]
         for c in self.checks:

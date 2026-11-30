@@ -1,10 +1,9 @@
 # apps/web
 
 Dashboard de Vellum (Vite + React + TypeScript): gestor de planos y revisiones, visor 3D de IFC, comparación de
-revisiones, evidencia de cada dato en el plano y el chat de Datum. Se despliega en Vercel como sitio estático.
+revisiones, evidencia de cada dato en el plano y el chat de Datum. Es un sitio estático: se sirve desde cualquier hosting (Vercel, Netlify, S3 + CloudFront, nginx…).
 
-Viene de hack-tc03 (`dashboard/web/`). Allí todo pasaba por una API FastAPI contra Databricks (`dashboard/server.py`);
-aquí no hay API propia:
+No tiene servidor propio; todo sale de Supabase y, para el chat, de la API de Datum:
 
 | Qué | De dónde sale | Código |
 |---|---|---|
@@ -33,7 +32,13 @@ clave `Publishable` que imprime `supabase status`. Las subidas necesitan además
 
 `npm run build` comprueba los tipos y deja el sitio en `dist/`.
 
-## En Vercel
+## En producción
+
+Las variables `VITE_*` se fijan al compilar: ponlas en `.env.local` (o en el entorno del build), ejecuta `npm run
+build` y sirve `dist/` desde tu hosting, redirigiendo las rutas desconocidas a `index.html` (es una SPA). En
+Supabase, Authentication → URL Configuration: la URL de la web como Site URL y en Redirect URLs.
+
+### En Vercel
 
 Un proyecto de Vercel en tu cuenta, contra tu proyecto de Supabase:
 
@@ -54,10 +59,9 @@ vercel deploy --prod                                         # con VERCEL_TOKEN 
 O, para desplegar solo al hacer push, conectar el repo (Project Settings → Git) y poner **Root Directory =
 `apps/web`**; `vercel.json` ya fija Vite, `npm ci`, `npm run build` y `dist/`.
 
-## Dependencias y lo que falta
+## Dependencias
 
 - **Datum** necesita su API desplegada (`apps/datum-api`; ver `docs/fases/06-revision.md`) y su URL en `VITE_DATUM_API_URL`; sin ella, el chat se abre y avisa. Rutas `/api/chat*` con `Authorization: Bearer <JWT de
   Supabase>`; los PDF adjuntos suben directo a Storage con la URL firmada que da la API.
 - **Procesado de lo subido**: lo hace el worker (cola `ops.jobs`, ver [`docs/orquestador.md`](../../docs/orquestador.md#worker)).
   Sin un worker en marcha contra el proyecto, un documento subido se queda en `UPLOADED`.
-- `Visor.tsx`, `engine.ts` y `styles.css` siguen enteros, como en hack-tc03; partirlos es trabajo aparte.

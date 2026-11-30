@@ -14,5 +14,3 @@ Los botones «subir revisión» y «subir plano» de la web (`apps/web/src/datos
 
 Los mensajes nunca hablan de un plano que el usuario no ve: lo visible se lee con su JWT (RLS). El documento queda
 `UPLOADED` y su fila despierta al worker (cola `ops.jobs`), que lo preprocesa, lo clasifica y lo lleva hasta el IFC.
-
-Viene de hack-tc03: `dashboard/server.py` (rutas `/api/planos/…`) y `dashboard/altas.py`.
