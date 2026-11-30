@@ -255,6 +255,22 @@ docs/                     fases, orquestador, modelos, CLI de ficheros, mapa de 
 | [`contracts/`](contracts/README.md) | El contrato JSON entre fases |
 | [`.env.example`](.env.example) | Todas las variables, con de dónde sale cada una |
 
+## Licencia
+
+Vellum es software libre con licencia [MIT](LICENSE), en todo el repositorio: puedes usarlo, modificarlo y
+desplegarlo en tu empresa, también con fines comerciales, manteniendo el aviso de copyright.
+
+Algunas dependencias tienen licencias propias; revísalas antes de desplegar:
+
+| Dependencia | Licencia | Dónde entra |
+|---|---|---|
+| [PyMuPDF](https://pymupdf.readthedocs.io/) | AGPL-3.0 o licencia comercial de Artifex | Ingesta y la imagen del worker. Si la AGPL no encaja en tu empresa, necesitas la licencia comercial |
+| ifcopenshell, ifctester, ifcdiff | LGPL-3.0 | Motor IFC, validación y diferencias entre revisiones |
+| psycopg | LGPL-3.0 | Conexión con Postgres |
+| web-ifc | MPL-2.0 | Visor 3D de la web |
+
+El resto (pydantic, numpy, trimesh, shapely, FastAPI, three.js, pdf.js, React…) son MIT, BSD o Apache-2.0.
+
 ## Origen
 
 Vellum nace de **GA2MODEL**, el proyecto del reto TC03 de IndesIAHack 2026, y lo rehace sobre Supabase para que
