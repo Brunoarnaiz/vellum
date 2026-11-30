@@ -2,16 +2,32 @@
 
 **Un IFC que sabe de dónde viene.**
 
-Vellum convierte los planos de disposición general (GA) de equipos, en PDF, en un modelo IFC4. Cada dimensión,
-boquilla y dato de diseño del modelo apunta a la página, la caja y las palabras del plano de donde sale, con su unidad
-y su confianza. Lo que el plano no dice no se inventa en silencio: se infiere con su grado y su motivo o se convierte
-en una pregunta para el ingeniero, y una forma inferida sin respaldo no se publica.
+Vellum lee los planos de disposición general (GA) y las hojas de datos de tus equipos, en PDF, y entrega un modelo
+**IFC4 validado** en el que cada cota, cada boquilla y cada dato de diseño apunta a la página, el recuadro y las
+palabras del plano de donde sale. Lo que hoy es una tarde de remodelado a mano y de cotejar cifras pasa a ser una
+revisión: el ingeniero ve el modelo, ve la evidencia de cada número y solo contesta lo que el plano no dice.
 
-Es la continuación de **GA2MODEL**, el proyecto del reto TC03 de IndesIAHack 2026, rehecho sobre **Supabase**
-(Postgres, Storage, Auth y Edge Functions) en lugar de Databricks. En el código y en las docs, «viene de hack-tc03»
-indica de qué parte del repo del hackathon sale cada pieza.
+Se instala entero en **tu infraestructura**: tu proyecto de Supabase, tu worker, tu web. Del PDF al IFC no interviene
+ningún modelo de lenguaje, así que tus planos no tienen por qué salir de casa.
 
-## Del PDF al IFC
+## Por qué Vellum
+
+- **Trazabilidad de punta a punta.** Cada valor del modelo lleva su cita (documento, página, recuadro y palabras) o su
+  inferencia (regla, grado de confianza A–D y motivo). El visor resalta la evidencia sobre el plano con un clic.
+- **No inventa.** Lo que el plano no dice se infiere con su grado y su motivo o se convierte en una pregunta para el
+  ingeniero. Un diámetro o una longitud entre tangentes inferidos sin respaldo bloquean la publicación.
+- **Determinista.** El mismo plano da el mismo JSON, el mismo IFC y los mismos GUID. Sin modelos de lenguaje en el
+  camino crítico: reproducible, auditable y sin coste por plano.
+- **Validado antes de publicar.** Cuatro controles: G08 esquema IFC4 y comprobaciones propias, G09 reglas IDS, G10
+  geometría frente al JSON y G11 frente a un IFC de referencia. Solo se publica lo que pasa.
+- **Revisiones bajo control.** Al llegar una revisión nueva, Vellum calcula qué ha cambiado por causa raíz y
+  disciplina, genera un IFC de cambios y un BCF para tu herramienta de coordinación.
+- **Datum, el asistente.** Pregunta en lenguaje natural por cualquier equipo y responde con el valor exacto y su
+  evidencia; propone cambios del modelo que solo se aplican cuando el ingeniero los aprueba, con auditoría.
+- **Seguro por diseño.** Postgres con RLS en todas las tablas y acceso por plano (un plano y sus revisiones van
+  juntos): cada usuario ve lo suyo, lo compartido y los ejemplos.
+
+## Cómo funciona
 
 ```mermaid
 flowchart LR
@@ -24,32 +40,192 @@ flowchart LR
   F04 -- "con revisión anterior" --> F06["06 · Revisión<br/>delta, IFC de cambios y BCF"]
 ```
 
-| Fase | Qué hace | Código | Detalle |
-|---|---|---|---|
-| 01 · Ingesta | PDF → páginas, texto con coordenadas (PyMuPDF y, en escaneados, OCR con Tesseract), tablas y clasificación del documento y del equipo | `src/vellum/fase01_ingesta` | [01-ingesta](docs/fases/01-ingesta.md) |
-| 02 · Extracción | Extractor determinista: tablas de boquillas, cotas, ángulos y datos de diseño → JSON crudo con cita (capa A) | `src/vellum/fase02_extraccion` | [02-extraccion](docs/fases/02-extraccion.md) |
-| 03 · Inferencia | Resuelve conflictos entre lecturas, hereda entre revisiones e infiere lo que falta con grado y motivo → JSON definitivo (capa B) y las preguntas mínimas | `src/vellum/fase03_inferencia` | [03-inferencia](docs/fases/03-inferencia.md) |
-| 04 · Motor IFC | Geometría e IFC4 con GUID deterministas, un puerto por boquilla y la traza en cada pieza | `src/vellum/fase04_motor_ifc` | [04-motor-ifc](docs/fases/04-motor-ifc.md) |
-| 05 · Validación | G08 esquema, G09 reglas IDS, G10 geometría frente al JSON y G11 frente a un IFC de referencia; publica solo lo que pasa | `src/vellum/fase05_validacion_ifc` | [05-validacion-ifc](docs/fases/05-validacion-ifc.md) |
-| 06 · Revisión | Diff entre revisiones por causa raíz y disciplina, IFC de cambios y BCF; **Datum**, el asistente que consulta el modelo y propone cambios auditados | `src/vellum/fase06_revision` | [06-revision](docs/fases/06-revision.md) |
+| Fase | Qué hace | Detalle |
+|---|---|---|
+| 01 · Ingesta | PDF → páginas, texto con coordenadas (PyMuPDF y, en escaneados, OCR con Tesseract), tablas y clasificación del documento y del equipo | [01-ingesta](docs/fases/01-ingesta.md) |
+| 02 · Extracción | Extractor determinista: tablas de boquillas, cotas, ángulos, datos de diseño y pesos → JSON crudo con cita (capa A) | [02-extraccion](docs/fases/02-extraccion.md) |
+| 03 · Inferencia | Concilia lecturas, hereda entre revisiones e infiere lo que falta con grado y motivo → JSON definitivo (capa B) y las preguntas mínimas | [03-inferencia](docs/fases/03-inferencia.md) |
+| 04 · Motor IFC | Geometría e IFC4 con GUID deterministas, un puerto por boquilla y la traza en cada pieza | [04-motor-ifc](docs/fases/04-motor-ifc.md) |
+| 05 · Validación | G08–G11 y publicación de la compilación vigente que pasa los controles | [05-validacion-ifc](docs/fases/05-validacion-ifc.md) |
+| 06 · Revisión | Diff entre revisiones, IFC de cambios, BCF y Datum | [06-revision](docs/fases/06-revision.md) |
 
-El **orquestador** encadena las fases, que no se importan entre sí: un worker toma de la cola `ops.jobs` cada plano
-subido y lo lleva hasta su IFC publicado ([`docs/orquestador.md`](docs/orquestador.md)).
-
-Del PDF al IFC no interviene ningún modelo de lenguaje. Los LLM (API de Anthropic o AI Gateway de Vercel) solo entran
-en Datum y en opciones que hay que pedir de forma explícita: clasificación con LLM y tablas con visión en la fase 01,
-y una segunda opinión en los casos dudosos de la fase 03.
+Un **worker** encadena las fases sobre la cola `ops.jobs`: un plano subido desde la web llega solo hasta su IFC
+publicado, con reservas, reintentos y varios workers en paralelo si hace falta ([orquestador](docs/orquestador.md)).
 
 ## Arquitectura
 
-| Pieza | Qué hace | Dónde |
+| Pieza | Qué hace | Dónde corre |
 |---|---|---|
-| Supabase | Postgres con RLS en todas las tablas y acceso por plano (un plano y sus revisiones van juntos); Storage para PDF, páginas, JSON, IFC e informes; Auth; la Edge Function `documents-upload` | [`supabase/`](supabase/) |
-| Worker | Python 3.12 en Docker. Escucha la cola `ops.jobs` y ejecuta las fases 01 → 06 | `src/vellum/core/orquestador/worker`, [`infra/`](infra/README.md) |
-| Web | Gestor de planos y revisiones, visor 3D del IFC, comparación entre revisiones, la evidencia de cada dato sobre el plano y el chat de Datum (Vite + React + TypeScript, en Vercel) | [`apps/web/`](apps/web/README.md) |
-| API de Datum | FastAPI con el JWT de Supabase: lee con los permisos del usuario que pregunta | `src/vellum/fase06_revision/api`, `apps/datum-api` |
+| **Supabase** | Postgres (datos, RLS, cola), Storage (PDF, páginas, JSON, IFC, informes), Auth y la Edge Function `documents-upload` | Tu proyecto de Supabase |
+| **Worker** | Python 3.12 en Docker: escucha la cola y ejecuta las fases 01 → 06 | Cualquier sitio que mantenga un contenedor encendido: VM, Kubernetes, Cloud Run, Fly.io, Railway… |
+| **Web** | Gestor de planos y revisiones, visor 3D del IFC, comparación entre revisiones, evidencia sobre el plano y chat de Datum (Vite + React, sitio estático) | Cualquier hosting estático: Vercel, Netlify, S3 + CloudFront, nginx… |
+| **API de Datum** (opcional) | FastAPI con el JWT de Supabase: lee con los permisos de quien pregunta | Un servidor Python o Vercel (`apps/datum-api`) |
 
-El mapa de la base (qué fase lee y escribe cada tabla) está en [`docs/base-de-datos.html`](docs/base-de-datos.html).
+El mapa de la base de datos (qué fase lee y escribe cada tabla) está en [`docs/base-de-datos.html`](docs/base-de-datos.html).
+
+## Pruébalo en cinco minutos, sin infraestructura
+
+```bash
+git clone <url-del-repo> vellum && cd vellum
+make install                                                    # .venv con Python 3.12 y todos los extras
+.venv/bin/python -m vellum ficheros samples --out out/samples   # 6 equipos sintéticos → IFC, informe IDS y validación
+.venv/bin/python -m vellum ficheros compilar examples/samples/V-102.json \
+    --anterior examples/samples/V-101.json --out out/compilar   # dos revisiones: G08–G11, IFC de cambios, delta y BCF
+```
+
+Sin base de datos ni red. Abre los `.ifc` con cualquier visor IFC y el informe `.ids.html` en el navegador. El resto
+de comandos sobre ficheros está en [`docs/ficheros.md`](docs/ficheros.md).
+
+## Instalación en tu infraestructura
+
+### Qué necesitas
+
+| | Para qué | Obligatorio |
+|---|---|---|
+| Un proyecto de **Supabase** | Base de datos, ficheros, usuarios y la Edge Function de subida | Sí |
+| Un sitio para el **worker** (Docker) | Procesar los planos | Sí |
+| Un **hosting estático** | La web | Sí, para usar la web |
+| Un servidor **Python** o Vercel | La API de Datum | Solo con Datum |
+| Una clave de **Anthropic** o del **AI Gateway de Vercel** | Datum y las opciones con IA ([modelos](docs/modelos.md)) | No |
+
+En la máquina desde la que se instala: `git`, Python 3.12, Node 22, la [CLI de Supabase](https://supabase.com/docs/guides/local-development/cli/getting-started)
+y Docker.
+
+### 1. Entorno
+
+```bash
+git clone <url-del-repo> vellum && cd vellum
+make install            # crea .venv con todos los extras
+cp .env.example .env    # cada variable explica de dónde sale
+```
+
+### 2. Supabase
+
+Crea un proyecto en [supabase.com](https://supabase.com/dashboard) (elige la región donde deban vivir tus datos) y
+rellena en `.env`:
+
+| Variable | Dónde está en el panel de Supabase |
+|---|---|
+| `SUPABASE_URL` | Project Settings → Data API |
+| `SUPABASE_PUBLISHABLE_KEY` | Project Settings → API Keys (pública) |
+| `SUPABASE_SECRET_KEY` | Project Settings → API Keys (secreta: solo en servidor) |
+| `DATABASE_URL` | Botón «Connect» → Session pooler |
+
+Aplica el esquema y despliega la Edge Function:
+
+```bash
+supabase login
+supabase link --project-ref <ref-del-proyecto>
+make db-push                                    # tablas, RLS, buckets de Storage y la cola ops
+supabase functions deploy documents-upload      # la subida de planos desde la web
+.venv/bin/python -m vellum worker estado        # comprueba que llega a la base y que la cola existe
+```
+
+### 3. Usuarios
+
+1. En Authentication → URL Configuration, pon la URL de tu web como **Site URL** y añádela a **Redirect URLs**.
+2. Decide quién entra. Recomendado: desactiva el alta libre (Authentication → Sign In / Providers → *Allow new users
+   to sign up*) e invita a cada usuario desde Authentication → Users.
+3. Da el primer administrador (el usuario tiene que existir ya en Auth):
+
+   ```bash
+   .venv/bin/python -m vellum ingesta users --email ana@tuempresa.com --role ADMIN
+   ```
+
+Cada plano es privado de quien lo sube; se comparte con `python -m vellum ingesta access --plan … --share
+correo[:WRITE]` y los ADMIN lo ven todo ([acceso por plano](docs/fases/01-ingesta.md)).
+
+### 4. Worker
+
+```bash
+docker build -f infra/worker.Dockerfile -t vellum-worker .
+docker run --rm --env-file .env vellum-worker worker estado
+docker run -d --restart unless-stopped --env-file .env --name vellum-worker vellum-worker
+```
+
+Necesita `DATABASE_URL`, `SUPABASE_URL` y `SUPABASE_SECRET_KEY`; no abre puertos ni usa claves de modelos. Usa el
+pooler en modo sesión (o la conexión directa) para que reciba los avisos al instante. Variables, escalado y
+plataformas: [`infra/`](infra/README.md).
+
+### 5. Web
+
+```bash
+cd apps/web
+cp .env.example .env.local     # VITE_SUPABASE_URL y VITE_SUPABASE_PUBLISHABLE_KEY (y VITE_DATUM_API_URL con Datum)
+npm ci && npm run build        # sitio estático en dist/
+```
+
+Sube `dist/` a tu hosting y redirige las rutas desconocidas a `index.html`. En Vercel basta con un proyecto con raíz
+`apps/web` y esas variables: `vercel.json` ya lo configura todo ([`apps/web`](apps/web/README.md)).
+
+### 6. Datum (opcional)
+
+La API corre en cualquier servidor Python detrás de HTTPS:
+
+```bash
+pip install -e '.[almacen,datum]'
+python -m vellum datum servir --host 0.0.0.0 --puerto 8000
+```
+
+o en Vercel con `apps/datum-api/desplegar.sh`. Variables: `DATABASE_URL`, `SUPABASE_URL`,
+`SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, tu clave de modelos (`ANTHROPIC_API_KEY` o `VERCEL_AI_GATEWAY`),
+`VELLUM_DATUM_MODELO=sonnet` y `VELLUM_DATUM_ORIGENES` con la URL de tu web. Después:
+
+```bash
+python -m vellum datum publicar     # carga las herramientas y guías de Datum en tu base (tabla datum_tools)
+```
+
+y pon `VITE_DATUM_API_URL` en la web y vuelve a compilarla. Detalle: [Datum](docs/fases/06-revision.md).
+
+### 7. Primeros planos
+
+Desde la web (**Subir plano**) o en lote:
+
+```bash
+.venv/bin/python -m vellum ingesta upload /ruta/a/los/planos --prefix proyecto-x   # al bucket documents
+.venv/bin/python -m vellum ingesta register --prefix proyecto-x --owner ana@tuempresa.com
+```
+
+El worker recoge cada documento registrado y lo lleva hasta el IFC. Para seguirlo: `python -m vellum worker estado`
+y `python -m vellum ifc status`, o la propia web.
+
+### Lista de comprobación para producción
+
+- La clave secreta de Supabase solo en el worker, la API de Datum y tu `.env`; nunca en la web ni en git.
+- Alta libre de usuarios desactivada, o con dominio y confirmación por correo.
+- Copias de seguridad del proyecto de Supabase activadas (PITR en los planes de pago).
+- Con Datum: presupuesto o límite de gasto en la cuenta del proveedor de modelos.
+- Plan de Supabase acorde al volumen: el plan gratuito limita cada fichero a 50 MB (`VELLUM_STORAGE_MAX_MB`) y pausa
+  los proyectos inactivos.
+
+## Modelos recomendados
+
+Del PDF al IFC no hay modelos. Donde son opcionales, recomendamos:
+
+| Agente | Modelo |
+|---|---|
+| Tablas con visión (fase 01) | Haiku, con Sonnet de reserva automática |
+| Clasificación con LLM (fase 01) | Sonnet |
+| Juez de casos dudosos (fase 03) | Opus |
+| Datum, consultas | Sonnet por defecto; Haiku para búsquedas puntuales |
+| Datum, modificaciones y comparativas | Opus |
+
+En las pruebas del proyecto solo se ha usado Haiku; las recomendaciones de Sonnet y Opus son las de diseño para
+producción. Proveedores, variables y control de coste: [`docs/modelos.md`](docs/modelos.md).
+
+## Calidad
+
+- Más de 800 tests de Python (con un Postgres desechable para los que tocan la base), tests de las Edge Functions en
+  Deno y pgTAP sobre las políticas de seguridad.
+- CI en GitHub Actions en cada pull request ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)): lint, tests,
+  build de la web, Edge Functions, pgTAP e imagen del worker. No usa secretos ni llama a modelos.
+- En local, `make ci` hace lo mismo sin Docker y `make test-db` pasa los pgTAP.
+
+## Estado
+
+Probado de punta a punta con los **recipientes** (vessels) de los planos reales del reto: del PDF al IFC publicado.
+Los equipos mecánicos (bombas, compresores) todavía no están soportados. Lo que viene después está en la
+[hoja de ruta](docs/hoja-de-ruta.md).
 
 ## Estructura
 
@@ -57,90 +233,30 @@ El mapa de la base (qué fase lee y escribe cada tabla) está en [`docs/base-de-
 src/vellum/
   core/                   contrato JSON (capas A y B), almacén (Supabase o local), IA, normas y orquestador
   fase01_ingesta/ … fase06_revision/
-supabase/
-  migrations/             el esquema: tablas, seguridad, Datum, web, integraciones y la cola ops
-  functions/              Edge Functions (Deno)
-  tests/                  pgTAP
-apps/web/                 dashboard
+supabase/                 migraciones, Edge Functions y pgTAP
+apps/web/                 la web
 apps/datum-api/           entrada de Vercel para la API de Datum
+infra/                    imagen Docker del worker
 tests/                    pytest, una carpeta por fase
 contracts/                JSON Schema y ejemplos del contrato entre fases
-examples/samples/         muestras sintéticas para probar sin datos
-bench/                    banco de medición
-infra/                    imagen Docker del worker
-docs/                     una página por fase, el orquestador, la CLI de ficheros y el mapa de la base
-scripts/                  utilidades (genera docs/base-de-datos.html)
+examples/samples/         muestras sintéticas
+bench/                    banco de medición: backtest de la inferencia y planos sintéticos con su verdad
+docs/                     fases, orquestador, modelos, CLI de ficheros, mapa de la base y hoja de ruta
 ```
-
-## Probarlo
-
-### Solo con Python, sin base de datos
-
-```bash
-make install                                                    # .venv con todos los extras (Python 3.12)
-.venv/bin/python -m vellum ficheros samples --out out/samples   # 6 equipos sintéticos → IFC, informe IDS y validación
-.venv/bin/python -m vellum ficheros compilar examples/samples/V-102.json \
-    --anterior examples/samples/V-101.json --out out/compilar   # dos revisiones: G08–G11, IFC de cambios, delta y BCF
-```
-
-Tarda unos segundos y no necesita red. Los `.ifc` se abren con cualquier visor IFC. El resto de comandos sobre ficheros
-está en [`docs/ficheros.md`](docs/ficheros.md).
-
-### Con Supabase
-
-```bash
-cp .env.example .env              # cada variable dice de dónde sale
-supabase start                    # Supabase local con las migraciones (o `make db-push` contra un proyecto)
-.venv/bin/python -m vellum --help # un grupo por fase, más ifc, worker, datum y ficheros
-```
-
-El camino completo (subir los planos, registrarlos, dar el primer ADMIN con `ingesta users` y dejar el worker en
-marcha; el OCR de los escaneados necesita Tesseract instalado en el sistema) está en [`docs/fases/01-ingesta.md`](docs/fases/01-ingesta.md) y [`docs/orquestador.md`](docs/orquestador.md).
-La web se levanta con `npm run dev` en `apps/web` ([`apps/web/README.md`](apps/web/README.md)).
-
-Los planos, las hojas de datos y los secretos no entran nunca en git: los datos reales viven fuera del repo
-(`data/` o `$VELLUM_DATOS`) y los tests que los necesitan se saltan si no están.
-
-## Desplegarlo en tu propia infraestructura
-
-Nada del repo apunta a un proyecto concreto: todo sale de tu `.env` y de las variables de cada despliegue.
-
-1. **Supabase**: crea un proyecto, rellena `.env` desde `.env.example` y aplica el esquema y la Edge Function:
-   `supabase link --project-ref <ref>`, `make db-push` y `supabase functions deploy documents-upload`. En
-   Authentication, decide si se permite crear cuentas o las das tú; el primer ADMIN se da con
-   `python -m vellum ingesta users --email … --role ADMIN`.
-2. **Planos**: `python -m vellum ingesta upload <carpeta>` los sube y `python -m vellum ingesta run` los registra,
-   preprocesa y clasifica; o se suben desde la web y los procesa el worker ([`docs/fases/01-ingesta.md`](docs/fases/01-ingesta.md)).
-3. **Worker**: la imagen de [`infra/`](infra/README.md) en cualquier sitio que mantenga un contenedor encendido, con
-   `DATABASE_URL`, `SUPABASE_URL` y `SUPABASE_SECRET_KEY`. No necesita claves de modelos.
-4. **Web**: un proyecto de Vercel con raíz `apps/web` y `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY`
-   ([`apps/web/README.md`](apps/web/README.md)).
-5. **Datum** (opcional, es lo único que gasta en modelos): `apps/datum-api/desplegar.sh` con tu `VERCEL_TOKEN`, las
-   variables de tu Supabase, tu clave de modelos y `VELLUM_DATUM_ORIGENES` con la URL de tu web; después
-   `python -m vellum datum publicar` y `VITE_DATUM_API_URL` en la web ([`docs/fases/06-revision.md`](docs/fases/06-revision.md#datum-datum)).
-
-## Comprobaciones
-
-`make ci` hace en local lo mismo que el CI sin Docker: lint, tests de Python, Edge Functions (Deno) y build de la
-web. `make test-db` pasa los pgTAP de `supabase/tests` (antes, `supabase db start`). En GitHub lo corre
-[`.github/workflows/ci.yml`](.github/workflows/ci.yml) en cada pull request y en `main`, con un Postgres desechable
-para los tests que lo necesitan; no usa secretos ni llama a modelos.
-
-## Estado
-
-| | |
-|---|---|
-| Probado de punta a punta | Recipientes (vessels) del reto, del PDF al IFC publicado, sobre Supabase |
-| Worker | La imagen está lista ([`infra/`](infra/README.md)); sin un worker en marcha, un plano subido desde la web se queda en `UPLOADED` |
-| Fuera de alcance por ahora | Equipos mecánicos (bombas, compresores): se paran en la fase 02 y la fase 03 todavía no tiene un camino para máquinas |
-| Diseñado, sin código | Las Edge Functions de integraciones (`review-apply`, `events-dispatch`, `crm-webhook`, `email-inbound`, `api-v1`) y el scoreboard del jurado |
 
 ## Documentación
 
 | | |
 |---|---|
-| [`docs/`](docs/README.md) | Índice: una página por fase, el orquestador, la CLI de ficheros y el mapa de la base |
-| [`supabase/functions/`](supabase/functions/README.md) | Edge Functions |
+| [`docs/`](docs/README.md) | Una página por fase, el orquestador, los modelos, la CLI de ficheros, el mapa de la base y la hoja de ruta |
 | [`infra/`](infra/README.md) | El worker en Docker |
+| [`apps/web/`](apps/web/README.md) | La web |
+| [`supabase/functions/`](supabase/functions/README.md) | Edge Functions |
 | [`contracts/`](contracts/README.md) | El contrato JSON entre fases |
 | [`.env.example`](.env.example) | Todas las variables, con de dónde sale cada una |
+
+## Origen
+
+Vellum nace de **GA2MODEL**, el proyecto del reto TC03 de IndesIAHack 2026, y lo rehace sobre Supabase para que
+cualquier empresa pueda instalarlo en su propia infraestructura. En el código, «viene de hack-tc03» indica de qué
+parte del repo del hackathon sale cada pieza.

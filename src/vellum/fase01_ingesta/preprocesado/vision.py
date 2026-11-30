@@ -5,8 +5,7 @@ cifras que tocan un borde se pierden. Aquí cada tabla con rejilla de líneas se
 visión la transcribe celda a celda. La estructura no se le deja al modelo: las líneas del plano dicen cuántas filas
 hay y cuántas celdas tiene cada una, se le dan, y la respuesta solo se acepta si cuadra con ellas.
 
-- Modelo: Haiku (lee igual que Sonnet a 300 ppp y cuesta unas 15 veces menos; ver
-  docs/fase01/comparacion_haiku_sonnet_tablas.md). Si su respuesta no cuadra con la rejilla, o la tabla es tan
+- Modelo: Haiku (lee igual que Sonnet a 300 ppp y cuesta unas 15 veces menos; ver docs/modelos.md). Si su respuesta no cuadra con la rejilla, o la tabla es tan
   ancha que no cabe a buena resolución, se pasa a Sonnet. Si tampoco cuadra, la tabla se queda con el OCR.
 - El modelo no da posiciones: cada texto se coloca en la caja de su celda, que sale de las líneas del plano.
 - «UNKNOWN» (el modelo no lo lee con seguridad) deja la celda sin valor: nunca se guarda como texto.

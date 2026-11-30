@@ -11,5 +11,3 @@ Contrato JSON entre fases y sus ejemplos.
 Los JSON Schema que salen del código (EquipmentModel, informe de faults, informe de inferencia, delta) están en
 `contracts/esquemas/`. Se generan con `python -m vellum ficheros schemas` y no se editan a mano: un test comprueba que
 están al día.
-
-Viene de hack-tc03: `contracts/`.

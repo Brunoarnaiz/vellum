@@ -22,13 +22,13 @@ IDS_PATH = Path(__file__).with_name("ga2model.ids")
 # IDS
 # --------------------------------------------------------------------------
 def build_ids() -> Any:
-    """Especificación IDS de lo que GA2MODEL promete en cada IFC."""
+    """Especificación IDS de lo que Vellum promete en cada IFC."""
     from ifctester import ids
 
-    spec_ids = ids.Ids(title="GA2MODEL — requisitos de información del IFC de equipos",
-                       author="ga2model@indesia.org", version="1.0", date="2026-11-25",
+    spec_ids = ids.Ids(title="Vellum — requisitos de información del IFC de equipos",
+                       version="1.0", date="2026-11-25",
                        purpose="Comprobar que el IFC generado lleva identidad, trazabilidad y puertos",
-                       description="IndesIAHack 2026, reto TC03 (Técnicas Reunidas)")
+                       description="Vellum: planos GA en PDF → IFC4 trazable")
 
     def spec(name, entity, reqs, predefined=None, min_occurs=0, desc=None):
         s = ids.Specification(name=name, minOccurs=min_occurs, ifcVersion=["IFC4", "IFC4X3_ADD2"], description=desc)
