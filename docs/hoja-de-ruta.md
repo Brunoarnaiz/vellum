@@ -8,10 +8,23 @@ Lo que Vellum todavía no hace, en un solo sitio. El resto de la documentación 
 |---|---|
 | **Equipos mecánicos** | Bombas y compresores: leer sus tablas de conexiones (terminal points con coordenadas), una rama de inferencia propia para máquinas (hoy solo hay recipientes) y su plantilla en el motor IFC. Hoy se detienen en la extracción |
 | **Contestar las preguntas** | Responder desde la web, con un clic, las preguntas que deja la inferencia: cada respuesta como versión nueva en `modified_extractions` y, si vale para todo el proyecto, como regla propuesta. Hoy el ingeniero fija esos valores desde el chat de Datum |
-| **Reglas de proyecto en el worker** | El worker resuelve sin proyecto; las reglas `APPROVED` de `inference_rules` se aplican con `python -m vellum inferencia run --proyecto` |
 | **Gates de calidad de datos** | Requisitos de ingeniería por perfil de equipo, versionados, que bloqueen o avisen antes del IFC |
 | **Compartir desde la web** | Que el dueño de un plano cambie su visibilidad y lo comparta desde la interfaz (hoy, `python -m vellum ingesta access`) |
 | **Banco de medición** | El scoreboard que mide lo mismo que el jurado del reto sobre los planos sintéticos y un banco sintético de revisiones para el delta |
+
+## Configuración por empresa sin tocar código
+
+Hoy estas convenciones están en el código ([detalle](configuracion-empresa.md)); deberían ir a configuración:
+
+| | |
+|---|---|
+| **Nombres de fichero y TAG** | Prefijos (`GAD_`, `HDM_`, `VESOR_`, `ESTRUCTURA_`), patrón de revisión y forma del TAG, hoy en `fase01_ingesta/nombres.py` y duplicados en la Edge Function |
+| **Letra de tipología** | Qué clase de equipo indica cada letra del TAG |
+| **Clases de equipo** | Añadir una clase pide tocar el vocabulario de clasificación, el contrato y la geometría, no solo `processing_profiles` |
+| **Idiomas** | Cabeceras de tablas con rejilla, palabras de las reglas de clasificación, detección de idioma y los idiomas del OCR (hoy inglés y español) |
+| **Normas** | Bridas EN 1092-1 y materiales propios (hoy solo ASME B16.5) |
+| **Reglas de empresa y cliente** | Aplicar las capas `company` y `client` de `inference_rules` (hoy solo las de proyecto) y que el worker resuelva con el proyecto de cada equipo |
+| **Priors en la tubería** | Pasar los priors de `infer-fit` al worker sin reconstruir la imagen |
 
 ## Integraciones
 

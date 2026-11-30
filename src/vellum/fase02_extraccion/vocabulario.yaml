@@ -1,7 +1,7 @@
 # Vocabulario del extractor determinista. Un plano nuevo (otro idioma, otra plantilla) se cubre AÑADIENDO términos
 # aquí, no escribiendo código. Cada entrada es una lista de expresiones regulares (sin distinguir mayúsculas).
-# Cambiar este fichero = subir `version`: entra en extractor_version y en el input_fingerprint de las órdenes, así
-# que los planos se reprocesan solos.
+# Cambiar este fichero = subir `version`: entra en extractor_version y en el input_fingerprint de las órdenes. Para
+# volver a extraer lo ya extraído con la versión anterior: python -m vellum extraccion run --all.
 version: vocab-5
 
 # Cabeceras de tablas de boquillas (tablas sin líneas): una palabra de la cabecera → papel de la columna.
