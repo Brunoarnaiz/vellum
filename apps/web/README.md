@@ -35,7 +35,8 @@ clave `Publishable` que imprime `supabase status`. Las subidas necesitan además
 
 ## En Vercel
 
-Desplegada en **https://vellum-five-orcin.vercel.app** (proyecto `vellum` del equipo `brunoarnaizs-projects`).
+Cada instalación la despliega en su propia cuenta (la guía completa está en el [README de la raíz](../../README.md#instalarlo-en-tu-empresa)).
+Es un sitio estático: vale también cualquier otro alojamiento que sirva `dist/` y reescriba las rutas a `index.html`.
 
 - Variables del proyecto (Production, Preview y Development): `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY`;
   y la URL de la API de Datum en `VITE_DATUM_API_URL`. Son públicas: Vite las mete en el JavaScript.
@@ -48,7 +49,7 @@ lista `.vercelignore`, y Vercel instala y compila):
 
 ```bash
 cd apps/web
-vercel link --project vellum --scope brunoarnaizs-projects   # una vez: deja .vercel/ (no va a git)
+vercel link --project <tu-proyecto> [--scope <tu-equipo>]    # una vez: deja .vercel/ (no va a git)
 vercel deploy --prod                                         # con VERCEL_TOKEN del .env: añade --token "$VERCEL_TOKEN"
 ```
 
@@ -57,7 +58,7 @@ Para desplegar solo al hacer push hay que conectar el repo (Project Settings →
 
 ## Lo que no está (todavía)
 
-- **Datum** necesita su API desplegada (`apps/datum-api`, en https://vellum-datum.vercel.app; ver
+- **Datum** necesita su API desplegada (`apps/datum-api` o `python -m vellum datum servir`; ver
   `docs/fases/06-revision.md`) y su URL en `VITE_DATUM_API_URL`; sin ella, el chat se abre y avisa. Rutas `/api/chat*` con `Authorization: Bearer <JWT de
   Supabase>`; los PDF adjuntos suben directo a Storage con la URL firmada que da la API.
 - **Colas y orquestador**: un documento subido queda `UPLOADED` hasta que la fase 01 lo procesa

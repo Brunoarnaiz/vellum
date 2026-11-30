@@ -130,12 +130,12 @@ cada 15 s sin eventos, un `: latido`. Si la web corta el stream (Esc), el turno 
 - **El «Aplicar» del chat** va por la API de Datum (recalcula el plan y lo valida con el contrato en Python);
   `review-apply` queda para las respuestas a preguntas de la pantalla de revisión.
 
-Despliegue: proyecto de Vercel `vellum-datum`, en **https://vellum-datum.vercel.app** (Python, región `dub1`, al
-lado de Supabase en eu-west-1), con
+Despliegue: un proyecto de Vercel de tu cuenta (Python; la región de `apps/datum-api/vercel.json`, `dub1`, conviene
+cambiarla por la más cercana a tu proyecto de Supabase), con
 `apps/datum-api/desplegar.sh`, que monta solo `core` y `fase06_revision/{api,datum}` (sin ifcopenshell ni numpy).
 Variables del proyecto: `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `SUPABASE_PUBLISHABLE_KEY`,
-`VERCEL_AI_GATEWAY`, `VELLUM_DATUM_MODELO` y `VELLUM_CACHE_DIR=/tmp/vellum`; en la web, `VITE_DATUM_API_URL` con su
-URL. Orígenes permitidos (CORS): localhost:5173 y la web de producción; más con `VELLUM_DATUM_ORIGENES`.
+`VERCEL_AI_GATEWAY` (o `ANTHROPIC_API_KEY`), `VELLUM_DATUM_MODELO`, `VELLUM_DATUM_ORIGENES` y `VELLUM_CACHE_DIR=/tmp/vellum`; en la web, `VITE_DATUM_API_URL` con su
+URL. Orígenes permitidos (CORS): localhost:5173 y los de `VELLUM_DATUM_ORIGENES` (ahí va la URL de tu web).
 
 El razonamiento que se ve es el **resumen** que da la API (`display: "summarized"`), y la API lo escribe en inglés
 aunque el prompt pida español (comprobado con Haiku: la instrucción no lo cambia).

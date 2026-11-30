@@ -2,11 +2,10 @@
 
 | Documento | Qué cuenta |
 |---|---|
-| `arquitectura.md` | Cómo encajan Supabase, el worker Python y la web |
-| [`base-de-datos.html`](base-de-datos.html) | El flujo: qué agente lee y escribe cada tabla, y las tablas que usa el ingeniero. Se genera desde la base con `python scripts/esquema_html.py`; no se edita a mano |
-| `integraciones.md` | Integración con CRM y correo |
-| `fases/` | Una página por fase, de la 01 a la 06 |
+| [`fases/`](fases) | Una página por fase, de la [01](fases/01-ingesta.md) a la [06](fases/06-revision.md): qué entra, qué sale, dónde lo deja y cómo se ejecuta |
+| [`orquestador.md`](orquestador.md) | Cómo se encadenan las fases: el tramo IFC (JSON definitivo → `ifc_models`) y el worker con la cola `ops.jobs` |
 | [`ficheros.md`](ficheros.md) | La CLI sobre ficheros, sin almacén: muestras, IFC, la tubería entera, G08–G11, faults, esquemas e inferencia |
-| [`orquestador.md`](orquestador.md) | Cómo se encadenan las fases: el tramo IFC (JSON definitivo → `ifc_models`) y lo que falta |
-| `decisiones/` | Decisiones de diseño, una por archivo |
-| `historia/` | El enunciado del reto TC03 y el contexto del hackathon |
+| [`base-de-datos.html`](base-de-datos.html) | El flujo: qué fase lee y escribe cada tabla, y las tablas que usa el ingeniero. Se genera desde la base con `python scripts/esquema_html.py`; no se edita a mano |
+
+La instalación en un proyecto propio de Supabase está en el [README de la raíz](../README.md#instalarlo-en-tu-empresa);
+el worker, en [`infra/`](../infra/README.md); la web, en [`apps/web`](../apps/web/README.md).

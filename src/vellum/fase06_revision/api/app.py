@@ -48,7 +48,8 @@ from .auth import AuthNoDisponible, NoAutorizado, Usuario, Verificador
 log = logging.getLogger("vellum.datum.api")
 
 LATIDO_S = 15
-ORIGENES = ("http://localhost:5173", "http://127.0.0.1:5173", "https://vellum-five-orcin.vercel.app")
+# La web en local (npm run dev). La de producción de cada instalación va en VELLUM_DATUM_ORIGENES.
+ORIGENES = ("http://localhost:5173", "http://127.0.0.1:5173")
 
 
 class ChatIn(BaseModel):
