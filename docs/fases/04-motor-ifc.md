@@ -1,35 +1,90 @@
 # Fase 04 · Motor IFC
 
-JSON definitivo → IFC4 en borrador por un lado y `extracted_fields` por otro.
+JSON definitivo → IFC4 en borrador, con su informe de faults, el mapa de componentes y `extracted_fields`.
 
-Código: `src/vellum/fase04_motor_ifc/`. Viene de `ga2model/geometry/`, `ga2model/ifc/` (escritor, GUID, carga y
-compilación de `tables.py`), `ga2model/faults.py` (`detect_faults`), la comprobación de `ga2model/ifc_jobs.py` y
-`rag/indice.py` de hack-tc03.
+Código: `src/vellum/fase04_motor_ifc/`. Determinista, sin IA: la misma entrada, con la misma versión del motor y la
+misma fecha de compilación, da el mismo IFC byte a byte.
 
 ## Qué entra y qué sale
 
 | | |
 |---|---|
-| Entra | Una versión del JSON definitivo: `validated_extractions` (VALIDATED) o `modified_extractions` (MODIFIED), con su `json_sha256`. Las etiquetas del equipo (`equipment`) y la plantilla de su perfil (`processing_profiles`) |
-| Sale | El IFC en el bucket `ifc` (`<json_id>/<artifact_id>/model.ifc`), su fila en `ifc_artifacts` en **DRAFT** y sin G08/G09, el mapa en `ifc_component_map` y los informes en `reports` (`equipment.json`, `faults.json`, `ifc_component_map.json`, `piping_ports.json`) |
-| Con revisión anterior | El delta (fase 06) escrito en el IFC (pset `GA2M_RevisionDiff`) y el IFC de cambios `model_diff.ifc` junto al IFC (añadido verde, modificado ámbar, eliminado y posición anterior en rojo fantasma) |
-| Además | `extracted_fields` de las versiones que no tienen fila (las MODIFIED o un relleno; la VALIDATED la escribe la fase 03) |
+| Entra | Una versión del JSON definitivo: `validated_extractions` (VALIDATED, la de la inferencia) o `modified_extractions` (MODIFIED, cada versión que guarda un ingeniero), con su `json_sha256`. Las etiquetas del equipo (`equipment`) y la plantilla IFC de su perfil (`processing_profiles`) |
+| Sale | El IFC en el bucket `ifc` (`<json_id>/<artifact_id>/model.ifc`), su fila en `ifc_artifacts` en **DRAFT** y sin G08/G09 (`schema_valid` e `ids_valid` nulos), el mapa en `ifc_component_map` y los informes en el bucket `reports`, en la misma carpeta: `equipment.json`, `faults.json`, `ifc_component_map.json` y `piping_ports.json` |
+| Con revisión anterior | El delta con la revisión anterior (calculado por la [fase 06](06-revision.md)) escrito en el IFC (pset `GA2M_RevisionDiff`) y el IFC de cambios `model_diff.ifc` junto al IFC: añadido en verde, modificado en ámbar, eliminado y posición anterior en rojo fantasma |
+| Además | `extracted_fields` de las versiones que aún no tienen fila (las MODIFIED; la VALIDATED la escribe la [fase 03](03-inferencia.md)) |
+
+El IFC queda en DRAFT: los controles de la [fase 05](05-validacion-ifc.md) lo validan y deciden su estado.
+
+## Cómo funciona
+
+- **Lectura comprobada.** Se pide una versión por su tabla, su id y su hash. Se comprueba el hash guardado y, en la
+  capa B, el recalculado sobre el JSON. Si algo no cuadra, no se compila: `NOT_FOUND`, `HASH_MISMATCH` o
+  `INVALID_JSON`.
+- **Enriquecimiento sin pisar.** Clase, soporte, norma y plantilla se completan desde `equipment` y
+  `processing_profiles` solo donde el JSON no trae valor.
+- **Geometría paramétrica.** Familias por tipo de equipo; las boquillas llevan cuello, cubo y brida ASME. Todo valor
+  por defecto que pone una familia queda registrado como supuesto (`Assumption`) y sale como fault.
+- **IFC trazable.** IFC4 (o IFC4X3 con `--schema`), en mm, jerarquía Proyecto → Sitio → equipo → piezas, psets
+  `GA2M_*`, un puerto por boquilla en la cara de brida, materiales y traza por pieza (`GA2M_Traceability`). Cabecera
+  con generador, autor y proyecto «Vellum».
+- **GUID deterministas.** El GlobalId de cada elemento depende solo del TAG y de la clave estable de la pieza
+  (`NOZZLE:N3`, `SHELL`…): N3 tiene el mismo GlobalId en todas las revisiones y el diff IFC↔IFC empareja por GUID. Las
+  relaciones y psets derivan el suyo de los elementos que relacionan. Están en `vellum.core.contrato.guids`, que
+  comparten el escritor, G08 y el delta.
+- **Artefacto determinista.** `artifact_id` es un hash de la versión del JSON, su contenido, el esquema IFC, la versión
+  del motor y, si hay revisión anterior, el contenido de esta. Recompilar con un motor nuevo da otro artefacto.
+- **Versión del motor.** `engine_version` = `vellum.__version__` + huella de todo el código que cambia el IFC o su
+  validación (`core/contrato`, `core/normas`, validadores y reglas de la fase 03, fases 04 y 05, delta de la fase 06 y
+  el tramo IFC del orquestador). Cualquier cambio en ese código da otra versión y el tramo IFC recompila.
+
+### Familias de geometría
+
+| Módulo | Equipos |
+|---|---|
+| `verticales` | Recipiente vertical, columna y tanque (faldón, patas, fondo plano) |
+| `horizontales` | Recipiente horizontal e intercambiador (silletas) |
+| `maquinas` | Bomba y compresor, y una caja genérica de reserva |
+| `boquillas` | Cuello + cubo + brida, con tamaño y clase resueltos |
+
+Los perfiles de fondos están en `vellum.core.normas.fondos`, porque también los usan la inferencia y la física.
+
+### Faults
+
+`detect_faults` genera el informe de faults que se marca en el IFC y decide si el IFC puede quedar validado:
+
+| Tipo | De dónde sale |
+|---|---|
+| `falta` | Campos obligatorios vacíos |
+| `incorrecto` | Validadores físicos y normativos de la fase 03; geometría que no se puede construir |
+| `contradictorio` | Lecturas que discrepan entre documentos |
+| `inferido` | Valores de la capa de inferencia o de la familia paramétrica, nunca leídos. La severidad depende del grado |
+| `ilegible` | Confianza baja o sin cita |
+
+Una medida que da la forma del IFC (diámetro, TL-TL) inferida por estadística (grado D) o puesta por defecto es un
+fault **bloqueante**: el IFC no se publica y la pregunta va al ingeniero. La herencia de lo leído en la otra revisión
+no bloquea. Mejor preguntar que publicar una forma inventada.
+
+Los validadores y las reglas de la fase 03 no se importan aquí: quien encadena las fases los ejecuta y pasa sus
+resultados.
 
 ## Módulos
 
 | Módulo | Qué hace |
 |---|---|
-| `entrada` | Carga la capa B (con `core.contrato.capas.compat`) o un `EquipmentModel` 1.x, comprueba el hash de la versión (`HASH_MISMATCH`, `NOT_FOUND`, `INVALID_JSON`) y completa clase, soporte, norma y plantilla sin pisar el JSON |
-| `geometria` | Familias paramétricas: vertical/columna/tanque, horizontal/intercambiador, máquinas y caja genérica; boquillas con bridas ASME. Todo valor por defecto queda como `Assumption` |
-| `ifc` | Escritor IFC4/IFC4X3 con psets `GA2M_*`, puertos en la cara de brida, materiales y traza por pieza |
-| `faults` | `detect_faults`: lo del propio JSON y la geometría. Los validadores y reglas de la fase 03 llegan ya ejecutados (`validacion=`, `comprobaciones=`) |
-| `compilacion` | `compilar` (sin almacén), `guardar_compilacion`, `compilar_version` (lee, compila y guarda; con `revision_anterior` y `diferenciar` mete el delta) y `engine_version` (versión + huella de todo lo que cambia el IFC: `core/contrato`, `core/normas`, validadores y reglas de la fase 03, fases 04 y 05, delta de la fase 06 y el tramo IFC del orquestador) |
+| `entrada` | Carga la capa B o un `EquipmentModel`, comprueba el hash de la versión y la enriquece con el maestro y el perfil |
+| `geometria` | Familias paramétricas y `build_assembly` (el `Assembly` esperado, que también usa G10) |
+| `ifc` | Escritor IFC4/IFC4X3, psets, materiales, traza y exportación del mapa de componentes y los puertos para piping |
+| `faults` | `detect_faults` |
+| `compilacion` | `compilar` (sin almacén), `guardar_compilacion`, `compilar_version` (lee, compila y guarda) y `engine_version` |
 | `cambios` | `escribir_ifc_cambios` (`model_diff.ifc`, con los faults ya validados por la fase 05) e `ifc_revision_anterior` (el IFC del artefacto anterior o uno escrito desde su modelo, para el IFC↔IFC de la fase 06) |
-| `campos` | `rellenar`: las filas de `extracted_fields` que faltan, con `core.contrato.capas.desglose.extracted_fields_row` |
-
-Los GlobalId deterministas están en `vellum.core.contrato.guids`: los usan el escritor, G08 y el delta (fase 06).
+| `campos` | `rellenar`: las filas de `extracted_fields` que faltan, idempotente (nunca toca las que ya están) |
 
 ## Cómo se encadena
+
+Ninguna fase importa de otra. El tramo IFC del [orquestador](../orquestador.md) (`vellum.core.orquestador.ifc`) pasa
+los validadores de la fase 03 y el delta de la fase 06, entrega la `Compilacion` a la fase 05 y escribe el IFC de
+cambios cuando la fase 05 ya validó:
 
 ```python
 from vellum.fase04_motor_ifc.compilacion import compilar_version
@@ -41,23 +96,32 @@ comp = compilar_version(db, "VALIDATED", validated_extraction_id,
 # comp.model, comp.assembly y comp.fault_report → controles de la fase 05
 ```
 
-Ninguna fase importa de otra: el tramo IFC del orquestador (`vellum.core.orquestador.ifc`, ver
-[`../orquestador.md`](../orquestador.md)) pasa los validadores de la fase 03 y el delta de la fase 06, entrega la
-`Compilacion` a la fase 05 y escribe el IFC de cambios cuando la fase 05 ya validó.
+El worker ejecuta el tramo IFC al llegar cada versión nueva del JSON, con reservas y reintentos en `ops.jobs`.
 
-## Diferencias con hack-tc03
+## Comandos
 
-- El IFC es el mismo byte a byte con el mismo informe de faults; solo cambia la cabecera (generador, autor y proyecto
-  «Vellum»). Los psets `GA2M_*` y el espacio de nombres de los GUID se mantienen.
-- La compilación ya no ejecuta los controles: deja el artefacto en DRAFT y la fase 05 lo valida.
-- El delta con la revisión anterior (diff, resumen, BCF) es de la fase 06; `compilar_version` lo recibe por
-  `diferenciar` y lo escribe en el IFC como antes. El IFC de cambios sigue saliendo de aquí (`cambios`), igual byte a
-  byte que el original.
-- No se migran `silver_to_equipment` (tablas Silver por atributo que vellum no tiene) ni la conversión de reserva de
-  la capa B (sin `compat`), que nunca se usa.
+La fase no tiene grupo propio: se ejecuta con el tramo IFC, que encadena las fases 04 a 06.
 
-## Pendiente
+| Comando | Qué hace |
+|---|---|
+| `python -m vellum ifc version [--label L]` | Versión del motor |
+| `python -m vellum ifc ordenes [--tag T] [--all]` | Qué versiones del JSON se compilarían |
+| `python -m vellum ifc run [--tag T] [--json-id ID] [--limit N] [--all] [--label L] [--schema IFC4\|IFC4X3] [--sin-campos] [--sin-publicar] [--json]` | Rellena `extracted_fields`, compila, valida, compara y publica. `--sin-campos` no rellena `extracted_fields` |
+| `python -m vellum ifc status [--tag T]` | Estado del tramo IFC |
 
-Nada de la cola: las órdenes del motor y la revisión anterior están en el orquestador, y el worker las lleva por
-`ops.jobs` (etapa IFC: reservas, reintentos, DEAD_LETTER y disparo al escribir una versión nueva; ver
-[`../orquestador.md`](../orquestador.md#worker)).
+`--label` añade una etiqueta a la versión del motor y fuerza recompilar sin cambiar código. Opción común, antes del
+subcomando: `--almacen supabase | local | local:<carpeta>`.
+
+Sobre ficheros, sin almacén: `python -m vellum ficheros ifc`, `ifc-contrato`, `compilar` y `faults` (ver
+[`../ficheros.md`](../ficheros.md)).
+
+## Configuración
+
+No lee variables de entorno propias. El almacén se elige con `--almacen` o `VELLUM_ALMACEN` (por defecto
+`supabase`); la conexión es común a todas las fases (ver el [README](../../README.md)).
+
+## Tests
+
+```bash
+.venv/bin/python -m pytest tests/fase04_motor_ifc
+```

@@ -1,10 +1,8 @@
 # bench
 
-Banco de medición: el scoreboard (mide lo mismo que medía el jurado), sus métricas y los scores de referencia
-con los que se compara cada cambio.
+Banco de medición: cómo se sabe que un cambio mejora Vellum y no lo empeora.
 
-Hoy está la línea base de la capa de inferencia, `inferencia_linea_base.json`: el backtest «ocultar y predecir» sobre
-las muestras. `python -m vellum ficheros infer-backtest --check` falla si empeora (también lo comprueban los tests);
-`--update` la reescribe cuando una mejora se da por buena. El scoreboard aún no está migrado.
-
-Viene de hack-tc03: `ga2model/compare/scoreboard.py`, `metrics.py`, `scores/` y `scripts/bench_judge.py`.
+| | Qué es |
+|---|---|
+| [`sinteticos/`](sinteticos/README.md) | Planos GA sintéticos en PDF vectorial con la densidad de los de una EPC, generados desde un modelo paramétrico junto con su **verdad** (el valor exacto de cada dato y su caja en la hoja), y un puntuador que mide el pipeline contra ella. Son obra original del proyecto: se pueden redistribuir |
+| `inferencia_linea_base.json` | Línea base del backtest «ocultar y predecir» de la capa de inferencia sobre las muestras. `python -m vellum ficheros infer-backtest --check` falla si empeora (también lo comprueban los tests); `--update` la reescribe cuando una mejora se da por buena |

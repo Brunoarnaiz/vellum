@@ -1,28 +1,24 @@
 # Edge Functions
 
-Deno/TypeScript. Hacen lo que necesita un secreto o una entrada desde fuera; el trabajo pesado (PDF, OCR, IFC) lo
-hace el worker Python (`src/vellum/core/orquestador`).
+Deno/TypeScript. Hacen lo que necesita la clave secreta y llega desde el navegador; el trabajo pesado (PDF, OCR, IFC)
+lo hace el worker Python (`src/vellum/core/orquestador/worker`).
 
 | Función | Qué hace |
 |---|---|
-| `documents-upload/` | «Subir revisión» y «subir plano» de la web: planifica, da la subida firmada a Storage, comprueba el SHA-256 y registra el documento (`registrar_subida`). **Hecha** |
-| `review-apply/` | «Aplicar» del ingeniero: guarda el cambio auditado y pide recompilar el IFC |
-| `events-dispatch/` | Lee la bandeja de salida de eventos y la reparte a CRM y correo |
-| `crm-webhook/` | Entradas desde el CRM de la empresa (proyectos, equipos) |
-| `email-inbound/` | Planos que llegan por correo → documento nuevo |
-| `api-v1/` | API para integradores, con clave por empresa |
-| `_shared/` | Cliente de Supabase, CORS, auth y errores (`supabase.ts`, `cors.ts`); ids y planos, port de fase01_ingesta (`ids.ts`, `planos.ts`); conectores de CRM y correo |
+| [`documents-upload/`](documents-upload/README.md) | «Subir revisión» y «Subir plano» de la web: planifica, da la subida firmada a Storage, comprueba el SHA-256 y registra el documento con su acceso (`registrar_subida`). El documento nuevo despierta al worker |
+| [`_shared/`](_shared/README.md) | Cliente de Supabase, CORS, autenticación y la planificación de subidas (port de la fase 01) |
 
-El correo sale siempre por API HTTP (Resend, Microsoft Graph, Gmail): las Edge Functions no pueden abrir SMTP.
+Supabase les da sola la URL y las claves del proyecto: no hay secretos que configurar.
 
-## Desarrollo
+## Desplegar y desarrollar
 
 ```bash
+supabase functions deploy documents-upload      # en tu proyecto enlazado (supabase link)
+
 cd supabase/functions
 deno task check                 # tipos
 deno task test                  # tests de _shared (planos_test.ts)
 supabase functions serve        # en local, con `supabase start` corriendo
-supabase functions deploy documents-upload
 ```
 
 La planificación de `documents-upload` es un port de `src/vellum/fase01_ingesta/revisiones.py` y `nombres.py`:

@@ -1,10 +1,9 @@
 <?xml version='1.0' encoding='utf-8'?>
 <ids xmlns="http://standards.buildingsmart.org/IDS" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://standards.buildingsmart.org/IDS http://standards.buildingsmart.org/IDS/1.0/ids.xsd">
     <info>
-        <title>GA2MODEL — requisitos de información del IFC de equipos</title>
+        <title>Vellum — requisitos de información del IFC de equipos</title>
         <version>1.0</version>
-        <description>IndesIAHack 2026, reto TC03 (Técnicas Reunidas)</description>
-        <author>ga2model@indesia.org</author>
+        <description>Vellum: planos GA en PDF → IFC4 trazable</description>
         <date>2026-11-25</date>
         <purpose>Comprobar que el IFC generado lleva identidad, trazabilidad y puertos</purpose>
     </info>
