@@ -67,7 +67,7 @@ def test_flange_face_is_nozzle_extreme(vessel):
 
 
 def test_straight_flange_inside_tangent_length(vessel):
-    """La pestaña recta no alarga el equipo: está dentro de la TL-TL (BF-C-0003: virola desde z = 80)."""
+    """La pestaña recta no alarga el equipo: está dentro de la TL-TL (KX-C-0003: virola desde z = 80)."""
     before_mesh = build_assembly(vessel).mesh().bounds
     before_cap = PH.capacity_m3(vessel)
     vessel.top_head.straight_flange = S.length(55)
@@ -79,7 +79,7 @@ def test_straight_flange_inside_tangent_length(vessel):
 
 def test_bottom_head_elbow_nozzle():
     """Boquilla de fondo inferior con salida radial bajo el fondo: bajante + cuello + cubo + brida B16.47 serie B."""
-    m = samples.vertical_vessel("BF-C-TEST")
+    m = samples.vertical_vessel("KX-C-TEST")
     m.conventions.elevation_datum = S.ElevationDatumField(value=S.ElevationDatum.BTL)
     m.nozzles.append(S.Nozzle(
         mark=S.text("B2"), size=S.nps(26), rating=S.integer(300), flange_type=S.text("WN RF Serie B"),

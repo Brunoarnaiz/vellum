@@ -195,7 +195,7 @@ export interface PlanPlanoOut { nuevo: Fila; parecidos: Fila[] }
 export async function planPlano(rows: Fila[], tagIn: string, docType: string, fileName: string, sha256: string, size: number,
   pageCount: number | null, rev: number | null, user: string, now: string = new Date().toISOString()): Promise<PlanPlanoOut> {
   const tag = (tagIn || "").trim().toUpperCase();
-  if (!TAG_RE.test(tag)) throw new RevisionError(`«${tag}» no es un TAG válido: letras, números y guiones, como 80V01 o BF-C-0001`);
+  if (!TAG_RE.test(tag)) throw new RevisionError(`«${tag}» no es un TAG válido: letras, números y guiones, como 30V07 o KX-C-0001`);
   if (!(TIPOS as readonly string[]).includes(docType)) throw new RevisionError(`Tipo de documento desconocido: ${docType}`);
   const name = nombreBase(fileName);
   const ext = name.includes(".") ? name.slice(name.lastIndexOf(".") + 1).toLowerCase() : "";

@@ -17,7 +17,7 @@ export function documentoHtml(html: string, titulo: string): string {
   return /^<!doctype/i.test(d) ? d : `<!doctype html>\n${d}`;
 }
 
-/** La misma regla que chat/html.py: «Informe boquillas 80V01» → informe_boquillas_80v01.html. */
+/** La misma regla que chat/html.py: «Informe boquillas 30V07» → informe_boquillas_30v07.html. */
 export function nombreHtml(nombre: unknown, titulo: unknown): string {
   const base = String(nombre || titulo || "").trim().replace(/\.html?$/i, "")
     .normalize("NFKD").replace(/[^\x00-\x7f]/g, "")

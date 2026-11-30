@@ -522,8 +522,8 @@ class Resolver:
         below = [e for e, _m, _s in self._nozzle_elevations() if e < -10]
         hd = self.head_depth.get("START", self.D / 4)
         if self.cls == "COLUMN":
-            # Prior de empresa: faldones de columnas de los IFC de referencia legibles (BF-C-0001 ≈ 6,1 m,
-            # BF-C-0003 ≈ 8 m: fondo de columna alto por el NPSH de las bombas de fondo). Solo 2 muestras, y son
+            # Prior de empresa: faldones de columnas de los IFC de referencia legibles (KX-C-0001 ≈ 6,1 m,
+            # KX-C-0003 ≈ 8 m: fondo de columna alto por el NPSH de las bombas de fondo). Solo 2 muestras, y son
             # también referencias de evaluación: se publica así.
             base, why = 6000.0, "columnas de los IFC de referencia (6,1 y 8 m)"
         else:

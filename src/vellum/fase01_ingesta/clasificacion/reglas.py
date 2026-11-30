@@ -99,7 +99,7 @@ TAG_LETTER_FAMILY = {"C": "STATIC", "V": "STATIC", "T": "STATIC", "D": "STATIC",
 
 
 def tag_letter(tag: str) -> str | None:
-    """Letra de tipología del TAG: BF-C-0001 → C, 80V01 → V, 62T02 → T, BU-V-110 → V."""
+    """Letra de tipología del TAG: KX-C-0001 → C, 30V07 → V, 47T05 → T, KU-V-110 → V."""
     m = re.match(r"^[A-Z]{1,3}-([A-Z])-\d", tag or "") or re.match(r"^\d{1,3}([A-Z])\d", tag or "")
     return m.group(1) if m else None
 
@@ -323,7 +323,7 @@ def layout_family(ev: DocEvidence, doc_type: str) -> str:
 
 
 def _tag_like(k: str, t: str) -> bool:
-    """¿Es k un TAG parecido a t pero distinto? (T60T02 frente a 62T02: misma terminación, casi la misma longitud)."""
+    """¿Es k un TAG parecido a t pero distinto? (T40T05 frente a 47T05: misma terminación, casi la misma longitud)."""
     if k == t or abs(len(k) - len(t)) > 1 or len(k) < 4 or not (re.search(r"[A-Z]", k) and re.search(r"\d", k)):
         return False
     return SequenceMatcher(None, k, t).ratio() >= 0.7 and k[-3:] == t[-3:]

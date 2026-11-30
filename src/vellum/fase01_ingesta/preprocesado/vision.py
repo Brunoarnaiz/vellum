@@ -85,14 +85,14 @@ def grid_rows(H: list[Seg], V: list[Seg], bbox, tol: float = 1.5) -> list[Row]:
     columnas distintas dentro de la misma rejilla salen cada uno con las suyas.
     Un tramo solo es celda si lo cierra una línea horizontal por arriba o por abajo: la franja de margen entre el
     marco de la hoja y el borde de la tabla (donde van los triángulos de revisión) no lo es.
-    Y solo si tiene línea vertical a los dos lados: el hueco en blanco entre dos tablas apiladas (GAD_BP-T-710_rev1,
+    Y solo si tiene línea vertical a los dos lados: el hueco en blanco entre dos tablas apiladas (GAD_KP-T-710_rev1,
     entre la de la carcasa y la del techo) no es una fila, y si se cuenta, el modelo, que no la ve, corre todo lo de
     debajo. El borde de la caja vale como lado solo si la tabla no tiene ninguna vertical en ese borde."""
     x0, y0, x1, y1 = bbox
     width = x1 - x0
     # También las líneas parciales: en una cabecera de dos niveles, la raya bajo un grupo (FLANGE sobre RTG, TYPE,
     # FACE, SCH) hace que el modelo vea dos filas; si se cuenta una, junta otras dos más abajo y corre las de en
-    # medio (GAD_BP-T-710_rev1). Las celdas que no corta salen en las dos filas: el texto va en la primera.
+    # medio (GAD_KP-T-710_rev1). Las celdas que no corta salen en las dos filas: el texto va en la primera.
     hs = [h for h in H if y0 - tol <= h.pos <= y1 + tol
           and min(h.b, x1) - max(h.a, x0) >= max(15.0, 0.08 * width)]
     vs = [v for v in V if x0 - tol <= v.pos <= x1 + tol]
@@ -174,7 +174,7 @@ def _has_ink(ink: np.ndarray, scale: float, clip, box) -> bool:
 
 def misplaced(ink: np.ndarray, scale: float, clip, part: list[Row], got: list[list[str]]) -> set[int]:
     """Filas en las que la respuesta, aunque cuadre en número de celdas, pone texto donde la imagen no tiene nada:
-    el modelo ha corrido el texto de celda o de fila (HDM_80V01: una nota metida en la celda estrecha de revisión,
+    el modelo ha corrido el texto de celda o de fila (HDM_30V07: una nota metida en la celda estrecha de revisión,
     el bloque de cabecera desplazado una celda, una fila bajada a la fila vacía de debajo). Se perdona cuando
     debajo, en la misma columna, hay una celda con tinta que el modelo deja vacía: es una celda que ocupa varias
     filas, con el texto centrado más abajo."""
@@ -200,7 +200,7 @@ def anchor_conflicts(part: list[Row], got: list[list[str]], anchors) -> set[int]
     """Filas en las que una palabra que el OCR (o la capa de texto) sitúa en una celda aparece en la respuesta en
     otra celda de esa fila o de una vecina, y no en la suya: el modelo ha corrido el texto. Pasa cuando una fila se
     junta con otra y sobra una vacía más abajo: todas las de en medio caen una fila más allá, sobre texto, y la
-    comprobación de tinta no las ve (GAD_BP-T-710_rev1: NAMEPLATE una fila más abajo, ø305x13 en la columna de al
+    comprobación de tinta no las ve (GAD_KP-T-710_rev1: NAMEPLATE una fila más abajo, ø305x13 en la columna de al
     lado). Una palabra mal leída por el OCR no coincide con nada y no cuenta. Los valores que se repiten (01 en la
     columna de revisión, mm) no marcan una fila solo porque el modelo se salte uno: la otra celda donde el modelo
     pone la palabra tiene que ser una en la que el OCR no la vio. anchors: [(texto, bbox)]."""

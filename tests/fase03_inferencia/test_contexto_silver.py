@@ -36,9 +36,9 @@ def _real_lecturas(name: str) -> dict:
         pytest.skip(f"sin ejemplos reales en {REALES} (VELLUM_DATOS)")
     return json.loads(f.read_text(encoding="utf-8"))
 AS_OF = "2026-11-26T12:00:00Z"
-EQ = {"80V01": {"equipment_id": "eq-80", "tag": "80V01", "equipment_class": "HORIZONTAL_VESSEL",
+EQ = {"30V07": {"equipment_id": "eq-80", "tag": "30V07", "equipment_class": "HORIZONTAL_VESSEL",
                 "support_type": "SADDLES"},
-      "BF-C-0001": {"equipment_id": "eq-bf", "tag": "BF-C-0001", "equipment_class": "COLUMN", "support_type": "SKIRT"}}
+      "KX-C-0001": {"equipment_id": "eq-bf", "tag": "KX-C-0001", "equipment_class": "COLUMN", "support_type": "SKIRT"}}
 
 
 def _rd(name: str) -> dict:
@@ -59,29 +59,29 @@ def _param(model: dict, cid: str, k: str) -> dict:
 
 # ------------------------------------------------------------------ maestro de equipos
 def test_silletas_de_transporte_no_son_el_soporte():
-    d = _rd("BF-C-0001_rev2")
+    d = _rd("KX-C-0001_rev2")
     _add(d, "SUPPORT", "SADDLE-1", "type", raw="Fabrication Weight + Transport Saddles + transport appurtenances")
-    res = readings_to_em(d, EQ["BF-C-0001"])
+    res = readings_to_em(d, EQ["KX-C-0001"])
     assert res.model.support.type.value == S.SupportType.SKIRT and res.model.support.saddles is None
     assert any("SADDLE-1" in i["message"] and "transport" in i["message"].lower() for i in res.issues)
 
 
 def test_weld_leg_de_una_nota_no_es_un_soporte_aunque_no_haya_maestro():
-    d = _rd("80V01_rev1")
+    d = _rd("30V07_rev1")
     _add(d, "SUPPORT", "LEGS", "type", raw="For info: Throat thickness (a)= 0.7 x weld leg (z)")
     res = readings_to_em(d)
     assert res.model.support.type.value == S.SupportType.SADDLES and res.model.support.legs is None
 
 
 def test_la_clase_del_maestro_manda_sobre_la_vista():
-    d = _rd("80V01_rev1")
+    d = _rd("30V07_rev1")
     d["class_seen"] = "COLUMN"  # como lo vio el extractor en los 20 reales
     assert readings_to_em(d).model.equipment_type.value == S.EquipmentType.COLUMN
-    assert readings_to_em(d, EQ["80V01"]).model.equipment_type.value == S.EquipmentType.HORIZONTAL_VESSEL
+    assert readings_to_em(d, EQ["30V07"]).model.equipment_type.value == S.EquipmentType.HORIZONTAL_VESSEL
 
 
 # ------------------------------------------------------------------ huecos (lecturas cruzadas)
-@pytest.mark.parametrize("name", ["80V01_rev1", "BF-C-0001_rev2"])
+@pytest.mark.parametrize("name", ["30V07_rev1", "KX-C-0001_rev2"])
 def test_los_huecos_salen_con_base_y_lecturas_citables(name):
     d = _rd(name)
     eq = EQ[d["tag"]]
@@ -92,7 +92,7 @@ def test_los_huecos_salen_con_base_y_lecturas_citables(name):
     def defaults(m):
         return sum(1 for _c, _k, p in all_params(m) if p.get("b") == "DEFAULT")
     assert defaults(con.model) <= defaults(solo.model)
-    if name == "80V01_rev1":  # BF-C-0001 rev2 ya trae casi todo leído en el ejemplo del contrato
+    if name == "30V07_rev1":  # KX-C-0001 rev2 ya trae casi todo leído en el ejemplo del contrato
         assert defaults(con.model) < defaults(solo.model)
     for cid, k, p in all_params(con.model):
         if p.get("b") in ("INFERRED", "DERIVED") and str(p.get("rule") or "").startswith(("DES.", "SUP.SKIRT_H")):
@@ -133,7 +133,7 @@ def _first_doc(d: dict) -> tuple[str, str]:
 
 
 def test_celda_de_la_tabla_rellena_con_su_evidencia():
-    d = _rd("80V01_rev1")
+    d = _rd("30V07_rev1")
     d["readings"] = [r for r in d["readings"] if not (r["entity"] == "NOZZLE" and r["key"] == "N1" and
                                                       r["field"] == "size")]
     doc_id, page_id = _first_doc(d)
@@ -141,7 +141,7 @@ def test_celda_de_la_tabla_rellena_con_su_evidencia():
     ctx = SilverContext(tables=tables, cells=cells,
                         tiles=[{"page_id": page_id, "image_path": "tiles/t00.png",
                                 "bbox_pt": {"x0": 0, "y0": 0, "x1": 500, "y1": 500}}])
-    res = resolve(d, as_of=AS_OF, equipment=EQ["80V01"], silver=ctx)
+    res = resolve(d, as_of=AS_OF, equipment=EQ["30V07"], silver=ctx)
     assert res.errors == [], res.errors[:3]
     p = _param(res.model, "NOZZLE:N1", "nps")
     assert p["v"] == 18.0 and p["rule"] == "SILVER.NOZZLE_SCHEDULE_CELL@1" and p["b"] == "DERIVED"
@@ -155,14 +155,14 @@ def test_celda_de_la_tabla_rellena_con_su_evidencia():
 
 
 def test_boquillas_que_el_extractor_no_leyo_salen_de_la_tabla_y_de_la_revision_anterior():
-    full = _rd("80V01_rev1")
-    prev = to_equipment_model(resolve(full, as_of=AS_OF, equipment=EQ["80V01"]).model, full)
+    full = _rd("30V07_rev1")
+    prev = to_equipment_model(resolve(full, as_of=AS_OF, equipment=EQ["30V07"]).model, full)
     d = copy.deepcopy(full)
     d["rev"] = 2
     d["readings"] = [r for r in d["readings"] if not (r["entity"] == "NOZZLE" and r["key"] == "N2")]
     doc_id, page_id = _first_doc(d)
     tables, cells = _schedule(doc_id, page_id, {"N2": {"SIZE": '3"', "RATING": "#150"}})
-    res = resolve(d, as_of=AS_OF, equipment=EQ["80V01"], prev=prev, silver=SilverContext(tables=tables, cells=cells))
+    res = resolve(d, as_of=AS_OF, equipment=EQ["30V07"], prev=prev, silver=SilverContext(tables=tables, cells=cells))
     assert res.errors == [], res.errors[:3]
     assert any(c["id"] == "NOZZLE:N2" for c in res.model["components"])
     assert _param(res.model, "NOZZLE:N2", "nps")["v"] == 3.0
@@ -170,7 +170,7 @@ def test_boquillas_que_el_extractor_no_leyo_salen_de_la_tabla_y_de_la_revision_a
 
 
 def test_angulo_escrito_junto_a_la_marca_en_la_planta():
-    d = _rd("BF-C-0001_rev2")
+    d = _rd("KX-C-0001_rev2")
     mk = "A1"
     d["readings"] = [r for r in d["readings"] if not (r["entity"] == "NOZZLE" and r["key"] == mk and
                                                       r["field"] in ("orientation", "plan_x", "plan_y"))]
@@ -183,35 +183,35 @@ def test_angulo_escrito_junto_a_la_marca_en_la_planta():
                 "bbox_pt": {"x0": 100, "y0": 100, "x1": 108, "y1": 104}},
                {**span, "span_id": "s2", "token_kind": "ANGLE", "text": "292º", "numeric_value": 292.0,
                 "bbox_pt": {"x0": 112, "y0": 100, "x1": 124, "y1": 104}}])
-    res = resolve(d, as_of=AS_OF, equipment=EQ["BF-C-0001"], silver=ctx, gaps=False)
+    res = resolve(d, as_of=AS_OF, equipment=EQ["KX-C-0001"], silver=ctx, gaps=False)
     p = _param(res.model, f"NOZZLE:{mk}", "theta")
     assert p["v"] == 292.0 and p["rule"] == "SILVER.PLAN_ANGLE_LABEL@1" and p["ev"]["ref"] == "s2"
 
 
 def test_hojas_de_mala_calidad_avisan():
-    d = _rd("BF-C-0001_rev2")
+    d = _rd("KX-C-0001_rev2")
     doc_id, page_id = _first_doc(d)
     ctx = SilverContext(pages=[{"page_id": page_id, "doc_id": doc_id, "page_no": 1, "route": "OCR",
                                 "text_quality": "RASTER_ONLY"}])
-    res = resolve(d, as_of=AS_OF, equipment=EQ["BF-C-0001"], silver=ctx, gaps=False)
+    res = resolve(d, as_of=AS_OF, equipment=EQ["KX-C-0001"], silver=ctx, gaps=False)
     assert any(i["code"] == "DATA_ALERT" and "OCR" in i["message"] for i in res.model["issues"])
 
 
 def test_run_extraction_lee_las_6_silver_el_maestro_y_la_otra_revision(almacen):
     st = almacen
-    r1 = _rd("80V01_rev1")
+    r1 = _rd("30V07_rev1")
     r2 = copy.deepcopy(r1)
     r2["rev"] = 2
     doc_id, page_id = _first_doc(r1)
     tables, cells = _schedule(doc_id, page_id, {"N1": {"SIZE": '18"'}})
     with st.transaccion():      # en el orden de las claves foráneas (Postgres las hace cumplir)
-        st.guardar("equipment", [EQ["80V01"]], "equipment_id")
-        st.guardar("documents", [{"doc_id": d["doc_id"], "tag": "80V01", "equipment_id": "eq-80", "rev": d.get("rev")}
+        st.guardar("equipment", [EQ["30V07"]], "equipment_id")
+        st.guardar("documents", [{"doc_id": d["doc_id"], "tag": "30V07", "equipment_id": "eq-80", "rev": d.get("rev")}
                                  for d in r1["documents"]], "doc_id")
         st.guardar("extractions", [
-            {"extraction_id": "x1", "equipment_id": "eq-80", "tag": "80V01", "rev": 1, "status": "EXTRACTED",
+            {"extraction_id": "x1", "equipment_id": "eq-80", "tag": "30V07", "rev": 1, "status": "EXTRACTED",
              "created_at": "2026-11-26T10:00:00Z", "payload": r1},
-            {"extraction_id": "x2", "equipment_id": "eq-80", "tag": "80V01", "rev": 2, "status": "EXTRACTED",
+            {"extraction_id": "x2", "equipment_id": "eq-80", "tag": "30V07", "rev": 2, "status": "EXTRACTED",
              "created_at": "2026-11-26T10:00:00Z", "payload": r2}], "extraction_id")
         st.guardar("pages", [{"page_id": page_id, "doc_id": doc_id, "page_no": 1, "route": "PDF_TEXT",
                               "text_quality": "TEXT_OK", "preproc_version": "v1"}], "page_id")
@@ -230,14 +230,14 @@ def test_run_extraction_lee_las_6_silver_el_maestro_y_la_otra_revision(almacen):
 
 
 def test_proyeccion_menor_que_el_radio_se_mide_desde_la_virola():
-    d = _rd("BF-C-0001_rev2")
+    d = _rd("KX-C-0001_rev2")
     mk = next(r["key"] for r in d["readings"] if r["entity"] == "NOZZLE" and r["field"] == "projection"
               and any(x["entity"] == "NOZZLE" and x["key"] == r["key"] and x["field"] == "elevation"
                       and 1000 < float(x["value"] or 0) < 30000 for x in d["readings"]))
     for r in d["readings"]:
         if r["entity"] == "NOZZLE" and r["key"] == mk and r["field"] == "projection":
             r.update(value=300.0, raw="300", datum=None)
-    res = resolve(d, as_of=AS_OF, equipment=EQ["BF-C-0001"], gaps=False)
+    res = resolve(d, as_of=AS_OF, equipment=EQ["KX-C-0001"], gaps=False)
     p = _param(res.model, f"NOZZLE:{mk}", "face_distance")
     assert p["rule"] == "NOZ.PROJECTION_FROM_SHELL_OD@1" and p["b"] == "DERIVED" and p["v"] > 300 + 900
     assert validate_model(res.model, d) == []

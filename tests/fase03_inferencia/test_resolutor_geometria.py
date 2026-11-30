@@ -37,11 +37,11 @@ def _real_lecturas(name: str) -> dict:
         pytest.skip(f"sin ejemplos reales en {REALES} (VELLUM_DATOS)")
     return json.loads(f.read_text(encoding="utf-8"))
 AS_OF = "2026-11-27T03:00:00Z"
-EQ = {"equipment_id": "eq-bf", "tag": "BF-C-0001", "equipment_class": "COLUMN", "support_type": "SKIRT"}
+EQ = {"equipment_id": "eq-bf", "tag": "KX-C-0001", "equipment_class": "COLUMN", "support_type": "SKIRT"}
 
 
 def _rd() -> dict:
-    return _real_lecturas("BF-C-0001_rev2")
+    return _real_lecturas("KX-C-0001_rev2")
 
 
 def _doc(d: dict) -> tuple[str, str]:

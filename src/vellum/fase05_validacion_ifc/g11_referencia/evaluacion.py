@@ -124,7 +124,7 @@ def _evaluate_reference(
         ref_nozzles = len(rec.nozzles)
         ours_nozzles = len(getattr(getattr(comp, "ours", None), "nozzles", None) or [])
         if not passed and ref_nozzles > max(MAX_REF_NOZZLES, 3 * ours_nozzles):
-            # La referencia no se deja leer boquilla a boquilla (BF-C-0003: 1909 proxies → 245 «boquillas», muchas
+            # La referencia no se deja leer boquilla a boquilla (KX-C-0003: 1909 proxies → 245 «boquillas», muchas
             # bajo la base): la nota cae por la lectura de la referencia, no por el modelo. Se guarda con sus cifras
             # como incompatible y G11 no bloquea la publicación, igual que una referencia de solo estructura.
             metrics["ref_nozzles_read"] = float(ref_nozzles)

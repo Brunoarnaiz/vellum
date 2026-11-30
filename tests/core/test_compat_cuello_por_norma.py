@@ -25,7 +25,7 @@ def _cuello(d: dict) -> float:
 
 
 def test_cuello_por_norma_se_recalcula_si_el_juez_cambia_el_nps():
-    # 62T02: el juez dejó NPS 12 y el cuello seguía siendo el de 42" (1067 mm)
+    # 47T05: el juez dejó NPS 12 y el cuello seguía siendo el de 42" (1067 mm)
     assert _cuello(_modelo_con_n1(12.0, 1067.0)) == 323.8
     assert _cuello(_modelo_con_n1(10.0, 1016.0)) == 273.0
 

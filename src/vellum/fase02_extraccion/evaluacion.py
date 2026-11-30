@@ -218,7 +218,7 @@ def evaluate_store(db: Almacen, truth_dir: Path = TRUTH_DIR) -> str:
     agg = {f: [0, 0, 0] for f in FIELDS + ["shell_id", "tl_tl", "heads"]}
     lines = ["# Evaluación del extractor determinista", "",
              "## Equipos de ajuste, frente a la verdad de ga2ifc (con ellos se afinan las reglas: cifras optimistas)", "",
-             "La verdad de 62T02 rev1 y BF-V-0016 rev1 va corregida contra el GA (verdad/correcciones.json).", ""]
+             "La verdad de 47T05 rev1 y KX-V-0016 rev1 va corregida contra el GA (verdad/correcciones.json).", ""]
     for ex in sorted(vigentes(db), key=lambda e: (e["tag"], e["rev"])):
         p = truth_dir / f"{ex['tag']}_rev{ex['rev']}.json"
         if not p.exists():
@@ -250,8 +250,8 @@ def evaluate_store(db: Almacen, truth_dir: Path = TRUTH_DIR) -> str:
     seen[1] = "## Equipos mirados para corregir reglas (ya no son reservados; sin verdad)"
     lines += seen
     lines += ["", "## Verdad corregida (comprobada contra el plano; verdad/correcciones.json)", "",
-              "- BF-V-0016 rev1, L3 y L4: la tabla del GA dice `L1-6 · 6 · 3\"`; ga2ifc decía 2\".",
-              "- 62T02 rev1: rehecha entera desde la tabla de tubuladuras del GA (ga2ifc tenía tamaños «inferido» y"
+              "- KX-V-0016 rev1, L3 y L4: la tabla del GA dice `L1-6 · 6 · 3\"`; ga2ifc decía 2\".",
+              "- 47T05 rev1: rehecha entera desde la tabla de tubuladuras del GA (ga2ifc tenía tamaños «inferido» y"
               " alturas de otro datum). Alturas: «height over LP (JPM), mm from UK of annular ring». N5 fuera (sin fila"
               " en la tabla). Diámetro Ø20000 y altura de cilindro 23400 («ø20,0m x 23,4m»)."]
     return "\n".join(lines)
@@ -259,7 +259,7 @@ def evaluate_store(db: Almacen, truth_dir: Path = TRUTH_DIR) -> str:
 
 # Equipos de ajuste: los que tienen verdad en ga2ifc y con los que se afinan las reglas.
 # Reservados: nunca se miran para ajustar; solo se miden con indicadores sin verdad.
-TUNING = ["BF-C-0001", "BF-V-0016", "80V01", "62T02"]
-HOLDOUT = ["BF-C-0003", "BF-C-0008", "81V01", "BP-T-710"]
+TUNING = ["KX-C-0001", "KX-V-0016", "30V07", "47T05"]
+HOLDOUT = ["KX-C-0003", "KX-C-0008", "31V07", "KP-T-710"]
 # Mirados para corregir reglas el 26-11 (elevaciones): ya no cuentan como reservados.
-SEEN = ["BU-V-110", "BW-C-0001"]
+SEEN = ["KU-V-110", "KW-C-0001"]

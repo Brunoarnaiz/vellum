@@ -204,7 +204,7 @@ def _declash(comps: list[dict], b: "_B") -> None:
     """Las boquillas sin posición en el plano no se dibujan encima de otra.
 
     Lo que nadie leyó ni dedujo sale con un valor por defecto (mitad de TL-TL, 0°, en el eje del fondo) y todas
-    las que comparten ese valor acababan en el mismo punto: el Inspector A09 lo veía como colisión (BU-V-110: 14
+    las que comparten ese valor acababan en el mismo punto: el Inspector A09 lo veía como colisión (KU-V-110: 14
     boquillas en s = 7050 mm, θ = 0°). Este repaso solo mueve parámetros DEFAULT, nunca lo leído ni lo deducido:
 
     1. Una boquilla de fondo con orientación conocida no va en el eje (en el eje la orientación no significa nada):
@@ -410,7 +410,7 @@ def _declash(comps: list[dict], b: "_B") -> None:
                 a = float(h["params"]["inner_diameter"]["v"]) / 2.0
                 rf = float(V(c, "flange_outer_diameter") or 150.0) / 2.0
                 vals = [x for x in (0.4 * a, 0.75 * a, 0.5 * a, 0.7 * a) if rf + 100.0 <= x <= a - rf - 100.0]
-                # En el eje, si cabe: en un fondo estrecho no queda radio libre fuera del eje (BF-V-0016: B1 de 6" en un
+                # En el eje, si cabe: en un fondo estrecho no queda radio libre fuera del eje (KX-V-0016: B1 de 6" en un
                 # fondo de 800 mm, apartada del eje por su orientación deducida, chocaba con el venteo V1)
                 if rf + 100.0 <= a:
                     vals.append(0.0)
@@ -778,7 +778,7 @@ def em_to_model(em: S.EquipmentModel, prov: dict[str, Prov], extras: dict, frame
             s_el = mm(el_t) if el_t is not None and el_t.value is not None else None
             s_lo, s_hi = shells[0]["params"]["s0"]["v"], shells[-1]["params"]["s1"]["v"]
             s1p = shells[-1]["params"]["s1"]
-            # La TL heredada de la revisión anterior vale lo que valía allí: BF-V-0016 rev2 hereda la de rev1 (deducida
+            # La TL heredada de la revisión anterior vale lo que valía allí: KX-V-0016 rev2 hereda la de rev1 (deducida
             # de las cotas de boquilla) y B1, con la cara leída a 2579 mm sobre una TL de 2150, se quedaba en la virola
             tl_read = s1p.get("b") in ("READ", "RECONCILED", "DERIVED") or \
                 str(s1p.get("rule") or "").startswith(("SHELL.TL_FROM_NOZZLE_ELEVATIONS",  # la TL ya las dejó fuera
@@ -790,7 +790,7 @@ def em_to_model(em: S.EquipmentModel, prov: dict[str, Prov], extras: dict, frame
             if s_el is not None and ((s_el < s_lo - 1.0 and not tank) or in_roof or
                                      ((tl_read or el_inferred) and s_el > s_hi + 1.0)):
                 # el origen es fijo; por arriba, la TL tiene que ser leída o la cota calculada contra ella (venteo
-                # sobre el fondo superior). BF-V-0016 rev1: cotas leídas sobre tramos con extremos por defecto
+                # sobre el fondo superior). KX-V-0016 rev1: cotas leídas sobre tramos con extremos por defecto
                 loc = S.NozzleLocation.ROOF if tank else \
                     S.NozzleLocation.BOTTOM_HEAD if s_el < s_lo else S.NozzleLocation.TOP_HEAD
                 b._issue("VALIDATION_WARNING", "MINOR", cid, None,
@@ -943,7 +943,7 @@ def em_to_model(em: S.EquipmentModel, prov: dict[str, Prov], extras: dict, frame
             avail = abs(fs["v"] - hc["params"]["s_tangent"]["v"]) - 150.0  # altura de la superficie bajo la cara
             if params["r"]["b"] == "DEFAULT" and avail < hc["params"]["depth"]["v"] - 1.0:
                 # la cara queda por debajo del vértice del fondo: no puede ir en el eje (la brida quedaría dentro). Su
-                # radio es el del punto del fondo a esa altura menos 150 mm de cuello (BP-T-710: techo de 2,5 m)
+                # radio es el del punto del fondo a esa altura menos 150 mm de cuello (KP-T-710: techo de 2,5 m)
                 r_ = _r_at_height(hc, max(avail, 0.0))
                 params["r"] = b.derived(round(r_, 1), cid, "NOZ.AXIAL_R_FROM_FACE_ELEVATION@1",
                                         list(fs.get("src", [])) + [f"{host}.depth", f"{host}.inner_diameter"], "C", 0.4)

@@ -2,7 +2,7 @@
 name: boquillas
 description: Boquillas de un equipo; buscarlas por servicio o por marca y dar tamaño, rating, cara, elevación y orientación.
 triggers: []
-examples: qué boquilla es la entrada de alimentación de 80V01 | dime la orientación de la N3 | qué rating tiene el venteo | lista las boquillas de BF-C-0001
+examples: qué boquilla es la entrada de alimentación de 30V07 | dime la orientación de la N3 | qué rating tiene el venteo | lista las boquillas de KX-C-0001
 ---
 # Boquillas
 

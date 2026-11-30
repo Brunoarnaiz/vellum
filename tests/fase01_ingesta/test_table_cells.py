@@ -130,7 +130,7 @@ def test_preprocesado_escribe_las_celdas_enlazadas_a_sus_fragmentos(tmp_path):
 
 
 def test_rejilla_sin_leer_de_un_plano_no_parte_el_texto(tmp_path):
-    """Una rejilla de un plano sin tipo ni papel de columna (geometría del dibujo, GAD_BF-C-0001_rev2) se guarda, pero
+    """Una rejilla de un plano sin tipo ni papel de columna (geometría del dibujo, GAD_KX-C-0001_rev2) se guarda, pero
     no trocea los fragmentos: «- 1400 TO T.L.» sigue entero en text_spans y sus celdas siguen enlazadas a él."""
     xs = [100, 160, 220, 280, 340, 400, 460]     # 6 columnas
     ys = [100, 116, 132, 148, 164]               # 4 filas

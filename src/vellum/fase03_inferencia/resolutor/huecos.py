@@ -7,8 +7,8 @@ mismo equipo y el maestro de equipos), pasa su JSON por ``compat.to_equipment_mo
 gana la regla de ``ga2model/infer``. Así las reglas que dependen de ellos encadenan (fondo = virola, OD del faldón…).
 
 Se queda fuera lo que ``ga2model/infer`` ya hace igual o mejor medido con los 20 crudos reales: espesor y
-profundidad de fondos (HEAD.THICKNESS_EQ_SHELL acierta 80V01 y BF-C-0001 con el espesor de virola de aquí), espesor
-del anillo base (2 × faldón: 40 = referencia de BF-C-0001; aquí salía 28), OD de
+profundidad de fondos (HEAD.THICKNESS_EQ_SHELL acierta 30V07 y KX-C-0001 con el espesor de virola de aquí), espesor
+del anillo base (2 × faldón: 40 = referencia de KX-C-0001; aquí salía 28), OD de
 cuello, tipo y cara de brida (reglas de proyecto) y la orientación desde la planta de a_to_em (va antes del motor:
 aquí solo se rellenan las que siguen vacías).
 """
@@ -100,7 +100,7 @@ def proposals(readings: dict, equipment: dict | None = None, other: dict | None 
 def _tangent_length(model: dict, readings: dict, em: Any, cited, here: set[str]) -> list[Proposal]:
     """compat calcula tangent_length = s1 − s0 (COMPUTED, sin inferencia), así que la TL estimada (desde la boquilla
     más alta, H/D de tanques…) no saldría como propuesta: se toma de la s1 de la virola superior si no es leída. Sin
-    ella em_to_b pone 3 × D (BP-T-710: 66 m de tanque; BW-C-0001: 7,5 m de columna con boquillas a 29 m)."""
+    ella em_to_b pone 3 × D (KP-T-710: 66 m de tanque; KW-C-0001: 7,5 m de columna con boquillas a 29 m)."""
     shells = [c for c in model["components"] if c["type"] == "SHELL"]
     if not shells:
         return []

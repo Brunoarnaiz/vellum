@@ -2,7 +2,7 @@
 name: documentos
 description: Registrar un PDF que el ingeniero adjunta en el chat (plano nuevo o revisión siguiente de uno que ya existe), con la misma escritura que los botones «Subir plano» y «Subir revisión»; solo se escribe cuando pulsa «Registrar».
 triggers: [adjunto]
-examples: te paso el pdf de la rev2 | registra este plano | sube este pdf como revisión | añade esta hoja de datos al equipo 80V01 | aquí tienes el GA nuevo de BF-C-0001
+examples: te paso el pdf de la rev2 | registra este plano | sube este pdf como revisión | añade esta hoja de datos al equipo 30V07 | aquí tienes el GA nuevo de KX-C-0001
 ---
 # Documentos adjuntos
 

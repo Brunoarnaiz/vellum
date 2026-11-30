@@ -1,7 +1,7 @@
 """Identificadores por coincidencia exacta: TAG, revisión y clave de entidad (marca de boquilla).
 
-Nunca se aproxima: 80V01 y 81V01 se diferencian en un dígito y 'BF-C-1' no es 'BF-C-0001'. Lo único que se
-tolera es el separador: '80-V-01', '80 V 01' y '80v01' son el mismo TAG; 'N-3' y 'n3' son la misma boquilla.
+Nunca se aproxima: 30V07 y 31V07 se diferencian en un dígito y 'KX-C-1' no es 'KX-C-0001'. Lo único que se
+tolera es el separador: '30-V-07', '30 V 07' y '30v07' son el mismo TAG; 'N-3' y 'n3' son la misma boquilla.
 """
 
 from __future__ import annotations
@@ -28,7 +28,7 @@ def detectar_tags(texto: str, tags: list[str]) -> list[str]:
 
 
 def normalizar_tag(valor: str, tags: list[str]) -> str | None:
-    """El TAG conocido que corresponde a un valor dado por el chatbot ('80-v-01' → '80V01'); None si no existe."""
+    """El TAG conocido que corresponde a un valor dado por el chatbot ('30-v-07' → '30V07'); None si no existe."""
     c = compacto(valor)
     return next((t for t in tags if compacto(t) == c), None)
 

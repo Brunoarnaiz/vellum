@@ -132,9 +132,9 @@ class SilverContext:
     def _skirt_note(self, em: S.EquipmentModel, anchor: list[str]) -> list[Proposal]:
         """Altura del faldón desde la nota del plano que da la cota de la TL inferior.
 
-        * «Vessel bottom TL is 4900mm from grade» (BW-C-0001): base del faldón en el suelo → altura = 4900 (grado B).
-        * «Elevation of column BTL from … pump center line is 8500 mm. Final elevation to be selected…» (nota de TR
-          en BF-C-0003 y BW-C-0001): referida al eje de la bomba de fondo, no al suelo → grado C. En BF-C-0003 el IFC
+        * «Vessel bottom TL is 4900mm from grade» (KW-C-0001): base del faldón en el suelo → altura = 4900 (grado B).
+        * «Elevation of column BTL from … pump center line is 8500 mm. Final elevation to be selected…» (nota de plano
+          en KX-C-0003 y KW-C-0001): referida al eje de la bomba de fondo, no al suelo → grado C. En KX-C-0003 el IFC
           de referencia tiene 8280 mm de faldón: 220 mm frente a los 2280 del prior de columnas (6000).
         Sin faldón en el modelo, o con la altura ya leída, no se propone nada."""
         sk = getattr(getattr(em, "support", None), "skirt", None)
@@ -259,8 +259,8 @@ class SilverContext:
         que sí tienen la cota leída (anclas). El eje (x o y) es el que mejor ajusta: en unos planos la columna está de
         pie y en otros tumbada. Se descartan las anclas atípicas (la marca va con flecha y no siempre a la altura de
         la boca) y solo se propone si quedan al menos 4, con R² ≥ 0,99, una escala de plano posible y el objetivo
-        dentro del tramo cubierto por las anclas. Medido con los 20 JSON reales: BF-C-0003 rev2, 15 anclas, error
-        mediano 133 mm; BW-C-0001, 18 anclas, 122 mm."""
+        dentro del tramo cubierto por las anclas. Medido con los 20 JSON reales: KX-C-0003 rev2, 15 anclas, error
+        mediano 133 mm; KW-C-0001, 18 anclas, 122 mm."""
         import numpy as np
         regtype = {r.get("region_id"): (r.get("region_type") or "").upper() for r in self.regions}
         views = {"VIEW_ELEVATION", "VIEW_SECTION", "VIEW_DETAIL", "OTHER"}
@@ -488,7 +488,7 @@ class SilverContext:
     def add_missing_nozzles(self, em: S.EquipmentModel, prev: S.EquipmentModel | None) -> list[str]:
         """Boquillas que el extractor no leyó en esta revisión pero existen: están en la tabla de boquillas de esta
         revisión y en la revisión anterior. Se añaden solo con su marca (y la ubicación de la anterior); el tamaño,
-        la clase y la proyección salen de la tabla y la cota y la orientación de la herencia (grado D). 62T02 rev2:
+        la clase y la proyección salen de la tabla y la cota y la orientación de la herencia (grado D). 47T05 rev2:
         el extractor no dejó ninguna lectura de boquilla y la tabla trae las 18."""
         if prev is None:
             return []

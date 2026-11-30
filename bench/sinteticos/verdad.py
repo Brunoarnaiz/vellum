@@ -138,7 +138,7 @@ def modelo_canonico(e: Equipo, doc: str, palabras: list[Palabra]) -> EquipmentMo
                                             bolt_count=_con(I(fa.n_pernos), F("faldon.pernos")),
                                             bolt_size=_con(X(fa.perno), F("faldon.pernos"))))
     grupo_de = {}
-    from .vistas.tablas_tr import filas_boquillas
+    from .vistas.tablas_epc import filas_boquillas
     for etiqueta, bs in filas_boquillas(e):
         for b in bs:
             grupo_de[b.marca] = etiqueta

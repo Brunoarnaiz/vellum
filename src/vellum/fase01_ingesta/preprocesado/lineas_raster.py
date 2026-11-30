@@ -1,6 +1,6 @@
 """Líneas de tabla que están dentro de una imagen (hojas escaneadas o montadas con imágenes).
 
-Hay hojas de datos (HDM_80V01 p9-10, HDM_81V01 p8-9) cuya rejilla no tiene ni un trazo vectorial: la página son
+Hay hojas de datos (HDM_30V07 p9-10, HDM_31V07 p8-9) cuya rejilla no tiene ni un trazo vectorial: la página son
 bandas de imagen con las líneas y el fondo de color, y encima tiras de texto, también en imagen. Sin líneas el
 detector de tablas no ve nada y esas páginas se quedan sin tablas, solo con el OCR suelto.
 
@@ -107,7 +107,7 @@ def raster_segments(page: pymupdf.Page, rects: list | None = None, dpi: int = DP
 
 
 def virtual_columns(H: list[Seg], V: list[Seg], words: list[dict], min_rows: int = 3) -> list[Seg]:
-    """Columnas de las tablas que solo tienen rayas de fila (hojas de datos de Excel escaneadas: HDM_80V01 p9).
+    """Columnas de las tablas que solo tienen rayas de fila (hojas de datos de Excel escaneadas: HDM_30V07 p9).
 
     Una banda es una serie de líneas horizontales con los mismos extremos. Si dentro casi no hay verticales, las
     columnas se ponen donde el texto de casi ninguna fila pasa (hueco de al menos GUTTER_PT, cruzado como mucho

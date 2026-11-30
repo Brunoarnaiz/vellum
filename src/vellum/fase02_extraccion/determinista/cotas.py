@@ -21,7 +21,7 @@ def is_elevation(text: str) -> bool:
 
 
 def _el_value(sp: dict, spans: list[dict]) -> tuple[float | None, str, dict]:
-    t = TO_TL_RE.match(sp["text"]) or SIGNED_RE.match(sp["text"])   # «+30700 TO T.L.», «+265» (BF-C-0001)
+    t = TO_TL_RE.match(sp["text"]) or SIGNED_RE.match(sp["text"])   # «+30700 TO T.L.», «+265» (KX-C-0001)
     if t:
         v = number(t.group(2))
         return ((-1.0 if t.group(1) == "-" else 1.0) * v if v is not None else None), sp["text"], sp
@@ -68,7 +68,7 @@ def _elevations(R: Readings, spans: list[dict], known: set[str], horizontal: boo
         rel = [(loc(s)[0] - cx, loc(s)[1] - cy, s) for s in marks_here]
         same_row = [(math.hypot(dx, dy * 3), m) for dx, dy, s in rel if abs(dy) < px(9) and abs(dx) < px(75)
                     for m in _marks_in(s, known)]
-        # marcas apiladas encima de la cota (BF-V-0016: «L3 L7 L5» sobre «EL.+ 1100»): todas comparten la cota
+        # marcas apiladas encima de la cota (KX-V-0016: «L3 L7 L5» sobre «EL.+ 1100»): todas comparten la cota
         above = [(-dy, s) for dx, dy, s in rel if px(3) < -dy < px(24) and -px(30) < dx < px(60)]
         if same_row:
             # regla 1 · cota compartida: «A2 M1 +34000 TO T.L.» → todas las marcas seguidas del mismo lado
@@ -116,7 +116,7 @@ def _elevations(R: Readings, spans: list[dict], known: set[str], horizontal: boo
 
 
 def _ordinates(spans: list[dict], known: set[str], best: dict) -> None:
-    """Regla 2 · horizontales (80V01, 81V01): cotas de ordenada a lo largo del eje, números girados 90° justo encima
+    """Regla 2 · horizontales (30V07, 31V07): cotas de ordenada a lo largo del eje, números girados 90° justo encima
     o debajo de cada marca, en la misma x («N5» y debajo «250»)."""
     rot = [s for s in spans if abs(((s.get("angle_deg") or 0) % 180) - 90) < 5 and re.fullmatch(r"\s*\d{2,6}\s*", s["text"])]
     for s in spans:

@@ -192,7 +192,7 @@ export function estadoPlano(cat: Catalogo, p: Plano, eq?: Equipo): EstadoPlano {
   return { estado: siguiente ? "ejecucion" : "procesado", motivos, paso, siguiente };
 }
 
-/** Nombre corto de un plano: sin extensión ni sufijo de revisión (GAD_80V01_rev2.pdf → GAD_80V01). */
+/** Nombre corto de un plano: sin extensión ni sufijo de revisión (GAD_30V07_rev2.pdf → GAD_30V07). */
 export const nombreCorto = (f: string) => f.replace(/\.(pdf|ifc)$/i, "").replace(/_rev\d+$/i, "");
 
 export function claseEquipo(e?: Equipo) {

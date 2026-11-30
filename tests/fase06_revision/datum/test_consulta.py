@@ -19,33 +19,33 @@ from vellum.fase06_revision.datum.consulta.identificadores import (claves_inexis
 from vellum.fase06_revision.datum.consulta.servicios import es_basura, puntuar
 
 AQUI = Path(__file__).parent
-TAGS = ["62T02", "80V01", "81V01", "BF-C-0001", "BF-C-0003", "BF-C-0008", "BF-V-0016", "BP-T-710", "BU-V-110",
-        "BW-C-0001"]
+TAGS = ["47T05", "30V07", "31V07", "KX-C-0001", "KX-C-0003", "KX-C-0008", "KX-V-0016", "KP-T-710", "KU-V-110",
+        "KW-C-0001"]
 
 
 # ------------------------------------------------------------------ identificadores
 
 def test_tag_tolera_separadores_pero_no_aproxima():
-    assert detectar_tags("presión del 80-v-01", TAGS) == ["80V01"]
-    assert detectar_tags("datos de bf c 0001 rev 2", TAGS) == ["BF-C-0001"]
-    assert detectar_tags("presión de BF-C-1", TAGS) == []
-    assert detectar_tags("80V01 frente a 81V01", TAGS) == ["80V01", "81V01"]
-    assert normalizar_tag("bf-c-0008", TAGS) == "BF-C-0008"
-    assert normalizar_tag("BF-C-8", TAGS) is None
+    assert detectar_tags("presión del 30-v-07", TAGS) == ["30V07"]
+    assert detectar_tags("datos de kx c 0001 rev 2", TAGS) == ["KX-C-0001"]
+    assert detectar_tags("presión de KX-C-1", TAGS) == []
+    assert detectar_tags("30V07 frente a 31V07", TAGS) == ["30V07", "31V07"]
+    assert normalizar_tag("kx-c-0008", TAGS) == "KX-C-0008"
+    assert normalizar_tag("KX-C-8", TAGS) is None
 
 
 def test_revision():
-    assert detectar_rev("80V01 rev 2") == 2
+    assert detectar_rev("30V07 rev 2") == 2
     assert detectar_rev("revisión 1") == 1
     assert detectar_rev("rev2") == 2
-    assert detectar_rev("la N3 del 80V01") is None
+    assert detectar_rev("la N3 del 30V07") is None
 
 
 def test_claves_exactas_e_inexistentes():
     claves = ["N1", "N3", "N3A", "M1", "TOP_HEAD"]
     assert detectar_claves("espesor de la n-3 y de la M 1", claves) == ["N3", "M1"]
     assert detectar_claves("DN150 de la N3A", claves) == ["N3A"]
-    assert detectar_claves("BF-C-0001 rev 2", claves) == []
+    assert detectar_claves("KX-C-0001 rev 2", claves) == []
     assert claves_inexistentes("orientación de la N7", claves) == ["N7"]
     assert claves_inexistentes("DN150", claves) == []
     assert claves_por_numero("boquilla 3", claves) == ["N3", "N3A"]
@@ -109,11 +109,11 @@ def test_polaridad_entrada_salida():
 
 def test_buscar_por_servicio_no_confunde_entrada_con_salida(sintetico):
     c = Consultor(sintetico.plano())
-    r = c.buscar_boquilla_por_servicio("entrada", "80V01", 2)
+    r = c.buscar_boquilla_por_servicio("entrada", "30V07", 2)
     assert {b["entidad"] for b in r["boquillas"]} == {"N1", "N3"}
-    r = c.buscar_boquilla_por_servicio("alimentación", "80V01", 2)
+    r = c.buscar_boquilla_por_servicio("alimentación", "30V07", 2)
     assert r["estado"] == "RESUELTO" and r["boquillas"][0]["entidad"] == "N1"
-    assert c.buscar_boquilla_por_servicio("calentador", "80V01", 2)["estado"] == "NO_ENCONTRADO"
+    assert c.buscar_boquilla_por_servicio("calentador", "30V07", 2)["estado"] == "NO_ENCONTRADO"
 
 
 # ------------------------------------------------------------------ consultor
@@ -123,32 +123,32 @@ def _version_con(sintetico, **cambios) -> DatosMemoria:
     for f in cs:
         if f["field_path"] == "DESIGN_DATA:DESIGN.design_pressure":
             f.update(cambios)
-    return DatosMemoria([Version("80V01", 2, "j", "MEMORIA", cs)], TAGS)
+    return DatosMemoria([Version("30V07", 2, "j", "MEMORIA", cs)], TAGS)
 
 
 def test_avisos_de_un_valor(sintetico):
     r = Consultor(_version_con(sintetico, method="OCR", confidence=0.4, validation_status="CONFLICT",
-                               validation_note="GA y HDM no coinciden")).consultar_campo("presión de diseño de 80V01 rev 2")
+                               validation_note="GA y HDM no coinciden")).consultar_campo("presión de diseño de 30V07 rev 2")
     av = " | ".join(r["valores"][0]["avisos"])
     assert "OCR" in av and "confianza baja" in av and "CONFLICT" in av
     r = Consultor(_version_con(sintetico, source_ref=None, source_page_id=None, method="DEFAULT_NORMA")).consultar_campo(
-        "presión de diseño de 80V01 rev 2")
+        "presión de diseño de 30V07 rev 2")
     assert r["valores"][0]["evidencia"] is None and "inferido" in r["valores"][0]["avisos"][0]
 
 
 def test_derivado_longitud_entre_tangentes(sintetico):
-    r = Consultor(sintetico.plano()).consultar_campo("longitud entre tangentes de 80V01 rev 2")
+    r = Consultor(sintetico.plano()).consultar_campo("longitud entre tangentes de 30V07 rev 2")
     assert r["estado"] == "RESUELTO" and r["valores"][0]["origen"] == "DERIVADO"
 
 
 def test_sin_datos():
-    r = Consultor(DatosMemoria([], TAGS)).consultar_campo("presión de diseño de 80V01 rev 2")
+    r = Consultor(DatosMemoria([], TAGS)).consultar_campo("presión de diseño de 30V07 rev 2")
     assert r["estado"] == "SIN_DATOS"
 
 
 def test_dato_que_no_reconoce_pregunta_en_vez_de_adivinar(sintetico):
     """Sin vectores: si el diccionario no reconoce el dato y no hay elemento, se pregunta (nunca se aproxima)."""
-    r = Consultor(sintetico.plano()).consultar_campo("¿qué tal el aislamiento del 80V01 rev 2?")
+    r = Consultor(sintetico.plano()).consultar_campo("¿qué tal el aislamiento del 30V07 rev 2?")
     assert r["estado"] == "AMBIGUO" and r["motivo"] == "No reconozco qué dato pides."
 
 
@@ -167,14 +167,14 @@ def test_despachador_nunca_lanza(sintetico):
     c = Consultor(sintetico.plano())
     assert ejecutar("no_existe", {}, c)["estado"] == "ERROR"
     assert ejecutar("consultar_campo", {}, c)["estado"] == "ERROR"
-    r = ejecutar("consultar_campo", {"pregunta": "presión de diseño", "tag": "80-v-01", "rev": "rev2"}, c)
+    r = ejecutar("consultar_campo", {"pregunta": "presión de diseño", "tag": "30-v-07", "rev": "rev2"}, c)
     assert r["estado"] == "RESUELTO" and r["valores"][0]["rev"] == 2
     assert ejecutar("consultar_campo", {"pregunta": "x", "tag": "NOEXISTE"}, c)["estado"] == "ERROR"
-    assert ejecutar("listar_conceptos", {"tag": "80V01"}, c)["estado"] == "VARIOS"
+    assert ejecutar("listar_conceptos", {"tag": "30V07"}, c)["estado"] == "VARIOS"
 
 
 def test_concepto_explicito_que_contradice_la_pregunta(sintetico):
-    r = ejecutar("consultar_campo", {"pregunta": "presión de prueba de 80V01 rev 2",
+    r = ejecutar("consultar_campo", {"pregunta": "presión de prueba de 30V07 rev 2",
                                      "concepto": "DESIGN_DATA.design_pressure"}, Consultor(sintetico.plano()))
     assert r["estado"] == "AMBIGUO"
 
@@ -219,25 +219,25 @@ CAJA = {"x0": 100.0, "y0": 200.0, "x1": 160.0, "y1": 210.0}
 @pytest.fixture
 def db(tmp_path):
     db = AlmacenLocal(tmp_path / "almacen")
-    db.guardar("equipment", [{"equipment_id": "e1", "tag": "80V01"}, {"equipment_id": "e2", "tag": None}],
+    db.guardar("equipment", [{"equipment_id": "e1", "tag": "30V07"}, {"equipment_id": "e2", "tag": None}],
                "equipment_id")
     db.guardar("documents", [
-        {"doc_id": "ga1", "tag": "80V01", "doc_type": "GA", "rev": 1, "data_alert": False, "file_name": "ga1.pdf"},
-        {"doc_id": "ga2", "tag": "80V01", "doc_type": "GA", "rev": 2, "data_alert": True, "file_name": "ga2.pdf"},
-        {"doc_id": "hdm", "tag": "80V01", "doc_type": "HDM", "rev": None, "data_alert": None, "file_name": "h.pdf"},
-        {"doc_id": "ref", "tag": "80V01", "doc_type": "REFERENCE_MODEL", "rev": 2, "file_name": "r.ifc"},
+        {"doc_id": "ga1", "tag": "30V07", "doc_type": "GA", "rev": 1, "data_alert": False, "file_name": "ga1.pdf"},
+        {"doc_id": "ga2", "tag": "30V07", "doc_type": "GA", "rev": 2, "data_alert": True, "file_name": "ga2.pdf"},
+        {"doc_id": "hdm", "tag": "30V07", "doc_type": "HDM", "rev": None, "data_alert": None, "file_name": "h.pdf"},
+        {"doc_id": "ref", "tag": "30V07", "doc_type": "REFERENCE_MODEL", "rev": 2, "file_name": "r.ifc"},
     ], "doc_id")
     campo = {"field_path": "DESIGN_DATA:DESIGN.design_pressure", "entity_type": "DESIGN_DATA",
              "entity_key": "DESIGN", "field_name": "design_pressure", "value_num": 18.0, "unit": "barg",
              "source_doc_id": "ga2", "source_page_id": "ga2_p001", "source_bbox_pt": [1, 2, 3, 4],
              "source_ref": "c-n3-0", "source_ref_type": "TABLE_CELL"}
     db.guardar("extracted_fields", [
-        {"json_id": "v1", "source_table": "VALIDATED", "validated_extraction_id": "ve1", "tag": "80V01", "rev": 1,
+        {"json_id": "v1", "source_table": "VALIDATED", "validated_extraction_id": "ve1", "tag": "30V07", "rev": 1,
          "created_at": "2026-11-01T10:00:00+00:00", "fields": [dict(campo, value_num=10.0)]},
-        {"json_id": "v2", "source_table": "VALIDATED", "validated_extraction_id": "ve2", "tag": "80V01", "rev": 2,
+        {"json_id": "v2", "source_table": "VALIDATED", "validated_extraction_id": "ve2", "tag": "30V07", "rev": 2,
          "created_at": "2026-11-02T10:00:00+00:00", "fields": [campo]},
         {"json_id": "m2", "source_table": "MODIFIED", "validated_extraction_id": "ve2", "modification_id": "m2",
-         "tag": "80V01", "rev": 2, "created_at": "2026-11-03T10:00:00+00:00",
+         "tag": "30V07", "rev": 2, "created_at": "2026-11-03T10:00:00+00:00",
          "fields": [dict(campo, value_num=20.0),
                     dict(campo, field_path="NOZZLE:N3.theta", entity_type="NOZZLE", entity_key="N3",
                          field_name="theta", value_num=90.0, unit="deg")]},
@@ -269,18 +269,18 @@ def db(tmp_path):
 
 def test_almacen_version_vigente_por_revision(db):
     d = DatosAlmacen(db)
-    assert d.tags() == ["80V01"]
-    vs = d.versiones("80V01")
+    assert d.tags() == ["30V07"]
+    vs = d.versiones("30V07")
     assert [(v.rev, v.json_id, v.origen, v.modification_id) for v in vs] == [(1, "v1", "VALIDATED", None),
                                                                               (2, "m2", "MODIFIED", "m2")]
     assert vs[1].campos[0]["source_bbox_pt"] == {"x0": 1, "y0": 2, "x1": 3, "y1": 4}
-    assert [v.json_id for v in d.versiones("80V01", 1)] == ["v1"] and d.versiones("81V01") == []
+    assert [v.json_id for v in d.versiones("30V07", 1)] == ["v1"] and d.versiones("31V07") == []
 
 
 def test_almacen_documentos_sin_modelo_de_referencia(db):
     d = DatosAlmacen(db)
-    assert [(x["doc_id"], x["data_alert"]) for x in d.documentos("80V01", 2)] == [("ga2", True), ("hdm", False)]
-    assert [x["doc_id"] for x in d.documentos("80V01", None)] == ["ga1", "ga2", "hdm"]
+    assert [(x["doc_id"], x["data_alert"]) for x in d.documentos("30V07", 2)] == [("ga2", True), ("hdm", False)]
+    assert [x["doc_id"] for x in d.documentos("30V07", None)] == ["ga1", "ga2", "hdm"]
 
 
 def test_almacen_evidencia_de_celda_trae_su_fila_y_de_fragmento_su_region(db):
@@ -316,10 +316,10 @@ def test_almacen_fragmento_con_lo_que_sigue_en_su_linea(db):
 
 def test_consultor_sobre_el_almacen_responde_con_la_modificacion_y_busca_en_el_origen(db):
     c = Consultor(DatosAlmacen(db))
-    r = c.consultar_campo("presión de diseño de 80V01 rev 2")
+    r = c.consultar_campo("presión de diseño de 30V07 rev 2")
     assert r["estado"] == "RESUELTO" and r["valores"][0]["valor"] == 20.0
     assert "alerta de datos" in " ".join(r["valores"][0]["avisos"])
-    r = c.consultar_campo("material de la N3 del 80V01 rev 2")
+    r = c.consultar_campo("material de la N3 del 30V07 rev 2")
     assert r["estado"] == "NO_ENCONTRADO"
     assert r["evidencia_origen"]["filas"][0]["celdas"][1]["texto"] == "SA-105"
-    assert ejecutar("buscar_en_documento", {"tag": "80V01", "rev": 2, "cabecera": "MATERIAL"}, c)["estado"] == "VARIOS"
+    assert ejecutar("buscar_en_documento", {"tag": "30V07", "rev": 2, "cabecera": "MATERIAL"}, c)["estado"] == "VARIOS"

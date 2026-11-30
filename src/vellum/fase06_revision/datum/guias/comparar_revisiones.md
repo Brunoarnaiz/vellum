@@ -2,7 +2,7 @@
 name: comparar_revisiones
 description: Comparar dos revisiones de un plano (rev 1 frente a rev 2) dato a dato; qué cambia, qué aparece, qué desaparece y en qué página está cada valor.
 triggers: []
-examples: qué cambia entre la rev 1 y la rev 2 de 80V01 | compara las revisiones de BF-C-0003 | ha cambiado la presión de diseño en la rev 2 | diferencias de boquillas entre revisiones
+examples: qué cambia entre la rev 1 y la rev 2 de 30V07 | compara las revisiones de KX-C-0003 | ha cambiado la presión de diseño en la rev 2 | diferencias de boquillas entre revisiones
 ---
 # Comparar revisiones
 

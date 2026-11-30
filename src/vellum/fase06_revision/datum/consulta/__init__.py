@@ -12,7 +12,7 @@ Viene de ``rag/`` de hack-tc03 sin el respaldo por vectores, el indexador (``ext
 fases 03 y 04), el bucle de prueba ``rag/chat.py`` ni la CLI.
 
     from vellum.fase06_revision.datum.consulta import Consultor, DatosAlmacen, ejecutar
-    ejecutar("consultar_campo", {"pregunta": "presión de diseño de 80V01"}, Consultor(DatosAlmacen(db)))
+    ejecutar("consultar_campo", {"pregunta": "presión de diseño de 30V07"}, Consultor(DatosAlmacen(db)))
 """
 
 from .consultor import Consultor

@@ -69,7 +69,7 @@ def test_primera_marca_de_una_tabla_cortada_sin_cabecera_no_se_pierde():
     assert not any(r["is_header"] for r in rows)
     assert [r["row_key"] for r in rows if r["col_idx"] == 1] == ["N6", "N7", "N8"]
     assert rows[1]["numeric_value"] == 4.0
-    assert header_levels([["ITEM Nº", "81V01"], ["Design Code:", "ASME"]]) == 1
+    assert header_levels([["ITEM Nº", "31V07"], ["Design Code:", "ASME"]]) == 1
     assert header_levels([["", "01", "WEIGHT TABLE (Kgs.)"], ["", "", "EMPTY WEIGHT"]]) == 1
     assert header_levels([["1", "", ""], ["", "NOTES", "MATERIALS"], ["2", "Note", "Text"]]) == 2
 
@@ -178,7 +178,7 @@ def test_row_key_es_la_marca_y_nunca_la_etiqueta():
     assert [r["row_key"] for r in cell_rows(t, None) if r["col_idx"] == 1] == [None, "781", None]
     # Hoja de datos: la columna de etiquetas (ITEM Nº encima) no trae marcas, así que no es MARK ni da row_key
     # (antes salían «Joint efficiency», «35 °C»…).
-    sheet = [["ITEM Nº", "81V01"], ["Design Code:", "ASME VIII"], ["Joint efficiency", "1.0"], ["PWHT:", "AS PER CODE"],
+    sheet = [["ITEM Nº", "31V07"], ["Design Code:", "ASME VIII"], ["Joint efficiency", "1.0"], ["PWHT:", "AS PER CODE"],
              ["Radiography:", "FULL"]]
     t2 = Table((0, 0, 1, 1), sheet, 1, sheet[0], ["MARK", "UNKNOWN"], "DESIGN_DATA", 0, 0.9)
     refine_roles(t2)

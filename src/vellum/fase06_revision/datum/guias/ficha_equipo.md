@@ -2,7 +2,7 @@
 name: ficha_equipo
 description: Ficha resumida de un equipo; dimensiones, condiciones de diseño, soporte, pesos y boquillas, con la página de cada dato.
 triggers: [pantalla]
-examples: dame la ficha de 80V01 | resúmeme BF-C-0003 | qué sabes del recipiente BU-V-110 | datos principales de la columna BW-C-0001
+examples: dame la ficha de 30V07 | resúmeme KX-C-0003 | qué sabes del recipiente KU-V-110 | datos principales de la columna KW-C-0001
 ---
 # Ficha de equipo
 

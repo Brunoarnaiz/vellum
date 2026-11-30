@@ -130,7 +130,7 @@ python -m vellum ingesta upload ~/ruta/a/planos       # a documents/datos_reto/ 
 python -m vellum ingesta run [--owner CORREO]         # registro → preprocesado → clasificación
 python -m vellum ingesta status
 python -m vellum ingesta review --list                # los NEEDS_REVIEW
-python -m vellum ingesta review --tag 62T02 --set SUPPORT_TYPE=FLAT_BOTTOM_ANCHORED
+python -m vellum ingesta review --tag 47T05 --set SUPPORT_TYPE=FLAT_BOTTOM_ANCHORED
 ```
 
 | Comando | Qué hace |
@@ -155,8 +155,8 @@ cada paso: `python -m vellum ingesta <paso> --help`.
 
 ```bash
 python -m vellum ingesta users --email ana@empresa.es --role ADMIN       # el primer ADMIN, con la clave secreta
-python -m vellum ingesta access --tag 62T02                               # acceso de los planos de un equipo
-python -m vellum ingesta access --plan GAD_62T02_rev1.pdf --set PRIVATE --owner ana@empresa.es --share bea@empresa.es:WRITE
+python -m vellum ingesta access --tag 47T05                               # acceso de los planos de un equipo
+python -m vellum ingesta access --plan GAD_47T05_rev1.pdf --set PRIVATE --owner ana@empresa.es --share bea@empresa.es:WRITE
 ```
 
 **Ficheros que no caben.** Storage admite como mucho `VELLUM_STORAGE_MAX_MB` por fichero. `upload` sube un IFC más

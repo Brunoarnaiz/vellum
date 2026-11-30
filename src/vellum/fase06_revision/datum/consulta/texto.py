@@ -50,5 +50,5 @@ def alguno(terminos: tuple[str, ...] | list[str], toks: list[str]) -> bool:
 
 
 def compacto(texto: str) -> str:
-    """Solo letras y cifras en mayúsculas: '80-V-01' → '80V01', 'n 3' → 'N3'."""
+    """Solo letras y cifras en mayúsculas: '30-V-07' → '30V07', 'n 3' → 'N3'."""
     return re.sub(r"[^A-Za-z0-9]", "", texto or "").upper()

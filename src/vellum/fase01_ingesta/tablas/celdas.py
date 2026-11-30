@@ -107,7 +107,7 @@ def row_mark(text: str) -> str | None:
     cabecera (Pos., Qty., Nº de una subtabla dentro de la tabla)."""
     toks = [w for w in (_EDGES.sub("", w).upper() for w in text.split()) if w]
     if len(toks) == 1 and len(toks[0]) > 8 and not _MARK_TOKEN.match(toks[0]):
-        return None             # un código largo (HDM-BF-C-0003, el nº de documento del pie) no es una marca
+        return None             # un código largo (HDM-KX-C-0003, el nº de documento del pie) no es una marca
     if len(toks) <= 1:
         return toks[0] if toks and (any(ch.isdigit() for ch in toks[0]) or len(toks[0]) <= 3
                                     and toks[0] not in _HEADER_WORDS) else None

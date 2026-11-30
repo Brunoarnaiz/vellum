@@ -71,7 +71,7 @@ def _weight_cell(v: dict, label: dict, spans: list[dict]) -> bool:
     """Si el valor que sigue a un rótulo de peso es de verdad un peso:
     * una cifra con, como mucho, su unidad («10.- OPEN NOZZLES TO BE CLOSED…» es una nota, no 10 kg);
     * positivo, y de una tabla de pesos y no de una de cargas: una fila con varias cifras (Fx, Fy, Fz…) o una columna en newtons
-      («(N)» encima) es la tabla de cargas de cimentación (BU-V-110: «EMPTY WEIGHT  - 440321» en N por silleta)."""
+      («(N)» encima) es la tabla de cargas de cimentación (KU-V-110: «EMPTY WEIGHT  - 440321» en N por silleta)."""
     if not _WEIGHT_VALUE.match(v["text"]) or re.match(r"\s*[:=]?\s*[-–]", v["text"]):
         return False                     # una nota, o un valor negativo (un peso no lo es; una carga hacia abajo sí)
     ly = center(label["bbox_pt"])[1]

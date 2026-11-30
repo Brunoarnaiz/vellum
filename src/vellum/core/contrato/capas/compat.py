@@ -128,7 +128,7 @@ def _comp(model: dict, prefix: str) -> list[dict]:
 def _cuello_por_norma(p: dict) -> dict:
     """Diámetro exterior del cuello de una boquilla. Si salió de la tabla ASME B36.10M (regla STD.ASME_B36_10M) se
     recalcula con el NPS final, como en resolve.em_to_b: el juez de la fase 03 puede cambiar el NPS después y el
-    derivado se quedaba con el anterior (62T02: NPS 12 con cuello de 42", 1067 mm, y G10 fallaba)."""
+    derivado se quedaba con el anterior (47T05: NPS 12 con cuello de 42", 1067 mm, y G10 fallaba)."""
     neck = p["neck_outer_diameter"]
     nps = (p.get("nps") or {}).get("v")
     if nps is None or not str(neck.get("rule") or "").startswith("STD.ASME_B36_10M"):

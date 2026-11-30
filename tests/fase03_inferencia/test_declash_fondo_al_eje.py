@@ -17,7 +17,7 @@ def _p(v, **kw):
 
 
 def _comps() -> list[dict]:
-    # BF-V-0016 rev1: fondo superior de 800 mm; B1 (6") apartada del eje por su orientación deducida y el venteo V1
+    # KX-V-0016 rev1: fondo superior de 800 mm; B1 (6") apartada del eje por su orientación deducida y el venteo V1
     # cerca, en la misma orientación: las caras se solapan
     return [
         {"id": "SHELL:1", "type": "SHELL", "params": {"s0": _p(0.0), "s1": _p(2150.0), "inner_diameter": _p(800.0)}},

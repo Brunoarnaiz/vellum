@@ -74,7 +74,7 @@ def _g11_con(monkeypatch, tmp_path, ref_nozzles: int, ours_nozzles: int, score: 
 
 
 def test_g11_referencia_ilegible_no_bloquea_pero_guarda_las_cifras(monkeypatch, tmp_path):
-    # BF-C-0003: el comparador lee 245 «boquillas» en su IFC de referencia y la nota (52) no mide el modelo
+    # KX-C-0003: el comparador lee 245 «boquillas» en su IFC de referencia y la nota (52) no mide el modelo
     row, gate, reason = _g11_con(monkeypatch, tmp_path, ref_nozzles=245, ours_nozzles=14, score=52.2)
     assert (row["status"], gate, reason) == ("REFERENCE_INCOMPATIBLE", "PASS", "REFERENCE_NOZZLES_UNREADABLE")
     assert row["metrics"]["score"] == 52.2 and row["metrics"]["iou"] == 0.69
@@ -146,7 +146,7 @@ def test_fondos_en_los_extremos():
 
 
 def test_platos_interiores_no_son_fondos():
-    # Columna con bandejas planas dentro de la envolvente y sin fondos reconocidos (caso BF-C-0003).
+    # Columna con bandejas planas dentro de la envolvente y sin fondos reconocidos (caso KX-C-0003).
     rec = _rec(80.0, 32945.0, 4200.0)
     _head_depths(rec, [_part(5065.0, 5075.0), _part(5925.0, 5935.0)], 2100.0)
     assert rec.head_depth_bottom is None and rec.head_depth_top is None
@@ -215,7 +215,7 @@ def test_holgura_en_el_borde():
 
 
 def test_miles_de_piezas_en_segundos():
-    """BW-C-0001 mete 10 047 piezas: el doble bucle tardaba ~2,7 min por llamada."""
+    """KW-C-0001 mete 10 047 piezas: el doble bucle tardaba ~2,7 min por llamada."""
     parts = _piezas(8000, 7, lado=60000.0, tam=(5.0, 300.0))
     t = time.perf_counter()
     groups = _cluster(parts)

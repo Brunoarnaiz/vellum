@@ -15,12 +15,12 @@ from vellum.fase01_ingesta.preprocesado.texto import (garbled_ratio, is_garbled_
 
 
 def test_nombres():
-    n = parse_name("GAD_BF-C-0001_rev2.pdf")
-    assert (n.tag, n.doc_type_hint, n.rev, n.naming_pattern) == ("BF-C-0001", "GA", 2, "STANDARD")
-    assert parse_name("HDM_BP-T-710_rev1.pdf").rev == 1
-    assert parse_name("HDM_62T02.pdf").rev is None
-    assert parse_name("VESOR_80V01.pdf").doc_type_hint == "ORIENTATION"
-    assert parse_name("BF-C-0003.ifc").doc_type_hint == "REFERENCE_MODEL"
+    n = parse_name("GAD_KX-C-0001_rev2.pdf")
+    assert (n.tag, n.doc_type_hint, n.rev, n.naming_pattern) == ("KX-C-0001", "GA", 2, "STANDARD")
+    assert parse_name("HDM_KP-T-710_rev1.pdf").rev == 1
+    assert parse_name("HDM_47T05.pdf").rev is None
+    assert parse_name("VESOR_30V07.pdf").doc_type_hint == "ORIENTATION"
+    assert parse_name("KX-C-0003.ifc").doc_type_hint == "REFERENCE_MODEL"
     m = parse_name("COMPRESOR-GA2-Rev0.pdf")
     assert (m.tag, m.rev, m.naming_pattern, m.doc_type_hint) == ("COMPRESOR-GA2", 0, "LEGACY", "GA")
     assert parse_name("LEEME.txt").doc_type_hint == "OTHER"

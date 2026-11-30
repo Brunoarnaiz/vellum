@@ -21,7 +21,7 @@ _EXTERNO = re.compile(r"""<(?:script|link|img|iframe)\b[^>]*\b(?:src|href)\s*=\s
 
 
 def nombre_archivo(nombre: str, titulo: str = "") -> str:
-    """«Informe boquillas 80V01» → ``informe_boquillas_80v01.html`` (sin acentos ni caracteres raros)."""
+    """«Informe boquillas 30V07» → ``informe_boquillas_30v07.html`` (sin acentos ni caracteres raros)."""
     base = (nombre or titulo or "").strip()
     base = re.sub(r"\.html?$", "", base, flags=re.I)
     base = unicodedata.normalize("NFKD", base).encode("ascii", "ignore").decode("ascii")
@@ -78,7 +78,7 @@ DEFINICION: dict[str, Any] = {
         "español y con @media print para A4. No pegues el HTML en tu respuesta."),
     "input_schema": {"type": "object", "properties": {
         "nombre": {"type": "string",
-                   "description": "Nombre del fichero sin extensión, corto (p. ej. informe_boquillas_80V01)."},
+                   "description": "Nombre del fichero sin extensión, corto (p. ej. informe_boquillas_30V07)."},
         "titulo": {"type": "string", "description": "Título del documento, para la tarjeta del chat."},
         "html": {"type": "string", "description": "Documento HTML completo y autocontenido."}},
         "required": ["nombre", "titulo", "html"]},

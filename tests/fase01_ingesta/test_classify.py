@@ -37,10 +37,10 @@ def labels(props):
 # ---------------------------------------------------------------- reglas
 
 def test_columna_con_platos_y_faldon_aunque_la_hdm_cite_sillas_y_patas():
-    evs = [ev("BW-C-0001", "GA", ["TRAY #01", "TRAY #02", "SKIRT", "ANILLO FALDON", "ASME VIII DIV 1", "300#", "3200 mm"]),
-           ev("BW-C-0001", "DATASHEET", ["MECHANICAL DATASHEET FOR SOUR WATER STRIPPER", "Saddle & Base Plate:",
+    evs = [ev("KW-C-0001", "GA", ["TRAY #01", "TRAY #02", "SKIRT", "ANILLO FALDON", "ASME VIII DIV 1", "300#", "3200 mm"]),
+           ev("KW-C-0001", "DATASHEET", ["MECHANICAL DATASHEET FOR SOUR WATER STRIPPER", "Saddle & Base Plate:",
                                          "Leg & Base Plate:", "PER SADDLE", "Transport Saddles"])]
-    d = labels(C.rules_equipment("BW-C-0001", evs))
+    d = labels(C.rules_equipment("KW-C-0001", evs))
     assert d["EQUIPMENT_CLASS"].value == "COLUMN" and d["EQUIPMENT_CLASS"].confidence >= 0.9
     assert d["SUPPORT_TYPE"].value == "SKIRT" and d["SUPPORT_TYPE"].agree
     assert d["FAMILY"].value == "STATIC"
@@ -49,49 +49,49 @@ def test_columna_con_platos_y_faldon_aunque_la_hdm_cite_sillas_y_patas():
 
 
 def test_tanque_api650_patas_del_techo_no_son_soporte():
-    evs = [ev("BP-T-710", "DATASHEET", ["API 650", "BIONAPHTHA PRODUCT STORAGE TANK", "Landing Legs",
+    evs = [ev("KP-T-710", "DATASHEET", ["API 650", "BIONAPHTHA PRODUCT STORAGE TANK", "Landing Legs",
                                         "Field Adjustable Legs?", "ANNULAR PLATE", "Column Lateral Load"])]
-    d = labels(C.rules_equipment("BP-T-710", evs))
+    d = labels(C.rules_equipment("KP-T-710", evs))
     assert d["EQUIPMENT_CLASS"].value == "TANK"
     assert d["SUPPORT_TYPE"].value == "FLAT_BOTTOM_ANCHORED"
     assert d["DESIGN_CODE"].value == "API_650"
 
 
 def test_ko_drum_con_sillas_es_horizontal_aunque_cite_otra_columna():
-    evs = [ev("80V01", "GA", ["(HORIZONTAL VESSEL)", "FIXED SADDLE", "SLIDING SADDLE"]),
-           ev("80V01", "DATASHEET", ["MECHANICAL DATASHEET FOR MAINTENANCE FLARE K.O. DRUM",
+    evs = [ev("30V07", "GA", ["(HORIZONTAL VESSEL)", "FIXED SADDLE", "SLIDING SADDLE"]),
+           ev("30V07", "DATASHEET", ["MECHANICAL DATASHEET FOR MAINTENANCE FLARE K.O. DRUM",
                                      "maximum foundation bearing pressure, being the column resting",
                                      "feed from Fractionator"])]
-    d = labels(C.rules_equipment("80V01", evs))
+    d = labels(C.rules_equipment("30V07", evs))
     assert d["EQUIPMENT_CLASS"].value == "HORIZONTAL_VESSEL"
     assert d["SUPPORT_TYPE"].value == "SADDLES"
 
 
 def test_recipiente_vertical_sobre_patas_con_nota_que_enumera_soportes():
-    evs = [ev("BF-V-0016", "GA", ['DETAIL "LEGS"', "SUPPORT LEGS FOR VERTICAL VESSELS", "(SADDLES, LEGS, BRACKETS)"]),
-           ev("BF-V-0016", "DATASHEET", ["MECHANICAL DATASHEET FOR FUEL GAS K.O. DRUM", "Fractionator reboiler"])]
-    d = labels(C.rules_equipment("BF-V-0016", evs))
+    evs = [ev("KX-V-0016", "GA", ['DETAIL "LEGS"', "SUPPORT LEGS FOR VERTICAL VESSELS", "(SADDLES, LEGS, BRACKETS)"]),
+           ev("KX-V-0016", "DATASHEET", ["MECHANICAL DATASHEET FOR FUEL GAS K.O. DRUM", "Fractionator reboiler"])]
+    d = labels(C.rules_equipment("KX-V-0016", evs))
     assert d["EQUIPMENT_CLASS"].value == "VERTICAL_VESSEL"
     assert d["SUPPORT_TYPE"].value == "LEGS"
 
 
 def test_tag_contenido_parecido_y_ausente():
-    assert reglas._tag_proposal(ev("62T02", "GA", ["Design date tank 62T02"]), "62T02", "e").evidence_text.startswith("CONTENT")
-    assert reglas._tag_proposal(ev("62T02", "DATASHEET", ["(tank T60T02)"]), "62T02", "e").evidence_text.startswith("MISMATCH")
-    assert reglas._tag_proposal(ev("80V01", "GA", ["SADDLE"]), "80V01", "e").evidence_text.startswith("FILENAME")
+    assert reglas._tag_proposal(ev("47T05", "GA", ["Design date tank 47T05"]), "47T05", "e").evidence_text.startswith("CONTENT")
+    assert reglas._tag_proposal(ev("47T05", "DATASHEET", ["(tank T40T05)"]), "47T05", "e").evidence_text.startswith("MISMATCH")
+    assert reglas._tag_proposal(ev("30V07", "GA", ["SADDLE"]), "30V07", "e").evidence_text.startswith("FILENAME")
 
 
 # ---------------------------------------------------------------- decisión
 
 def test_fuentes_que_coinciden_dan_auto_ok_y_las_que_discrepan_revision():
-    evs = [ev("BF-C-0008", "GA", ["ABSORBER", "TRAY #1", "TRAY #2", "SKIRT", "FALDON"])]
-    props = C.rules_equipment("BF-C-0008", evs)
-    res = C.decide_equipment("BF-C-0008", props, PROFILES, None, NOW, llm_ok=True)
+    evs = [ev("KX-C-0008", "GA", ["ABSORBER", "TRAY #1", "TRAY #2", "SKIRT", "FALDON"])]
+    props = C.rules_equipment("KX-C-0008", evs)
+    res = C.decide_equipment("KX-C-0008", props, PROFILES, None, NOW, llm_ok=True)
     assert res.equipment["classification_status"] == "AUTO_OK"
     assert res.equipment["profile_id"] == "STATIC_VESSEL" and res.equipment["review_reason"] is None
     assert res.equipment["label_version"] == 1
-    llm = C.Proposal("EQUIPMENT", "EQUIPMENT_CLASS", "HORIZONTAL_VESSEL", "LLM", 0.8, equipment_id_for("BF-C-0008"))
-    res = C.decide_equipment("BF-C-0008", props + [llm], PROFILES, None, NOW, llm_ok=True)
+    llm = C.Proposal("EQUIPMENT", "EQUIPMENT_CLASS", "HORIZONTAL_VESSEL", "LLM", 0.8, equipment_id_for("KX-C-0008"))
+    res = C.decide_equipment("KX-C-0008", props + [llm], PROFILES, None, NOW, llm_ok=True)
     assert res.equipment["classification_status"] == "NEEDS_REVIEW"
     assert res.equipment["signals_agree"] is False
     assert "HORIZONTAL_VESSEL" in res.equipment["review_reason"]
@@ -152,10 +152,10 @@ def test_respuesta_del_llm_plana_o_anidada_y_cita_inventada():
     data = {"equipment_class": "COLUMN", "equipment_class_confidence": 0.99, "equipment_class_evidence": "TRAY #01",
             "support_type": {"value": "SKIRT", "confidence": 0.9, "evidence": "texto que no existe"},
             "family": "STATIC", "family_confidence": 0.9, "family_evidence": "VISUAL: carcasa"}
-    e = ev("BF-C-0001", "GA", ["TRAY #01", "SKIRT"])
+    e = ev("KX-C-0001", "GA", ["TRAY #01", "SKIRT"])
     llm = C.LlmClassifier.__new__(C.LlmClassifier)
     llm.model_name = "claude-haiku-5-5"
-    props = {p.label: p for p in llm.to_proposals("BF-C-0001", [e], data, C.build_digest("BF-C-0001", [e]), False)}
+    props = {p.label: p for p in llm.to_proposals("KX-C-0001", [e], data, C.build_digest("KX-C-0001", [e]), False)}
     assert props["EQUIPMENT_CLASS"].confidence == C.LLM_CONF_CAP          # recortada a 0,85
     assert props["EQUIPMENT_CLASS"].evidence_page_id == e.pages[0]["page_id"]
     assert props["SUPPORT_TYPE"].confidence <= C.LLM_UNVERIFIED_CAP       # la cita no está en la evidencia

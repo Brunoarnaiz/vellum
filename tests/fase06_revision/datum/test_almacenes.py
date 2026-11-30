@@ -38,7 +38,7 @@ def test_publicar_y_leer_el_catalogo(db):
 def test_conversacion_crear_anadir_listar_y_abrir(db):
     uid = usuario_por_correo(db, "ana@x.es")
     st = Sesiones(db)
-    sid = str(st.crear(uid, "  presión   de diseño  ", "claude-haiku-5-5", tag="80V01")["session_id"])
+    sid = str(st.crear(uid, "  presión   de diseño  ", "claude-haiku-5-5", tag="30V07")["session_id"])
     st.anadir(sid, uid, [{"role": "user", "content": [{"type": "text", "text": "hola"}]}])
     st.anadir(sid, uid, [{"role": "assistant", "content": [{"type": "text", "text": "hola"}], "model": "m2",
                           "tokens_in": 10, "tokens_out": 5, "cost_usd": 0.000123}])

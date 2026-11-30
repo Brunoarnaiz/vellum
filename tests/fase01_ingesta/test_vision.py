@@ -105,7 +105,7 @@ def test_fila_de_titulo_sin_verticales_es_una_celda():
 
 
 def test_bloques_con_columnas_distintas_en_la_misma_rejilla():
-    # Lista de boquillas con dos bloques: arriba 2 columnas, abajo 3 (carcasa / techo en BP-T-710).
+    # Lista de boquillas con dos bloques: arriba 2 columnas, abajo 3 (carcasa / techo en KP-T-710).
     hs = [H(y, 0, 90) for y in (0, 10, 20, 30, 40)]
     vs = [V(0, 0, 40), V(90, 0, 40), V(45, 0, 20), V(30, 20, 40), V(60, 20, 40)]
     assert counts(vision.grid_rows(hs, vs, (0, 0, 90, 40))) == [2, 2, 3, 3]
@@ -122,7 +122,7 @@ def test_el_margen_de_los_triangulos_de_revision_no_es_columna():
 
 
 def test_el_hueco_entre_dos_tablas_apiladas_no_es_fila():
-    # GAD_BP-T-710_rev1: entre la tabla de la carcasa y la del techo hay una franja en blanco con línea arriba,
+    # GAD_KP-T-710_rev1: entre la tabla de la carcasa y la del techo hay una franja en blanco con línea arriba,
     # abajo y a la derecha (el marco de la columna), pero no a la izquierda. El modelo no la ve como fila.
     hs = [H(y, 0, 90) for y in (0, 10, 20, 30, 40, 50)]
     vs = [V(90, 0, 50)] + [V(x, 0, 20) for x in (0, 30, 60)] + [V(x, 30, 50) for x in (0, 30, 60)]
@@ -239,7 +239,7 @@ def test_si_no_cuadra_ninguno_la_tabla_se_queda_con_el_ocr():
 
 
 def test_texto_en_una_celda_vacia_de_la_imagen_no_vale_aunque_cuadre():
-    # HDM_80V01 p10: Haiku partió una nota y metió el texto en la celda estrecha de revisión, que está vacía.
+    # HDM_30V07 p10: Haiku partió una nota y metió el texto en la celda estrecha de revisión, que está vacía.
     def shifted(wanted):
         rows = [[f"r{i}c{j}" if (i, j) != (1, 2) else "" for j in range(n)] for i, n in enumerate(wanted)]
         rows[2][2] = "texto corrido"                   # (2, 2) no tiene tinta

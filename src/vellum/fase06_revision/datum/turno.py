@@ -1,6 +1,6 @@
 """Un turno de Datum de principio a fin: catálogo → conversación → guías → bucle. Lo usan la CLI y la API.
 
-    resultado = await turno(db, mensaje="presión de diseño de 80V01 rev 2", usuario="ana@x.es", emit=emit)
+    resultado = await turno(db, mensaje="presión de diseño de 30V07 rev 2", usuario="ana@x.es", emit=emit)
 
 Con ``user_id`` la conversación se guarda en ``datum_sessions`` (nueva, o la de ``sesion`` si es suya); sin él el
 turno no deja rastro (CLI de prueba). Las lecturas van por ``db``: quien llama decide con qué permisos (la API pasa un

@@ -20,7 +20,7 @@ def _table(cells, levels, roles, kind="UNKNOWN"):
 # ---------------------------------------------------------------- líneas de la rejilla
 
 def test_un_trazo_de_otra_zona_no_se_traga_una_linea_de_la_tabla():
-    # GAD_BF-C-0003_rev2: el trazo corto (y=1434,96 en x 2281–2323) se comía la línea de tabla de debajo y las
+    # GAD_KX-C-0003_rev2: el trazo corto (y=1434,96 en x 2281–2323) se comía la línea de tabla de debajo y las
     # filas L7, L8 y P1 quedaban en una.
     out = _merge([Seg(1434.96, 2281.4, 2323.1), Seg(1435.68, 70.8, 990.0), Seg(1434.0, 2099.0, 2140.7)])
     assert any(abs(s.pos - 1435.68) < 0.8 and s.a < 71 and s.b > 989 for s in out)
@@ -31,7 +31,7 @@ def test_un_trazo_de_otra_zona_no_se_traga_una_linea_de_la_tabla():
 
 def test_una_linea_colineal_no_pega_dos_tablas_vecinas():
     # Tabla A (x 0–100, 9 filas) y tabla B (x 100–200, 7 filas) con el borde común en x=100; una línea de A sigue
-    # colineal con una de B y, al unirse, cruza el borde (GAD_BF-C-0008_rev1).
+    # colineal con una de B y, al unirse, cruza el borde (GAD_KX-C-0008_rev1).
     hs = [Seg(0, 0, 200), Seg(100, 0, 200)]
     hs += [Seg(y, 0, 100) for y in (10, 20, 30, 40, 50, 70, 80, 90)]
     hs += [Seg(y, 100, 200) for y in (12.5, 25, 37.5, 62.5, 75, 87.5)]
@@ -43,9 +43,9 @@ def test_una_linea_colineal_no_pega_dos_tablas_vecinas():
 
 # ---------------------------------------------------------------- cabecera y papeles
 
-HDM_81V01 = [
+HDM_31V07 = [
     ["", "REV", "", "", "", "", "", "", "", ""],
-    ["1", "", "ITEM Nº", "81V01", "", "", "SERVICE", "VENT", "", ""],
+    ["1", "", "ITEM Nº", "31V07", "", "", "SERVICE", "VENT", "", ""],
     ["2", "", "", "NOZZLES MECHANICAL", "", "", "INFORMATION", "(See Notes)", "", ""],
     ["3", "", "Mark Nº", "Quantity", "Size", "Service", "Rating (V.20, VP.6)", "Facing", "Reinforcing", "Notes"],
     ["4", "", "N1", "1", '24"', "INLET", "150#", "WN", "SRN", "W/ HALF OPEN PIPE"],
@@ -57,10 +57,10 @@ HDM_81V01 = [
 
 
 def test_la_cabecera_de_la_hoja_de_datos_va_debajo_del_titulo():
-    assert header_levels(HDM_81V01) == 4
-    levels = header_levels(HDM_81V01)
-    leaf = HDM_81V01[levels - 1]
-    t = _table(HDM_81V01, levels, ["UNKNOWN"] * len(leaf))
+    assert header_levels(HDM_31V07) == 4
+    levels = header_levels(HDM_31V07)
+    leaf = HDM_31V07[levels - 1]
+    t = _table(HDM_31V07, levels, ["UNKNOWN"] * len(leaf))
     # como en detect_tables: primero el nivel más bajo de la cabecera, luego la cabecera entera de la columna
     t.column_roles = [column_role(lf) if column_role(lf) != "UNKNOWN" else column_role(h) for lf, h in zip(leaf, t.header)]
     finish_table(t, None)
@@ -147,11 +147,11 @@ def test_el_tipo_lo_decide_antes_la_cabecera_que_el_texto_de_encima():
 
 
 def test_el_tipo_lo_da_lo_primero_que_dice_la_tabla():
-    # GAD_BF-C-0008_rev2, GAD_BW-C-0001_rev2: la tabla de pesos menciona las boquillas en su contenido
+    # GAD_KX-C-0008_rev2, GAD_KW-C-0001_rev2: la tabla de pesos menciona las boquillas en su contenido
     cells = [["WEIGHT & CAPACITY (HOLD)", "", "Shell + Heads + Nozzles + Equipment Supports"],
              ["Fabrication Weight (Kg):", "10852", "Shell + Heads + Nozzles"], ["Empty Weight (Kg):", "31854", "x"]]
     assert table_kind(_table(cells, 1, ["UNKNOWN"] * 3), None) == "WEIGHTS"
-    # GAD_BU-V-110: cargas de las silletas, no de boquillas
+    # GAD_KU-V-110: cargas de las silletas, no de boquillas
     saddle = [["FOUNDATION LOADS AT BASE", "", ""], ["Axis", "Fx(Kg)", "Mx(Nm)"], ["X", "1200", "300"]]
     assert table_kind(_table(saddle, 1, ["UNKNOWN", "FORCE", "MOMENT"]), None) == "FOUNDATION_LOADS"
     # una tabla de boquillas sigue siéndolo
@@ -160,7 +160,7 @@ def test_el_tipo_lo_da_lo_primero_que_dice_la_tabla():
 
 
 def test_marcas_con_letra_antes_que_el_numero_de_linea():
-    # HDM_80V01 p2: continuación de la tabla de boquillas cortada aparte, con el nº de línea del formulario delante
+    # HDM_30V07 p2: continuación de la tabla de boquillas cortada aparte, con el nº de línea del formulario delante
     cells = [["9", "N6", "1", '4"', "150#"], ["10", "K1", "1", '4"', "150#"], ["11", "K3A", "1", '4"', "150#"],
              ["12", "K3B", "1", '4"', "150#"]]
     t = _table(cells, 1, ["UNKNOWN", "UNKNOWN", "UNKNOWN", "UNKNOWN", "UNKNOWN"], "NOZZLE_SCHEDULE")
@@ -169,7 +169,7 @@ def test_marcas_con_letra_antes_que_el_numero_de_linea():
 
 
 def test_una_columna_con_un_solo_texto_no_es_de_marcas():
-    # GAD_BF-C-0008_rev2: «… Nozzles …» en la cabecera da MARK, pero debajo solo hay una nota
+    # GAD_KX-C-0008_rev2: «… Nozzles …» en la cabecera da MARK, pero debajo solo hay una nota
     cells = [["Weight", "Shell + Heads + Nozzles"], ["Empty (Kg):", ""], ["", "1.- CANTIDAD DE EQUIPOS: 1 2.- DIMENSIONES"]]
     t = _table(cells, 1, ["UNKNOWN", "MARK"], "NOZZLE_SCHEDULE")
     refine_roles(t)
@@ -198,7 +198,7 @@ def test_la_fila_que_sigue_sin_marca_lleva_el_row_key_de_la_de_arriba():
 
 
 def test_una_subcabecera_dentro_de_la_tabla_no_es_continuacion():
-    # GAD_81V01: la subtabla TOEBEHOREN / ACCESSORIES va en la misma rejilla, con sus rótulos bajo columnas de
+    # GAD_31V07: la subtabla TOEBEHOREN / ACCESSORIES va en la misma rejilla, con sus rótulos bajo columnas de
     # valores (OD, RATING): no sigue a K5. Su fila de cabecera (Pos. · Qty.) tampoco, y «Pos.» no es una marca.
     cells = [["Pos.", "Size", "OD (mm)", "Rating", "Description"], ["K5", '2"', "82.5", "150#", "Temperature"],
              ["", "", "2 1", "TOEBEHOREN", "ACCESSORIES"], ["Pos.", "Qty.", "", "Remarks", "Description"],
@@ -209,8 +209,8 @@ def test_una_subcabecera_dentro_de_la_tabla_no_es_continuacion():
 
 
 def test_formulario_con_cajetin_al_pie_y_rotulo_de_seccion():
-    # HDM_BF-C-0003: la columna de nº de línea acaba con el cajetín (DOCUMENT TITLE) y las líneas vacías del
-    # formulario no siguen a la última boquilla. GAD_BF-V-0016_rev2: «DESIGN DATA» abre otra sección.
+    # HDM_KX-C-0003: la columna de nº de línea acaba con el cajetín (DOCUMENT TITLE) y las líneas vacías del
+    # formulario no siguen a la última boquilla. GAD_KX-V-0016_rev2: «DESIGN DATA» abre otra sección.
     cells = [["", "Mark Nº", "Size", "Service", "Notes"], ["1", "U1", '3"', "Utility", ""], ["2", "", "", "", ""],
              ["3", "", "", "", ""], ["4", "", "", "DESIGN DATA", ""], ["5", "V1", '2"', "Vent", ""],
              ["6", "", "", "connection", ""], ["DOCUMENT TITLE", "", "", "", ""]]

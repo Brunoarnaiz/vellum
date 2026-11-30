@@ -25,7 +25,7 @@ def header_levels(cells: list[list[str]]) -> int:
     (MARK, SIZE, RATING…), siempre que no tenga aspecto de datos (marcas, números).
 
     En las hojas de datos la cabecera de la tabla de boquillas va debajo de una fila de identificación (ITEM Nº
-    81V01 · SERVICE VENT) y de un título (NOZZLES MECHANICAL INFORMATION): es la cuarta fila. A partir de la
+    31V07 · SERVICE VENT) y de un título (NOZZLES MECHANICAL INFORMATION): es la cuarta fila. A partir de la
     cuarta se pide más (tres palabras de cabecera y la mitad de la fila), para que una etiqueta suelta de un
     formulario (DESIGN CODE) no alargue la cabecera."""
     levels = 1
@@ -38,7 +38,7 @@ def header_levels(cells: list[list[str]]) -> int:
         # Una tabla cortada puede empezar por N6, 1, 4", DRAIN, 150#, WN: esa fila es de datos.
         # No se inventa una cabecera ni se usa su última fila para dar papeles a las columnas.
         # Una descripción de datos puede contener una palabra de cabecera (VENTILATION NOZZLE).
-        # La primera celda tiene que ser un dato; ITEM Nº / 81V01 sigue siendo identificación.
+        # La primera celda tiene que ser un dato; ITEM Nº / 31V07 sigue siendo identificación.
         if (i == 0 and len(filled) >= 3 and _DATA.fullmatch(filled[0].strip())
                 and data_like * len(filled) >= 2 and data_like >= 0.4 and n_kw <= 1):
             return 0

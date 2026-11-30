@@ -56,7 +56,7 @@ def modelo(nombre: str) -> str:
 def razonamiento_breve() -> dict:
     """Parámetros para tareas acotadas (transcribir una tabla, rellenar una herramienta): esfuerzo bajo. Con el
     razonamiento por defecto de los modelos 5.5 la respuesta se cortaba en max_tokens; sin razonar nada, Haiku cuenta
-    peor las celdas (prueba del 28/11 en GAD_62T02_rev2: 0 celdas aceptadas sin razonamiento, 54 con esfuerzo bajo).
+    peor las celdas (prueba del 28/11 en GAD_47T05_rev2: 0 celdas aceptadas sin razonamiento, 54 con esfuerzo bajo).
     Quien lo usa deja margen en max_tokens, porque el razonamiento cuenta dentro del tope."""
     return {"output_config": {"effort": "low"}}
 

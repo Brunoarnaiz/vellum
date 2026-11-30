@@ -164,7 +164,7 @@ create index if not exists ix_equipment_profile_id on public.equipment (profile_
 
 comment on table public.equipment is 'Bronze · 1 fila = un equipo (TAG) con sus etiquetas finales de enrutado y el perfil de procesado asignado. Todos sus documentos (GA, HDM, VESOR…) comparten estas etiquetas.';
 comment on column public.equipment.equipment_id is 'Identificador del equipo';
-comment on column public.equipment.tag is 'TAG del equipo, único (BF-C-0001)';
+comment on column public.equipment.tag is 'TAG del equipo, único (KX-C-0001)';
 comment on column public.equipment.family is 'STATIC (recipientes, columnas, tanques) · ROTATING (bombas, compresores, turbinas) · STRUCTURE · UNKNOWN';
 comment on column public.equipment.equipment_class is 'VERTICAL_VESSEL · HORIZONTAL_VESSEL · COLUMN · TANK · PUMP · COMPRESSOR · TURBINE · UNKNOWN. Ampliable desde el catálogo';
 comment on column public.equipment.support_type is 'SKIRT (faldón) · LEGS (patas) · SADDLES (sillas) · FLAT_BOTTOM_ANCHORED (tanque anclado) · BASEPLATE_SKID (bancada) · UNKNOWN. Elige la plantilla 3D del soporte';
@@ -235,7 +235,7 @@ create index if not exists ix_documents_revision_of_doc_id on public.documents (
 
 comment on table public.documents is 'Bronze · 1 fila = un fichero recibido. Guarda la pista que da el nombre y el tipo final tras clasificar. No se borra nunca; solo cambia su estado.';
 comment on column public.documents.doc_id is 'Identificador único del documento (UUID)';
-comment on column public.documents.tag is 'Equipo, sacado del nombre del fichero (BF-C-0001)';
+comment on column public.documents.tag is 'Equipo, sacado del nombre del fichero (KX-C-0001)';
 comment on column public.documents.equipment_id is 'Equipo al que pertenece → equipment';
 comment on column public.documents.doc_type_hint is 'Tipo que sugiere el nombre del fichero. Es solo una pista';
 comment on column public.documents.doc_type is 'Tipo final tras clasificar: GA · DATASHEET (HDM) · ORIENTATION (VESOR) · STRUCTURE (ESTRUCTURA) · REFERENCE_MODEL (IFC) · VENDOR_PACKAGE · OTHER. Códigos genéricos, no los nombres propios de un proyecto';
@@ -946,7 +946,7 @@ comment on column public.ifc_artifacts.artifact_id is 'ID determinista del artef
 comment on column public.ifc_artifacts.equipment_id is 'Equipo → equipment. Lo usará RLS para filtrar por equipo';
 comment on column public.ifc_artifacts.snapshot_id is 'Versión del JSON compilada (json_id: validated_extraction_id o modification_id). Sin clave foránea: puede apuntar a cualquiera de las dos tablas';
 comment on column public.ifc_artifacts.extraction_id is 'JSON definitivo de origen (validated_extraction_id) o, en compilaciones antiguas, el JSON crudo (extraction_id). Sin clave foránea por esa ambigüedad';
-comment on column public.ifc_artifacts.tag is 'TAG normalizado del equipo (p. ej. BF-C-0003)';
+comment on column public.ifc_artifacts.tag is 'TAG normalizado del equipo (p. ej. KX-C-0003)';
 comment on column public.ifc_artifacts.rev is 'Revisión de ingeniería del equipo';
 comment on column public.ifc_artifacts.uri is 'Ruta del fichero model.ifc en Storage (bucket ifc)';
 comment on column public.ifc_artifacts.sha256 is 'Hash SHA-256 del fichero IFC generado (el motor es determinista: mismo JSON, mismo fichero)';
@@ -1074,7 +1074,7 @@ comment on column public.ifc_models.artifact_id is 'Compilación publicada → i
 comment on column public.ifc_models.equipment_id is 'Equipo → equipment. Lo usará RLS para filtrar por equipo';
 comment on column public.ifc_models.snapshot_id is 'Versión del JSON compilada (json_id: validated_extraction_id o modification_id)';
 comment on column public.ifc_models.extraction_id is 'JSON definitivo de origen (validated_extraction_id) o el JSON crudo en compilaciones antiguas';
-comment on column public.ifc_models.tag is 'TAG normalizado del equipo (p. ej. BF-C-0003)';
+comment on column public.ifc_models.tag is 'TAG normalizado del equipo (p. ej. KX-C-0003)';
 comment on column public.ifc_models.rev is 'Revisión de ingeniería del equipo';
 comment on column public.ifc_models.uri is 'Ruta del fichero model.ifc en Storage (bucket ifc)';
 comment on column public.ifc_models.sha256 is 'Hash SHA-256 del fichero IFC';

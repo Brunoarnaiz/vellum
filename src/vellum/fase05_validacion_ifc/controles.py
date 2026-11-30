@@ -37,8 +37,8 @@ from .g11_referencia import evaluate_reference
 from .lectura import iter_meshes, open_ifc
 
 # Faltas bloqueantes que no retienen el IFC (siguen en el informe de faltas y en el dashboard para revisarlas): los
-# validadores de pesos miran atributos, no la geometría. El 27/11 dejaban en DRAFT BU-V-110 y BP-T-710 (un peso sin
-# unidad leído como toneladas) y BF-C-0003 (peso de la prueba en taller frente a vacío + agua).
+# validadores de pesos miran atributos, no la geometría. El 27/11 dejaban en DRAFT KU-V-110 y KP-T-710 (un peso sin
+# unidad leído como toneladas) y KX-C-0003 (peso de la prueba en taller frente a vacío + agua).
 NO_BLOQUEAN_IFC = frozenset({"VAL:WEIGHT_ORDER", "VAL:TEST_WEIGHT", "VAL:STEEL_WEIGHT"})
 
 

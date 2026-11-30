@@ -16,8 +16,8 @@ import pytest
 from vellum.fase06_revision.datum.consulta import DatosMemoria, Version
 from vellum.fase06_revision.datum.consulta.conceptos import CONCEPTOS
 
-TAGS = ["62T02", "80V01", "81V01", "BF-C-0001", "BF-C-0003", "BF-C-0008", "BF-V-0016", "BP-T-710", "BU-V-110",
-        "BW-C-0001"]
+TAGS = ["47T05", "30V07", "31V07", "KX-C-0001", "KX-C-0003", "KX-C-0008", "KX-V-0016", "KP-T-710", "KU-V-110",
+        "KW-C-0001"]
 CLAVES = {"NOZZLE": ["N1", "N2", "N3", "N3A", "N5", "M1"], "HEAD": ["TOP_HEAD", "BOTTOM_HEAD"], "SHELL": ["1"],
           "SUPPORT": ["SKIRT"], "DESIGN_DATA": ["DESIGN"], "WEIGHT": ["WEIGHT"], "FRAME": ["WORLD"]}
 SERVICIOS = {"N1": "FEED INLET", "N2": "OVERHEAD VAPOR OUTLET", "N3": "REFLUX INLET", "N3A": "VENT", "N5": "DRAIN",

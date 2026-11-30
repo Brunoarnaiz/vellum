@@ -51,7 +51,7 @@ def _merge(segs: list[Seg]) -> list[Seg]:
     Primero se agrupan por posición (a ≤ 0,75 pt del primero del grupo) y dentro de cada grupo se unen los tramos
     por orden de inicio. Antes se ordenaba por posición redondeada y cada segmento se comparaba solo con el último:
     un trazo corto de otra zona de la hoja (y=1434,96, x 2281–2323) se tragaba la línea de tabla que venía detrás
-    (y=1435,68, x 71–990) y dos filas de la tabla de boquillas quedaban en una (L7 L8 P1 en GAD_BF-C-0003_rev2)."""
+    (y=1435,68, x 71–990) y dos filas de la tabla de boquillas quedaban en una (L7 L8 P1 en GAD_KX-C-0003_rev2)."""
     out: list[Seg] = []
     ordered = sorted(segs, key=lambda s: s.pos)
     i = 0

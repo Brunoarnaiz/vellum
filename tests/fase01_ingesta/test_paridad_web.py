@@ -47,9 +47,9 @@ def _fila(path: str, **extra) -> dict:
 
 def _catalogo() -> list[dict]:
     """Dos equipos: un GA con rev1 y rev2, una HDM sin número, un IFC de referencia, un duplicado y un plano subido."""
-    rows = [_fila("datos_reto/80V01/GAD_80V01_rev1.pdf"), _fila("datos_reto/80V01/GAD_80V01_rev2.pdf"),
-            _fila("datos_reto/80V01/HDM_80V01.pdf"), _fila("datos_reto/80V01/80V01.ifc"),
-            _fila("datos_reto/copias/GAD_80V01_rev2.pdf", ingest_status="DUPLICATE", content_sha256="sha-dup"),
+    rows = [_fila("datos_reto/30V07/GAD_30V07_rev1.pdf"), _fila("datos_reto/30V07/GAD_30V07_rev2.pdf"),
+            _fila("datos_reto/30V07/HDM_30V07.pdf"), _fila("datos_reto/30V07/30V07.ifc"),
+            _fila("datos_reto/copias/GAD_30V07_rev2.pdf", ingest_status="DUPLICATE", content_sha256="sha-dup"),
             _fila("uploads/ana/COMPRESOR-GA2-Rev0.pdf", source_area="UPLOAD", lineage_source=None)]
     rows[-1]["doc_family_id"] = doc_family_id_for(None, None, rows[-1]["doc_id"])
     for r in rows:
@@ -58,8 +58,8 @@ def _catalogo() -> list[dict]:
 
 
 def test_ids_y_nombres_iguales_en_python_y_en_typescript():
-    textos = ["datos_reto/80V01/GAD_80V01_rev1.pdf", "80V01", "bf-c-0001", "uploads/planos/x/rev2/y/plano año.pdf", "ñandú€"]
-    nombres = ["GAD_80V01_rev2.pdf", "hdm_BF-C-0001.pdf", "VESOR_62T02.pdf", "ESTRUCTURA_62T02_rev0.pdf", "80V01.ifc",
+    textos = ["datos_reto/30V07/GAD_30V07_rev1.pdf", "30V07", "kx-c-0001", "uploads/planos/x/rev2/y/plano año.pdf", "ñandú€"]
+    nombres = ["GAD_30V07_rev2.pdf", "hdm_KX-C-0001.pdf", "VESOR_47T05.pdf", "ESTRUCTURA_47T05_rev0.pdf", "30V07.ifc",
                "modelo raro.ifc", "COMPRESOR-GA2-Rev0.pdf", "BOMBA_rev12.pdf", "notas.txt", "sin_extension", ".pdf",
                "GAD_X_rev.pdf", "Plano Año.PDF"]
     ts = _deno({"ids": textos, "nombres": nombres, "revisiones": []})
@@ -75,13 +75,13 @@ def test_ids_y_nombres_iguales_en_python_y_en_typescript():
 
 
 @pytest.mark.parametrize("de, fichero, sha", [
-    ("GAD_80V01_rev2.pdf", "GAD_80V01_rev3.pdf", "a" * 64),        # GA: rev3, sustituye a la rev2
-    ("GAD_80V01_rev1.pdf", "otro nombre.pdf", "b" * 64),           # desde una revisión antigua: va al mismo plano
-    ("HDM_80V01.pdf", "HDM_80V01_rev1.pdf", "c" * 64),             # original sin número: la nueva es la 1
-    ("80V01.ifc", "80V01_b.ifc", "d" * 64),                        # IFC de referencia
+    ("GAD_30V07_rev2.pdf", "GAD_30V07_rev3.pdf", "a" * 64),        # GA: rev3, sustituye a la rev2
+    ("GAD_30V07_rev1.pdf", "otro nombre.pdf", "b" * 64),           # desde una revisión antigua: va al mismo plano
+    ("HDM_30V07.pdf", "HDM_30V07_rev1.pdf", "c" * 64),             # original sin número: la nueva es la 1
+    ("30V07.ifc", "30V07_b.ifc", "d" * 64),                        # IFC de referencia
     ("COMPRESOR-GA2-Rev0.pdf", "COMPRESOR-GA2-Rev1.pdf", "e" * 64),  # plano subido, sin TAG de convención
-    ("GAD_80V01_rev2.pdf", "GAD_80V01_rev3.ifc", "f" * 64),        # error: cambia el formato
-    ("GAD_80V01_rev2.pdf", "copia.pdf", "sha-HDM_80V01.pdf"),      # error: duplicado
+    ("GAD_30V07_rev2.pdf", "GAD_30V07_rev3.ifc", "f" * 64),        # error: cambia el formato
+    ("GAD_30V07_rev2.pdf", "copia.pdf", "sha-HDM_30V07.pdf"),      # error: duplicado
 ])
 def test_subir_revision_igual_en_python_y_en_typescript(de, fichero, sha):
     rows = _catalogo()

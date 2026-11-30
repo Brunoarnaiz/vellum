@@ -32,7 +32,7 @@ def _mark_share(t: Table, j: int) -> float:
     """Cuánto parece de marcas una columna: 1 por cada valor con marca con cifras (N1, A3, L1-8, 781), ½ si son solo
     letras cortas (A, MH) y 0 si no hay marca (Design Code:, PWHT:, una nota). Vale la media de toda la columna o
     la de sus ocho primeros valores, la mayor: hay rejillas con la lista de boquillas arriba y una sección de datos
-    de diseño debajo (GAD_BF-V-0016_rev2), y la columna de marcas no deja de serlo por las etiquetas de abajo."""
+    de diseño debajo (GAD_KX-V-0016_rev2), y la columna de marcas no deja de serlo por las etiquetas de abajo."""
     vals = _data_values(t, j)
     if not vals:
         return 0.0
@@ -53,7 +53,7 @@ def _mark_share(t: Table, j: int) -> float:
 
 def _is_line_counter(t: Table, j: int) -> bool:
     """Columna de nº de línea de un formulario (1, 2, 3… también en las filas de cabecera). Puede acabar con los
-    textos del cajetín del pie (DOCUMENT TITLE, HDM-BF-C-0003): basta con que el 80 % sean números crecientes."""
+    textos del cajetín del pie (DOCUMENT TITLE, HDM-KX-C-0003): basta con que el 80 % sean números crecientes."""
     vals = [row[j].strip() for row in t.cells if j < len(row) and row[j].strip()]
     nums = [int(v) for v in vals if _INT.match(v)]
     if len(nums) < 5 or len(nums) < 0.8 * len(vals):

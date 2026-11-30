@@ -119,7 +119,7 @@ def test_inspector_overall_head_elev_azimuth_and_collisions(vessel, tmp_path):
 
 
 def test_bottom_head_elbow_nozzle_inspects(tmp_path):
-    m = samples.vertical_vessel("BF-C-TEST")
+    m = samples.vertical_vessel("KX-C-TEST")
     m.conventions.elevation_datum = S.ElevationDatumField(value=S.ElevationDatum.BTL)
     m.nozzles.append(S.Nozzle(
         mark=S.text("B2"), size=S.nps(26), rating=S.integer(300), flange_type=S.text("WN RF Serie B"),

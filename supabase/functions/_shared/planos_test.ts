@@ -37,10 +37,10 @@ Deno.test("uuid5 da lo mismo que uuid.uuid5 de Python", async () => {
 });
 
 Deno.test("parse_name: convención, nombres de mecánicos e IFC", () => {
-  assertEquals(parseName("GAD_80V01_rev2.pdf"), { tag: "80V01", doc_type_hint: "GA", rev: 2, rev_label: "rev2", naming_pattern: "STANDARD" });
-  assertEquals(parseName("hdm_bf-c-0001.pdf").doc_type_hint, "DATASHEET");
+  assertEquals(parseName("GAD_30V07_rev2.pdf"), { tag: "30V07", doc_type_hint: "GA", rev: 2, rev_label: "rev2", naming_pattern: "STANDARD" });
+  assertEquals(parseName("hdm_kx-c-0001.pdf").doc_type_hint, "DATASHEET");
   assertEquals(parseName("COMPRESOR-GA2-Rev0.pdf"), { tag: "COMPRESOR-GA2", doc_type_hint: "GA", rev: 0, rev_label: "Rev0", naming_pattern: "LEGACY" });
-  assertEquals(parseName("80V01.ifc").doc_type_hint, "REFERENCE_MODEL");
+  assertEquals(parseName("30V07.ifc").doc_type_hint, "REFERENCE_MODEL");
   assertEquals(parseName("notas.txt").naming_pattern, "UNKNOWN");
 });
 
@@ -106,7 +106,7 @@ Deno.test("la siguiente revisión ignora duplicados; un original sin número cue
 });
 
 Deno.test("nombres que Storage no admite: clave saneada, file_name original", async () => {
-  assertEquals(nombreClave("GAD_80V01_rev1.pdf"), "GAD_80V01_rev1.pdf");
+  assertEquals(nombreClave("GAD_30V07_rev1.pdf"), "GAD_30V07_rev1.pdf");
   assertEquals(nombreClave("Plano año revisión.pdf"), "Plano ano revision.pdf");
   assertEquals(nombreClave("a#b%c.pdf"), "a_b_c.pdf");
   const p = await planPlano([], "V-1", "GA", "Disposición general.pdf", "f".repeat(64), 1, 1, null, "ana", AHORA);

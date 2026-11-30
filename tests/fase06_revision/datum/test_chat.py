@@ -16,7 +16,7 @@ ANA = "00000000-0000-0000-0000-00000000000a"
 BEA = "00000000-0000-0000-0000-00000000000b"
 PENSAR = {"type": "thinking", "thinking": "Busco la presión de diseño.", "signature": "firma-1"}
 CONSULTA = {"type": "tool_use", "id": "toolu_1", "name": "consultar_campo",
-            "input": {"pregunta": "presión de diseño de 80V01 rev 2"}}
+            "input": {"pregunta": "presión de diseño de 30V07 rev 2"}}
 
 
 def _texto(t: str) -> dict:
@@ -29,7 +29,7 @@ def _turno(db, cliente, **kw):
     async def emit(ev):
         eventos.append(ev)
 
-    r = asyncio.run(turno(db, mensaje=kw.pop("mensaje", "¿presión de diseño de 80V01 rev 2?"), usuario="ana@x.es",
+    r = asyncio.run(turno(db, mensaje=kw.pop("mensaje", "¿presión de diseño de 30V07 rev 2?"), usuario="ana@x.es",
                           emit=emit, cliente=cliente, **kw))
     return r, eventos
 
@@ -66,9 +66,9 @@ def test_definiciones_en_orden_fijo_y_load_skill_solo_con_las_guias(db_plano):
 def test_una_herramienta_usada_sin_su_guia_la_trae_detras(db_plano):
     cat = leer(db_plano)
     ctx = Contexto(session_id=None, usuario="ana", consultor=Consultor(DatosAlmacen(db_plano)))
-    res = cat.ejecutar("buscar_boquilla_por_servicio", {"servicio": "alimentación", "tag": "80V01", "rev": 2}, ctx)
+    res = cat.ejecutar("buscar_boquilla_por_servicio", {"servicio": "alimentación", "tag": "30V07", "rev": 2}, ctx)
     assert res["estado"] == "RESUELTO" and res["_guia"].name == "boquillas" and ctx.guias == {"boquillas"}
-    assert "_guia" not in cat.ejecutar("buscar_boquilla_por_servicio", {"servicio": "venteo", "tag": "80V01"}, ctx)
+    assert "_guia" not in cat.ejecutar("buscar_boquilla_por_servicio", {"servicio": "venteo", "tag": "30V07"}, ctx)
     assert cat.ejecutar("no_existe", {}, ctx)["estado"] == "ERROR"
 
 
@@ -123,10 +123,10 @@ def test_sin_usuario_el_turno_no_deja_rastro(db_plano, falso):
 
 def test_con_un_plano_en_pantalla_entra_la_ficha_de_equipo(db_plano, falso):
     cliente = falso({"content": [_texto("Ficha…")]})
-    _, ev = _turno(db_plano, cliente, mensaje="resúmeme este equipo", pantalla={"tag": "80V01", "rev": 2})
+    _, ev = _turno(db_plano, cliente, mensaje="resúmeme este equipo", pantalla={"tag": "30V07", "rev": 2})
     assert {"type": "skill", "name": "ficha_equipo", "reason": "disparador"} in ev
     enviados = cliente.llamadas[0]["messages"]
-    assert "[Pantalla] El usuario tiene abierto: plano 80V01, rev 2" in enviados[0]["content"][1]["text"]
+    assert "[Pantalla] El usuario tiene abierto: plano 30V07, rev 2" in enviados[0]["content"][1]["text"]
     assert enviados[1]["content"][0]["name"] == "load_skill"
     assert enviados[2]["content"][0]["content"].startswith("[Skill «ficha_equipo» activa")
 
@@ -181,7 +181,7 @@ def test_cli_publicar_catalogo_y_preguntar(db_plano, monkeypatch, capsys, falso)
     assert "skill  ficha_equipo" in capsys.readouterr().out
     cliente = falso({"content": [_texto("Son 200 mm.")]})
     monkeypatch.setattr("vellum.core.ia.cliente_async", lambda *a, **k: cliente)
-    assert cli.main(["preguntar", "presión de diseño de 80V01", "--email", "ana@x.es"], db=db_plano) == 0
+    assert cli.main(["preguntar", "presión de diseño de 30V07", "--email", "ana@x.es"], db=db_plano) == 0
     assert "Son 200 mm." in capsys.readouterr().out
     assert len(Sesiones(db_plano).listar(ANA)) == 1
     assert cli.main(["preguntar", "hola", "--email", "bea@x.es"], db=db_plano) == 1    # bea no está activa

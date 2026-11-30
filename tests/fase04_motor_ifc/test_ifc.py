@@ -78,8 +78,8 @@ def test_faults_materials_and_pid_ports(tmp_path):
     m.design.material_heads = S.text("SA-516 Gr.60N")
     m.design.material_nozzles = S.text("SA-105N")
     m.design.material_skirt = S.text("SA-285-C")
-    m.nozzles[0].service = S.text("BF-H-0003 REBOILER RETURN")
-    m.nozzles[2].service = S.text("BF-P-0005A/B MINIMUM FLOW RETURN")
+    m.nozzles[0].service = S.text("KX-H-0003 REBOILER RETURN")
+    m.nozzles[2].service = S.text("KX-P-0005A/B MINIMUM FLOW RETURN")
     m.nozzles[0].elevation.confidence = 0.2      # fuerza un fault (confianza baja)
 
     rep = detect_faults(m)
@@ -98,8 +98,8 @@ def test_faults_materials_and_pid_ports(tmp_path):
     assert any(item["field"] == "nozzles[N1].elevation" for item in json.loads(tr_n1["Faults"]))
 
     ports_by_name = {pt.Name: ue.get_psets(pt)["GA2M_Port"] for pt in f.by_type("IfcDistributionPort")}
-    assert ports_by_name["N1"]["ConnectedEquipmentTag"] == "BF-H-0003"
-    assert ports_by_name["N3"]["ConnectedEquipmentTag"] == "BF-P-0005A/B"
+    assert ports_by_name["N1"]["ConnectedEquipmentTag"] == "KX-H-0003"
+    assert ports_by_name["N3"]["ConnectedEquipmentTag"] == "KX-P-0005A/B"
     assert ports_by_name["N1"]["DirX"] == pytest.approx(1.0)
     assert ports_by_name["N1"]["Facing"] == "RF"
 

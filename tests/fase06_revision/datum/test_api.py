@@ -17,9 +17,9 @@ from vellum.fase06_revision.api.auth import AuthNoDisponible, NoAutorizado, Usua
 
 ANA = "00000000-0000-0000-0000-00000000000a"
 BEA = "00000000-0000-0000-0000-00000000000b"
-PENSAR = {"type": "thinking", "thinking": "Busco la presión de diseño de 80V01.", "signature": "firma-1"}
+PENSAR = {"type": "thinking", "thinking": "Busco la presión de diseño de 30V07.", "signature": "firma-1"}
 CONSULTA = {"type": "tool_use", "id": "toolu_1", "name": "consultar_campo",
-            "input": {"pregunta": "presión de diseño de 80V01 rev 2"}}
+            "input": {"pregunta": "presión de diseño de 30V07 rev 2"}}
 USUARIOS = {"t-ana": Usuario(ANA, "ana@x.es", {"sub": ANA}), "t-bea": Usuario(BEA, "bea@x.es", {"sub": BEA})}
 
 
@@ -92,8 +92,8 @@ def test_turno_en_streaming_con_razonamiento_herramientas_y_sesion(api, falso):
     cliente = falso({"content": [PENSAR, CONSULTA], "stop": "tool_use"},
                     {"content": [{"type": "text", "text": "La presión de diseño es 200 mm."}]})
     c, db = api(cliente)
-    r = c.post("/api/chat", headers=_cab(), json={"mensaje": "¿presión de diseño de 80V01 rev 2?",
-                                                  "contexto": {"tag": "80V01", "rev": 2}, "modelo": "claude-haiku-5-5"})
+    r = c.post("/api/chat", headers=_cab(), json={"mensaje": "¿presión de diseño de 30V07 rev 2?",
+                                                  "contexto": {"tag": "30V07", "rev": 2}, "modelo": "claude-haiku-5-5"})
     assert r.status_code == 200 and r.headers["content-type"].startswith("text/event-stream")
     ev = _sse(r)
     tipos = [e["type"] for e in ev]
@@ -104,7 +104,7 @@ def test_turno_en_streaming_con_razonamiento_herramientas_y_sesion(api, falso):
     assert next(e for e in ev if e["type"] == "tool")["args"] == CONSULTA["input"]
     assert next(e for e in ev if e["type"] == "tool_result")["summary"].startswith("RESUELTO · presión de diseño")
     assert any(e["type"] == "evidence" for e in ev)
-    assert "[Pantalla] El usuario tiene abierto: plano 80V01, rev 2" in json.dumps(cliente.llamadas[0]["messages"],
+    assert "[Pantalla] El usuario tiene abierto: plano 30V07, rev 2" in json.dumps(cliente.llamadas[0]["messages"],
                                                                                   ensure_ascii=False)
     assert db.cerrados == 2
 

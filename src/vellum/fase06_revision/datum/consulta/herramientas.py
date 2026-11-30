@@ -35,7 +35,7 @@ HERRAMIENTAS: list[dict[str, Any]] = [
             "las tablas del documento de origen."),
         "parameters": {
             "pregunta": {"type": "string", "description": "La pregunta literal del usuario."},
-            "tag": {"type": "string", "description": "TAG del equipo (80V01, BF-C-0001) si el usuario lo dijo."},
+            "tag": {"type": "string", "description": "TAG del equipo (30V07, KX-C-0001) si el usuario lo dijo."},
             "rev": {"type": "integer", "description": "Revisión (1, 2) si el usuario la dijo. Sin ella se "
                                                       "devuelven todas las revisiones."},
             "entidad": {"type": "string", "description": "Marca de la boquilla o elemento (N3, M1) si el usuario "

@@ -334,7 +334,7 @@ def readings_to_em(doc: dict, equipment: dict | None = None) -> Resolved:
     y, si no se lee ninguno, el tipo sale del maestro."""
     rd = _Readings(doc)
     b = _Builder(rd)
-    # la clase del maestro de equipos (equipment) manda sobre la que vio el extractor: BP-T-710 es un tanque y
+    # la clase del maestro de equipos (equipment) manda sobre la que vio el extractor: KP-T-710 es un tanque y
     # el extractor lo vio como COLUMN (lo modelaba con faldón)
     cls_name = (equipment or {}).get("equipment_class") or doc.get("class_seen") or ""
     etype = CLASS.get(cls_name, S.EquipmentType.VERTICAL_VESSEL if "VESSEL" in (doc.get("profile_id") or "")
@@ -569,7 +569,7 @@ def readings_to_em(doc: dict, equipment: dict | None = None) -> Resolved:
 
     # ---------------------------------------------------------------- boquillas
     marks = rd.keys("NOZZLE")
-    plan_theta = _plan_orientations(rd)  # también en horizontales: la vista de orientación da el ángulo igual (80V01: 10/11)
+    plan_theta = _plan_orientations(rd)  # también en horizontales: la vista de orientación da el ángulo igual (30V07: 10/11)
     seen_s: dict[str, float] = {}
     shell_od = None
     if S.mm(m.shell.inside_diameter) is not None:
@@ -607,8 +607,8 @@ def readings_to_em(doc: dict, equipment: dict | None = None) -> Resolved:
                 (elev_pick is None or elev_pick.value is None):
             # la cara de una boquilla de fondo queda fuera del fondo: desde la TL, más que su profundidad (≈ D/4)
             # horizontal, sin cota y con una proyección que no llega a la virola desde el eje: boquilla de fondo con
-            # la proyección desde su TL (80V01: H1 700 y K5 665 con R = 950, en los fondos según la referencia). En
-            # verticales no: ahí suele ser la proyección desde la virola (BW-C-0001), y lo resuelve em_to_b
+            # la proyección desde su TL (30V07: H1 700 y K5 665 con R = 950, en los fondos según la referencia). En
+            # verticales no: ahí suele ser la proyección desde la virola (KW-C-0001), y lo resuelve em_to_b
             on_head = True
             b.issues.append({"code": "VALIDATION_WARNING", "severity": "MINOR", "component": f"NOZZLE:{mk}",
                              "param": None,
@@ -653,7 +653,7 @@ def readings_to_em(doc: dict, equipment: dict | None = None) -> Resolved:
                     ori_pick = Pick(th, prov)
             else:
                 # con ángulo escrito: solo hay conflicto si ninguna posición dibujada lo respalda (antes se cogía la
-                # primera, a veces la del rótulo del alzado: tres falsos conflictos de tres en las columnas de TR)
+                # primera, a veces la del rótulo del alzado: tres falsos conflictos de tres en columnas de planos reales)
                 th, prov = min(pts, key=lambda tp: _ang(tp[0], ori_pick.value))
         if pts and ori_pick is not None and ori_pick.value is not None and ori_pick.prov is not prov:
             if _ang(ori_pick.value, th) > PLAN_MISMATCH_DEG:

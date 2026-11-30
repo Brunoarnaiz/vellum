@@ -1,6 +1,6 @@
 """Medidas de la envolvente que el extractor tiene que leer del plano en vez de dejarlas a la inferencia.
 
-Casos reales de los planos de Técnicas Reunidas (29/11), reproducidos con texto sintético: en todos, el diámetro o el
+Casos de planos reales de EPC, reproducidos con texto sintético: en todos, el diámetro o el
 TL-TL estaban escritos y la inferencia los rellenaba con un valor plausible y falso.
 """
 
@@ -50,7 +50,7 @@ def valores(out, fld):
 
 
 def test_id_sin_puntos_en_una_cota_girada_y_en_la_llamada_del_fondo():
-    """81V01: «ID» suelto y «2950» en vertical; «ID» + «Ø2950 x 13mm MAF» en la llamada del fondo."""
+    """31V07: «ID» suelto y «2950» en vertical; «ID» + «Ø2950 x 13mm MAF» en la llamada del fondo."""
     out = extraer([span(GA, 1, "2950", 300, 100, w=14, h=31, angle=90.0), span(GA, 2, "ID", 300, 142, w=14, h=18, angle=90.0),
                    span(GA, 3, "ID", 500, 40, w=14), span(GA, 4, "Ø2950 x 13mm MAF", 518, 40, w=128)])
     assert {v for v, _ in valores(out, "inner_diameter")} == {2950.0}
@@ -63,8 +63,8 @@ def test_id_horizontal_seguido_de_un_numero_no_es_el_diametro():
 
 
 @pytest.mark.parametrize("valor, rotulo, esperado", [
-    ("29560", "DISTANCE BETWEEN TANGENTS", 29560.0),                                         # BW-C-0001
-    ("13580", "DISTANCE FROM T.T.L. TO B.T.L. / DISTANCIA DE T.T.L. A B.T.L.", 13580.0),     # BF-C-0008: rótulo largo
+    ("29560", "DISTANCE BETWEEN TANGENTS", 29560.0),                                         # KW-C-0001
+    ("13580", "DISTANCE FROM T.T.L. TO B.T.L. / DISTANCIA DE T.T.L. A B.T.L.", 13580.0),     # KX-C-0008: rótulo largo
 ])
 def test_rotulos_de_la_cota_entre_tangentes(valor, rotulo, esperado):
     ancho = len(rotulo) * 4                                   # la cifra va centrada sobre su rótulo, como en el plano
@@ -79,14 +79,14 @@ def test_rotulo_largo_con_cifras_es_una_nota():
 
 
 def test_tl_a_cara_de_brida_no_es_tl_tl():
-    """BF-V-0016: «2100 (TL TO F.F)» va de la TL a la cara de la brida de cuerpo; el fondo de arriba empieza después de
+    """KX-V-0016: «2100 (TL TO F.F)» va de la TL a la cara de la brida de cuerpo; el fondo de arriba empieza después de
     la brida. No es un TL-TL (el valor llega de la hoja de datos, «Length between tangents 2100 mm»)."""
     out = extraer([span(GA, 1, "2100 (TL TO F.F)", 134, 392, w=12, h=70, angle=90.0)])
     assert valores(out, "tangent_length") == []
 
 
 def test_filas_de_la_hoja_de_datos():
-    """BW-C-0001 y BF-V-0016: «Shell ID   2)   1250 mm» y «Length between tangents   2)   29460 mm»."""
+    """KW-C-0001 y KX-V-0016: «Shell ID   2)   1250 mm» y «Length between tangents   2)   29460 mm»."""
     hdm = [span(HDM, 1, "Shell", 90, 266, w=17), span(HDM, 2, "ID", 109, 266, w=7), span(HDM, 3, "2)", 203, 266, w=7),
            span(HDM, 4, "1250", 253, 266, w=16), span(HDM, 5, "mm", 273, 266, w=12),
            span(HDM, 6, "Length", 90, 276, w=23), span(HDM, 7, "between", 115, 276, w=28),
@@ -100,7 +100,7 @@ def test_filas_de_la_hoja_de_datos():
 
 
 def test_hoja_de_datos_de_tanque_en_metros():
-    """BP-T-710 (API 650): «Tank Diameter *  ID: 20.27  m», «Shell Height*  22  m»; y en el GA «Int. TK #20270»
+    """KP-T-710 (API 650): «Tank Diameter *  ID: 20.27  m», «Shell Height*  22  m»; y en el GA «Int. TK #20270»
     (el OCR lee la Ø como «#»)."""
     hdm = [span(HDM, 1, "4.", 66, 207, w=4), span(HDM, 2, "Size Limitations *", 75, 207, w=34),
            span(HDM, 3, "NA", 137, 207, w=7), span(HDM, 4, "Tank Diameter *", 287, 207, w=32),

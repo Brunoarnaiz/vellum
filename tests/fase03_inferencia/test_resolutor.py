@@ -23,7 +23,7 @@ from vellum.fase03_inferencia.tablas import notes_text
 
 ROOT = Path(__file__).resolve().parents[2]
 REALES = Path(os.environ.get("VELLUM_DATOS") or ROOT / "data") / "contratos" / "reales"
-CASES = ["BF-C-0001_rev2", "80V01_rev1", "62T02_rev1"]
+CASES = ["KX-C-0001_rev2", "30V07_rev1", "47T05_rev1"]
 AS_OF = "2026-11-26T00:00:00Z"
 
 
@@ -67,7 +67,7 @@ def test_same_components_as_reference(resolved, name):
 
 
 # diferencias aceptadas con el JSON de referencia (hecho a mano): donde somos más prudentes, no más listos
-ACCEPTED = {("BF-C-0001_rev2", "NOZZLE:B2", "x"), ("BF-C-0001_rev2", "NOZZLE:B2", "y")}
+ACCEPTED = {("KX-C-0001_rev2", "NOZZLE:B2", "x"), ("KX-C-0001_rev2", "NOZZLE:B2", "y")}
 
 
 @pytest.mark.parametrize("name", CASES)
@@ -85,8 +85,8 @@ def test_values_match_reference(resolved, name):
 
 
 def test_deterministic(resolved):
-    again = resolve(_readings("80V01_rev1"), as_of=AS_OF)
-    assert again.model_sha256 == resolved["80V01_rev1"].model_sha256
+    again = resolve(_readings("30V07_rev1"), as_of=AS_OF)
+    assert again.model_sha256 == resolved["30V07_rev1"].model_sha256
 
 
 @pytest.mark.parametrize("name", CASES)
@@ -97,38 +97,38 @@ def test_engine_can_read_it(resolved, name):
 
 # ------------------------------------------------------------------ reglas finas
 def test_provisional_hold_value_is_kept_and_flagged(resolved):
-    m = resolved["BF-C-0001_rev2"].model
+    m = resolved["KX-C-0001_rev2"].model
     w = m["attributes"]["weights"]["empty"]
     assert w["v"] == 106818.0 and w["b"] == "READ" and w["drawing_state"] == "HOLD"
     assert any(i["code"] == "HOLD" and i["param"] == "empty" for i in m["issues"])
 
 
 def test_not_applicable_is_not_predicted(resolved):
-    m = resolved["80V01_rev1"].model
+    m = resolved["30V07_rev1"].model
     nps = params_index(m)["NOZZLE:K2.nps"]
     assert nps["b"] == "DEFAULT" and nps["v"] == 1.0
     assert any(i["component"] == "NOZZLE:K2" and "no aplica" in i["message"] for i in m["issues"])
 
 
 def test_data_alert_is_inherited(resolved):
-    m = resolved["62T02_rev1"].model
+    m = resolved["47T05_rev1"].model
     p = params_index(m)["SHELL:1.thickness"]
     assert p.get("data_alert") is True
     assert any(i["code"] == "DATA_ALERT" and i["component"] == "SHELL:1" for i in m["issues"])
 
 
 def test_computed_from_readings_is_derived(resolved):
-    od = params_index(resolved["BF-C-0001_rev2"].model)["SUPPORT:SKIRT.outer_diameter_top"]
+    od = params_index(resolved["KX-C-0001_rev2"].model)["SUPPORT:SKIRT.outer_diameter_top"]
     assert od["b"] == "DERIVED" and od["v"] == 2632.0
 
 
 def _with_conflict() -> dict:
-    """80V01 con una segunda lectura de la elevación de N1, de la hoja de datos, que no coincide."""
-    rd = _readings("80V01_rev1")
+    """30V07 con una segunda lectura de la elevación de N1, de la hoja de datos, que no coincide."""
+    rd = _readings("30V07_rev1")
     src = next(r for r in rd["readings"] if r["entity"] == "NOZZLE" and r["key"] == "N1" and r["field"] == "elevation")
     doc = {"doc_id": "hdm-1", "doc_type": "DATASHEET", "rev": rd["rev"], "data_alert": False}
     rd["documents"].append(doc)
-    alt = dict(src, rid="r:80V01-1-900", doc_id="hdm-1", raw="1250", value=1250.0, conf=0.9, ref=None,
+    alt = dict(src, rid="r:30V07-1-900", doc_id="hdm-1", raw="1250", value=1250.0, conf=0.9, ref=None,
                ref_type=None)
     rd["readings"].append(alt)
     return rd
@@ -194,14 +194,14 @@ def test_judge_can_pick_another_read_candidate(tmp_path):
 
 def test_judge_pick_keeps_data_alert_of_the_alternative(tmp_path):
     """El ganador de antes venía de una lectura con data_alert y el juez elige la otra: el antiguo ganador queda
-    en alt y el parámetro sigue heredando data_alert (lo exige el contrato; caso real 62T02 rev 1, K2.theta)."""
+    en alt y el parámetro sigue heredando data_alert (lo exige el contrato; caso real 47T05 rev 1, K2.theta)."""
     def fn(cases):
         return [{"case_id": c["case_id"], "verdict": "DISAGREE" if c["kind"] == "CONFLICT" else "AGREE",
                  "pick_index": 1 if c["kind"] == "CONFLICT" else -1, "reason": "la hoja de datos manda",
                  "citation": "1250"} for c in cases]
     rd = _with_conflict()
     old = next(r for r in rd["readings"] if r["entity"] == "NOZZLE" and r["key"] == "N1"
-               and r["field"] == "elevation" and r["rid"] != "r:80V01-1-900")
+               and r["field"] == "elevation" and r["rid"] != "r:30V07-1-900")
     old["data_alert"] = True
     base = params_index(resolve(rd, as_of=AS_OF).model)["NOZZLE:N1.s"]
     assert base["v"] == 1150.0 and base["data_alert"] is True
@@ -232,9 +232,9 @@ def test_judge_offline_changes_nothing(tmp_path):
 
 # ------------------------------------------------------------------ filas y silver
 def test_rows_origin_split(resolved):
-    r = resolved["80V01_rev1"]
+    r = resolved["30V07_rev1"]
     v = validated_extraction_row(r, extraction_id="ex-1", equipment_id="eq", created_at=AS_OF)
-    f = extracted_fields_row(r.model, _readings("80V01_rev1"), json_id=v["validated_extraction_id"],
+    f = extracted_fields_row(r.model, _readings("30V07_rev1"), json_id=v["validated_extraction_id"],
                              source_table="VALIDATED", validated_extraction_id=v["validated_extraction_id"],
                              equipment_id="eq", created_at=AS_OF)
     assert f["n_fields"] == v["n_fields"] == len(f["fields"])
@@ -287,7 +287,7 @@ def test_questions_are_few_and_ranked():
 
 
 def test_hold_goes_to_client_as_one_tq(resolved):
-    qs = resolved["BF-C-0001_rev2"].questions
+    qs = resolved["KX-C-0001_rev2"].questions
     tq = [q for q in qs if q["audience"] == "CLIENT"]
     assert len(tq) == 1 and len(tq[0]["field_paths"]) == 3 and tq[0]["kind"] == "PROVISIONAL"
 
@@ -297,11 +297,11 @@ def test_nothing_to_ask_is_auto_approved():
 
 
 def test_answer_recalculates_dependents():
-    rd = _readings("80V01_rev1")
+    rd = _readings("30V07_rev1")
     base = resolve(rd, as_of=AS_OF).model
     new, row = apply_answers(rd, base, [{"field_path": "SHELL:1.inner_diameter", "value": 2000.0}],
                              modification_id="mod-1", validated_extraction_id="vx-1", equipment_id="eq",
-                             modified_by="ing@tr", modified_at=AS_OF)
+                             modified_by="ing@empresa", modified_at=AS_OF)
     idx = params_index(new)
     assert idx["SHELL:1.inner_diameter"]["b"] == "HUMAN" and idx["SHELL:1.inner_diameter"]["v"] == 2000.0
     assert idx["SHELL:1.inner_diameter"]["src"][0].startswith("chg:")
@@ -319,7 +319,7 @@ def _answers(value, n, param=("NOZZLE", "facing")):
 
 
 def _approved_with(facing: str, n: int) -> list[dict]:
-    m = resolve(_readings("80V01_rev1"), as_of=AS_OF).model
+    m = resolve(_readings("30V07_rev1"), as_of=AS_OF).model
     out = []
     for i in range(n):
         x = copy.deepcopy(m)
@@ -347,7 +347,7 @@ def test_project_rule_guardrails():
     ok = PR.approve(rule, approver="luis", approved_models=_approved_with("FF", 3), now=AS_OF)
     assert ok["status"] == "APPROVED" and ok["backtest_accuracy"] == 1.0
     # solo rellena lo que el plano no dice; lo leído gana; solo en su proyecto
-    rd = _readings("80V01_rev1")
+    rd = _readings("30V07_rev1")
     for r_ in rd["readings"]:
         if r_["entity"] == "NOZZLE" and r_["key"] == "N2" and r_["field"] == "facing":
             r_["state"], r_["value"], r_["text"] = "NOT_OBSERVED", None, None
@@ -392,12 +392,12 @@ def test_shape_without_drawing_support_is_asked_first(resolved):
     """Un diámetro de envolvente por defecto o inferido con grado D se pregunta siempre y lo primero, aunque haya
     más preguntas que el tope."""
     from vellum.fase03_inferencia.resolutor.preguntas import MAX_ENGINEER, build_questions, critical_groups
-    m = copy.deepcopy(resolved["80V01_rev1"].model)
+    m = copy.deepcopy(resolved["30V07_rev1"].model)
     shell = next(c for c in m["components"] if c["type"] == "SHELL")
     shell["params"]["inner_diameter"] = {"b": "DEFAULT", "conf": 0, "rule": "TEST.DEFAULT@1", "v": 1000}
     assert ("SHELL", "inner_diameter") in critical_groups(m)
-    eng = lambda model: [q for q in build_questions(model, _readings("80V01_rev1")) if q["audience"] == "ENGINEER"]
-    before, qs = eng(resolved["80V01_rev1"].model), eng(m)
+    eng = lambda model: [q for q in build_questions(model, _readings("30V07_rev1")) if q["audience"] == "ENGINEER"]
+    before, qs = eng(resolved["30V07_rev1"].model), eng(m)
     assert f"{shell['id']}.inner_diameter" in qs[0]["field_paths"]
     # no le quita sitio a las demás: siguen las mismas (las que caben en el tope)
     assert [q["pattern_key"] for q in qs[1:]] == [q["pattern_key"] for q in before][:MAX_ENGINEER]
@@ -405,7 +405,7 @@ def test_shape_without_drawing_support_is_asked_first(resolved):
 
 def test_shape_read_from_drawing_is_not_critical(resolved):
     from vellum.fase03_inferencia.resolutor.preguntas import critical_groups
-    m = resolved["80V01_rev1"].model
+    m = resolved["30V07_rev1"].model
     assert ("SHELL", "inner_diameter") not in critical_groups(m)
 
 

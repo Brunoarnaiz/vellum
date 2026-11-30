@@ -168,7 +168,7 @@ def test_desglose_del_definitivo_en_extracted_fields(p):
 
 @con_reales
 def test_cambio_del_ingeniero():
-    r, m = load(REALES_DIR / "80V01_rev1")
+    r, m = load(REALES_DIR / "30V07_rev1")
     nueva, filas = apply_modification(
         m, [{"field_path": "NOZZLE:N1.theta", "change_type": "UPDATE", "value_after": 90.0},
             {"field_path": "SUPPORT:SADDLE-1.contact_angle", "change_type": "UPDATE", "value_after": 150.0}],
@@ -239,7 +239,7 @@ def test_compat_no_inventa_lo_que_falta():
     """Un canónico incompleto se proyecta con huecos (nada inventado): sin cota de arriba del faldón la altura queda
     vacía (no 0 − s_base), y sin norma de brida, o con norma nula, la boquilla se queda con el valor por defecto del
     contrato 1.1 (ASME como INFERRED, 0,8), no con ASME/PN con confianza 1."""
-    r, m = load(REALES_DIR / "BF-C-0001_rev2")
+    r, m = load(REALES_DIR / "KX-C-0001_rev2")
     m = copy.deepcopy(m)
     sk = next(c for c in m["components"] if c["id"] == "SUPPORT:SKIRT")
     noz = [c for c in m["components"] if c["type"] == "NOZZLE"]
@@ -261,7 +261,7 @@ def test_compat_no_inventa_lo_que_falta():
 
 @con_reales
 def test_compat_declara_lo_que_pierde():
-    r, m = load(REALES_DIR / "80V01_rev1")
+    r, m = load(REALES_DIR / "30V07_rev1")
     perdidas = projection_losses(m)
     assert any("K1.offset" in x for x in perdidas) and any("rectangular" in x for x in perdidas)
 

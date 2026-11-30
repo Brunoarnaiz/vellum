@@ -168,7 +168,7 @@ def test_vista_girada_90():
 
 def test_lista_de_materiales_no_da_boquillas():
     """Una lista de materiales (WEIGHTS) también tiene columna de marca (Pos. / Item) y de designación, pero sus filas
-    son chapas y fondos, no boquillas (V05 · ESP. 18 x 3050 x 13094 en GAD_BF-C-0003_rev2)."""
+    son chapas y fondos, no boquillas (V05 · ESP. 18 x 3050 x 13094 en GAD_KX-C-0003_rev2)."""
     ev = evidence(JOB)
     ev.tables.append({"table_id": f"{PAGE}_t01", "page_id": PAGE, "doc_id": GA, "bbox_pt": bb(800, 800, 1100, 900),
                       "table_kind_guess": "WEIGHTS", "method": "PDF_TEXT",
@@ -182,7 +182,7 @@ def test_lista_de_materiales_no_da_boquillas():
 
 
 def test_diametro_girado_y_fuera_de_las_tangentes():
-    """Columna dibujada tumbada (GAD_BF-C-0001): «I.D. Ø» y su número van girados 90° y el número sigue al rótulo en el
+    """Columna dibujada tumbada (GAD_KX-C-0001): «I.D. Ø» y su número van girados 90° y el número sigue al rótulo en el
     sentido del texto (encima en la página). La cota del faldón, pasada la T.L., y la cota radial oblicua del anillo
     base de una vista en sección no son el diámetro del cilindro."""
     ev = evidence(JOB)
@@ -220,7 +220,7 @@ def test_diametro_del_equipo_es_la_primera_virola():
 
 
 def test_tanque_diametro_con_rotulo_detras_y_altura_del_cilindro():
-    """Tanque (62T02): el diámetro con el rótulo detrás del número («Ø20000 inside tank») y la altura del cilindro con
+    """Tanque (47T05): el diámetro con el rótulo detrás del número («Ø20000 inside tank») y la altura del cilindro con
     su rótulo («Tank Shell cyl. height 23400»)."""
     ev = evidence(JOB)
     ev.spans = [s for s in ev.spans if s["span_id"][-6:] not in ("s00007", "s00008", "s00009", "s00010")]

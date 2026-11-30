@@ -41,14 +41,14 @@ DEFINICIONES: list[dict[str, Any]] = [
                      "modificaciones) en árbol, con autor, fecha, instrucción, campos cambiados y el estado de su IFC "
                      "(compilado, validado, publicado)."),
      "input_schema": {"type": "object", "properties": {
-         "tag": {"type": "string", "description": "TAG del equipo (p. ej. 80V01, BF-C-0008)."},
+         "tag": {"type": "string", "description": "TAG del equipo (p. ej. 30V07, KX-C-0008)."},
          "rev": {"type": "integer", "description": "Revisión (opcional)."}}, "required": ["tag"]}},
     {"name": "planificar_modificacion", "position": 70, "skill": "modificaciones", "read_only": True,
      "description": ("Previsualiza SIN ESCRIBIR una modificación sobre la versión vigente de un equipo (boquillas, "
                      "envolvente, fondos, soporte o condiciones de diseño). Devuelve plan_id, los cambios exactos "
                      "(antes/después y unidad) y avisos de validación. Úsala SIEMPRE antes de aplicar."),
      "input_schema": {"type": "object", "properties": {
-         "tag": {"type": "string", "description": "TAG del equipo (p. ej. 80V01, BF-C-0008)."},
+         "tag": {"type": "string", "description": "TAG del equipo (p. ej. 30V07, KX-C-0008)."},
          "instruccion": {"type": "string", "description": "Instrucción literal de cambio en español."},
          "rev": {"type": "integer", "description": "Revisión (opcional; por defecto la última)."},
          "json_id": {"type": "string",

@@ -83,7 +83,7 @@ def extract_spans(page: pymupdf.Page) -> list[RawSpan]:
     CORROSION): la ruta B los necesitará para repararlos. El modo de dibujo (visible o invisible) sale del rastro de
     texto, emparejando cada letra por su punto de origen.
 
-    Hay PDF que escriben cada letra por separado (80V01, 81V01) y otros que parten cada palabra: se unen los
+    Hay PDF que escriben cada letra por separado (30V07, 31V07) y otros que parten cada palabra: se unen los
     fragmentos consecutivos que siguen la misma línea base con poco hueco, con un espacio cuando el hueco lo pide.
     La altura de referencia es la de la caja, porque algunos PDF declaran tamaños de letra diminutos.
     """
@@ -180,10 +180,10 @@ def visibility(spans: list[RawSpan], img: np.ndarray, scale: float, rasters: lis
     """Texto que se ve en la página renderizada.
 
     El modo invisible del PDF por sí solo no basta: hay PDF con las letras dibujadas como trazos y una capa de texto
-    invisible encima que sí vale (COMPRESOR-GA1, VESOR_80V01). Se descarta:
+    invisible encima que sí vale (COMPRESOR-GA1, VESOR_30V07). Se descarta:
       - el texto colapsado en un punto (caja sin tamaño) o fuera de la hoja;
       - el texto sin tinta debajo;
-      - en páginas cuyo texto es casi todo visible, el texto invisible que no está sobre una imagen (BU-V-110 rev2).
+      - en páginas cuyo texto es casi todo visible, el texto invisible que no está sobre una imagen (KU-V-110 rev2).
     """
     total = sum(len(s.text) for s in spans) or 1
     visible_mode = sum(len(s.text) for s in spans if s.mode != 3) / total
@@ -204,7 +204,7 @@ def visibility(spans: list[RawSpan], img: np.ndarray, scale: float, rasters: lis
 def uncovered_glyphs(img: np.ndarray, scale: float, boxes: list[tuple]) -> tuple[int, float]:
     """Manchas de tinta del tamaño de una letra y qué parte no tiene texto extraíble encima.
 
-    Es la huella del texto convertido en trazos (BP-T-710, VESOR_62T02): se ve, pero no hay capa de texto.
+    Es la huella del texto convertido en trazos (KP-T-710, VESOR_47T05): se ve, pero no hay capa de texto.
     Devuelve (nº de manchas tipo letra, proporción sin texto).
     """
     from scipy import ndimage

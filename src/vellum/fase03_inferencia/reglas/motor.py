@@ -57,7 +57,7 @@ def _apply(model: S.EquipmentModel, ctx: Context, p: Proposal) -> FilledField | 
                       p95=_si(p.p95, p.unit), alternatives=p.alternatives, explanation=p.explanation)
     # HOLD / TBD (cifra pendiente en el plano) no admiten valor (schema._check_value_state): la predicción no hereda
     # ese estado. Antes se copiaba y la construcción fallaba en silencio (except de abajo), así que esos campos nunca
-    # se predecían y acababan en DEFAULT (BF-C-0003 rev1: las 52 orientaciones «TO BE DEFINED BY CLIENT»). Lo
+    # se predecían y acababan en DEFAULT (KX-C-0003 rev1: las 52 orientaciones «TO BE DEFINED BY CLIENT»). Lo
     # provisional sigue en la procedencia (em_to_b: drawing_state). NOT_OBSERVED no se rellena aquí: queda para el
     # valor de referencia o la regla de proyecto aprobada (em_to_b.default), como hasta ahora.
     if old.value_state == S.ValueState.NOT_OBSERVED:

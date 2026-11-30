@@ -279,7 +279,7 @@ export function Chat({ open, onClose, contexto, onEvidencia, onDocumento }: Prop
     : null;
   const sugerencias = contexto?.tag
     ? [`Ficha técnica de ${contexto.tag}`, `¿Qué presión y temperatura de diseño tiene ${contexto.tag}?`, `Lista las boquillas de ${contexto.tag}`, `¿Qué cambia entre las revisiones de ${contexto.tag}?`]
-    : ["¿Qué equipos hay cargados?", "¿Cuál es la presión de diseño de 80V01?", "Lista las boquillas de BF-C-0008", "¿Qué cambia entre rev1 y rev2 de 62T02?"];
+    : ["¿Qué equipos hay cargados?", "¿Cuál es la presión de diseño de 30V07?", "Lista las boquillas de KX-C-0008", "¿Qué cambia entre rev1 y rev2 de 47T05?"];
   const etiqueta = etiquetaModelo(modelo, modelos);
   const subiendo = adjuntos.some((a) => !a.meta && !a.error);
   const hayListos = adjuntos.some((a) => a.meta);

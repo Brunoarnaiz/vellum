@@ -1,5 +1,5 @@
 """Dos tablas apiladas sin hueco en un plano: el bloque junto se rechaza por poco relleno y se prueban por separado
-los grupos de filas que comparten columnas (GAD_BW-C-0001_rev2: lista de documentos encima de las cargas en la
+los grupos de filas que comparten columnas (GAD_KW-C-0001_rev2: lista de documentos encima de las cargas en la
 base de apoyo, que se perdían)."""
 
 from __future__ import annotations

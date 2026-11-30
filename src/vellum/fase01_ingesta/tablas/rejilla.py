@@ -84,7 +84,7 @@ def _xy_cut(hs: list[Seg], vs: list[Seg], depth: int = 0) -> list[tuple[list[Seg
     # Un corte vale si hay líneas locales que terminan en él y otras que empiezan (dos tablas vecinas con filas o
     # columnas distintas) y casi ninguna lo cruza: se tolera una por cada ocho que terminan o empiezan, porque una
     # línea de una tabla que sigue colineal con otra de la tabla vecina se une al juntar segmentos y no debe
-    # pegarlas (GAD_BF-C-0008_rev1). En una tabla normal las filas cruzan todos los separadores de columna.
+    # pegarlas (GAD_KX-C-0008_rev1). En una tabla normal las filas cruzan todos los separadores de columna.
     # Probado y descartado (26 nov): cortar también donde solo terminan o solo empiezan líneas, para separar tablas
     # con una franja de nota en medio, trocea los formularios de las hojas de datos (47 151 → 19 529 celdas).
     def cut_ok(lines: list[Seg], c: float) -> bool:
@@ -409,7 +409,7 @@ def detect_tables(drawings: list[dict], words: list[dict], page_w: float, page_h
         # casi todo números sueltos y ninguna cabecera reconocible.
         # En las hojas de datos muchas casillas están vacías por diseño: se exige menos relleno.
         if (fill < 0.25 or multi < 0.5) if is_drawing else (fill < 0.1 or multi < 0.3):
-            # Dos tablas apiladas sin hueco que el corte no separa (GAD_BW-C-0001_rev2: lista de documentos de
+            # Dos tablas apiladas sin hueco que el corte no separa (GAD_KW-C-0001_rev2: lista de documentos de
             # una celda por fila encima de las cargas en la base) se rechazan juntas por poco relleno. Se prueban
             # por separado los grupos de filas que comparten columnas; ids nuevos al final, sin mover los demás.
             if is_drawing and bi not in parts:
@@ -421,7 +421,7 @@ def detect_tables(drawings: list[dict], words: list[dict], page_w: float, page_h
         if is_drawing and known_roles == 0 and (numeric > 0.6 or regularity < 0.3
                                                 or len(rows_used) * len(cols_used) < 20):
             continue
-        # Una franja de tablas pegadas que no se ha sabido separar (la de abajo de GAD_BF-C-0001: datos de diseño,
+        # Una franja de tablas pegadas que no se ha sabido separar (la de abajo de GAD_KX-C-0001: datos de diseño,
         # cargas, pesos, materiales y boquillas, 74 × 62) no es una tabla: más de 30 columnas casi sin cabecera.
         if is_drawing and len(cols_used) > 30 and known_roles < 0.2 * len(cols_used):
             continue

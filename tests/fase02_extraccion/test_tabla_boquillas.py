@@ -1,6 +1,6 @@
 """Tabla de boquillas y pesos: lo que no es una boquilla o no es un peso no debe llegar como tal al JSON crudo.
 
-Casos reales de los planos de Técnicas Reunidas (29/11) con texto sintético: accesorios y boquillas anuladas que
+Casos de planos reales de EPC con texto sintético: accesorios y boquillas anuladas que
 salían como boquillas (y como preguntas al ingeniero), un ángulo compartido por varias marcas, el peso del caso
 «upset», notas y cargas de cimentación leídas como pesos.
 """
@@ -64,7 +64,7 @@ VACIA = lambda txt: ["", "", "", "", "", txt, "", "", "", "", ""]  # noqa: E731
 
 
 def test_seccion_de_accesorios_no_son_boquillas():
-    """80V01 / 81V01: «TOEBEHOREN – ACCESSORIES» y debajo X01 placa, X02 orejetas… (62T02: «other equipment»)."""
+    """30V07 / 31V07: «TOEBEHOREN – ACCESSORIES» y debajo X01 placa, X02 orejetas… (47T05: «other equipment»)."""
     cells = [VACIA("STOMPENLIJST"), ROLES, FILA("N1"), FILA("N2"), VACIA("TOEBEHOREN - ACCESSORIES"),
              ["X01", "1", "Name plate", "", "", "", "", "", "", "", ""], ["X02", "2", "Lifting lugs", "", "", "", "", "", "", "", ""]]
     out, trace = extraer(tables=[tabla(GA, cells)])
@@ -80,10 +80,10 @@ def test_otra_cabecera_de_boquillas_reabre_la_seccion():
 
 
 def test_boquilla_anulada_en_el_ga_no_existe_tampoco_en_la_hoja_de_datos():
-    """81V01 rev2: «N5 (deleted)» y «K5 (Deleted)» en el GA; la hoja de datos, más antigua, aún lista N5 de 18"."""
+    """31V07 rev2: «N5 (deleted)» y «K5 (Deleted)» en el GA; la hoja de datos, más antigua, aún lista N5 de 18"."""
     ga = tabla(GA, [ROLES, FILA("N1"), ["N5 (deleted)"] + [""] * 10, ["K5 (Deleted)"] + [""] * 10])
     hdm = tabla(HDM, [ROLES, FILA("N5", '18"', "150#", "PSV CONNECTION"), FILA("N1"), FILA("N2")])
-    # una cota leída DESPUÉS de quitar las anuladas: su rid no puede repetir el de otra lectura (pasaba en 81V01)
+    # una cota leída DESPUÉS de quitar las anuladas: su rid no puede repetir el de otra lectura (pasaba en 31V07)
     cota = [span(GA, 1, "N1", 100, 92), span(GA, 2, "EL.+1500", 100, 108, w=40)]
     out, trace = extraer(spans=cota, tables=[ga], hdm_tables=[hdm])
     assert boquillas(out) == ["N1", "N2"] and lect(out, "N1", "elevation")
@@ -91,7 +91,7 @@ def test_boquilla_anulada_en_el_ga_no_existe_tampoco_en_la_hoja_de_datos():
 
 
 def test_na_en_tamano_y_brida_es_no_aplica():
-    """80V01: sensores de temperatura de piel K2 y K4 con «NA» en tamaño y brida."""
+    """30V07: sensores de temperatura de piel K2 y K4 con «NA» en tamaño y brida."""
     cells = [ROLES, ["K2", "NA", "", "", "", "", "NA", "", "", "Skin Temperature", ""]]
     out, _ = extraer(tables=[tabla(GA, cells)])
     assert [r["state"] for r in lect(out, "K2", "size")] == ["NOT_APPLICABLE"]
@@ -99,7 +99,7 @@ def test_na_en_tamano_y_brida_es_no_aplica():
 
 
 def test_un_angulo_para_un_grupo_de_marcas():
-    """BF-C-0001: «270º M6 M1» en la planta; antes solo M6 (la más cercana) se llevaba el ángulo."""
+    """KX-C-0001: «270º M6 M1» en la planta; antes solo M6 (la más cercana) se llevaba el ángulo."""
     cells = [ROLES, FILA("M1"), FILA("M6"), FILA("N1")]
     planta = [span(GA, 1, "0º", 500, 300), span(GA, 2, "90º", 680, 480), span(GA, 3, "180º", 500, 660),
               span(GA, 4, "270º", 320, 480), span(GA, 5, "M6", 345, 480, w=14), span(GA, 6, "M1", 364, 480, w=14),
@@ -114,12 +114,12 @@ def pesos(out, fld):
 
 def test_pesos_upset_notas_y_cargas_no_son_el_peso():
     spans = [
-        # BF-C-0001: tabla de pesos con el caso «upset» debajo del de operación
+        # KX-C-0001: tabla de pesos con el caso «upset» debajo del de operación
         span(GA, 1, "Operating Weight (Kg):", 559, 100, w=106), span(GA, 2, "165288", 778, 100, w=35),
         span(GA, 3, "Operating Weight - Upset Case (Kg):", 559, 115, w=168), span(GA, 4, "218252", 778, 115, w=35),
-        # BW-C-0001: una nota del plano a la derecha de un rótulo de leyenda
+        # KW-C-0001: una nota del plano a la derecha de un rótulo de leyenda
         span(GA, 5, "Lifting Weight + Valves", 100, 200, w=80), span(GA, 6, "10.- OPEN NOZZLES TO BE CLOSED FOR", 190, 200, w=150),
-        # BU-V-110: tabla de cargas de cimentación, en N, con dos cifras por fila
+        # KU-V-110: tabla de cargas de cimentación, en N, con dos cifras por fila
         span(GA, 7, "(N)", 688, 276, w=7), span(GA, 8, "(N)", 731, 276, w=7),
         span(GA, 9, "EMPTY WEIGHT", 331, 289, w=38), span(GA, 10, "- 440321", 524, 289, w=17), span(GA, 11, "- 440321", 681, 289, w=17),
         span(GA, 12, "EMPTY WEIGHT:", 808, 85, w=40), span(GA, 13, "89800", 860, 85, w=20),

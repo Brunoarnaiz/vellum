@@ -243,7 +243,7 @@ En `preguntar`: `--tag` y `--rev` simulan el plano abierto en la web; con `--ema
 conversación se guarda; `--sesion` la continúa (necesita `--email`); `--permitir` es el botón «Aplicar» de ese plan.
 
 ```bash
-python -m vellum datum preguntar "presión de diseño de 80V01 rev 2"
+python -m vellum datum preguntar "presión de diseño de 30V07 rev 2"
 python -m vellum datum preguntar "sube la N1 200 mm" --email ana@empresa.com                  # sale el plan-…
 python -m vellum datum preguntar "adelante" --email ana@empresa.com --sesion ID --permitir plan-…
 ```

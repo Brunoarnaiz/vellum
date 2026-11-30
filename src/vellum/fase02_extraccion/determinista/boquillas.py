@@ -149,7 +149,7 @@ def header_role(text: str) -> str | None:
 
 
 def _text_tables(R: Readings, ev: Evidence, doc_id: str, role: str, marks: set[str]) -> None:
-    """Tablas de boquillas dibujadas sin líneas (texto alineado; el detector de rejillas no las ve, p. ej. BF-C-0001)."""
+    """Tablas de boquillas dibujadas sin líneas (texto alineado; el detector de rejillas no las ve, p. ej. KX-C-0001)."""
     for page in ev.pages_of(doc_id):
         set_scale(page)
         spans = ev.spans_of(page["page_id"])
@@ -189,7 +189,7 @@ def _text_tables(R: Readings, ev: Evidence, doc_id: str, role: str, marks: set[s
 
 
 def _drawing_marks(R: Readings, ev: Evidence) -> set[str]:
-    """Sin tabla de boquillas (BF-C-0001): marcas del GA que están junto a una cota «EL.» (una lectura por marca)."""
+    """Sin tabla de boquillas (KX-C-0001): marcas del GA que están junto a una cota «EL.» (una lectura por marca)."""
     marks: set[str] = set()
     for page in ev.pages_of(ev.job["ga_doc_id"]):
         set_scale(page)

@@ -171,7 +171,7 @@ def _supersede(db: Almacen, ex: dict, rev: int, keep: str | None = None) -> list
     salen de ellas o de esta misma extracción (resolverla otra vez deja uno solo vigente) y sus preguntas abiertas.
     ``keep``: el JSON definitivo que se va a escribir (si ya existía igual, se queda como está)."""
     # Las anteriores, también las que ya están SUPERSEDED: la fase 02 deja así la vieja al guardar la nueva, y su JSON
-    # definitivo y sus preguntas seguían abiertos (29/11: BF-V-0016 con dos JSON VALIDATED por revisión).
+    # definitivo y sus preguntas seguían abiertos (KX-V-0016 tenía dos JSON VALIDATED por revisión).
     previas = [r for r in db.leer("extractions", EX_COLS,
                                   igual={"equipment_id": ex["equipment_id"]} if ex.get("equipment_id") else {"tag": ex["tag"]})
                if int(r.get("rev") or 0) == rev and r["extraction_id"] != ex["extraction_id"]

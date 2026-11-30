@@ -102,7 +102,7 @@ def _vertical(model: EquipmentModel, ctx: _Ctx) -> tuple[list[Component], float,
                              cone_half_angle=head.cone_half_angle.si_value,
                              small_end_diameter=mm(head.small_end_diameter))
         # La pestaña recta queda entre la TL y la soldadura con la envolvente: forma parte de la longitud
-        # TL-TL y la modela la envolvente (confirmado con el IFC de BF-C-0003). El fondo empieza en la TL.
+        # TL-TL y la modela la envolvente (confirmado con el IFC de KX-C-0003). El fondo empieza en la TL.
         sf = 0.0
         pts = prof.points.copy()
         if pos == "bottom":

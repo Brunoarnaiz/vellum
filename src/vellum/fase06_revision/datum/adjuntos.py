@@ -167,7 +167,7 @@ DEFINICIONES: list[dict[str, Any]] = [
                      "digan el nombre del fichero o el usuario. Devuelve plan_id y la tarjeta con el botón «Registrar»."),
      "input_schema": {"type": "object", "properties": {
          "adjunto_id": {"type": "string", "description": "adjunto_id de la línea [Adjunto] del mensaje."},
-         "tag": {"type": "string", "description": "TAG del equipo (del nombre del fichero o del usuario), p. ej. 80V01."},
+         "tag": {"type": "string", "description": "TAG del equipo (del nombre del fichero o del usuario), p. ej. 30V07."},
          "doc_type": {"type": "string", "enum": list(TIPOS),
                       "description": ("GA (plano general, GAD_), DATASHEET (hoja de datos, HDM_), ORIENTATION "
                                       "(VESOR_), STRUCTURE (ESTRUCTURA_) u OTHER.")},

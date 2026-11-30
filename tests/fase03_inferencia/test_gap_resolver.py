@@ -23,9 +23,9 @@ def _real_lecturas(name: str) -> dict:
     if not f.exists():
         pytest.skip(f"sin ejemplos reales en {REALES} (VELLUM_DATOS)")
     return json.loads(f.read_text(encoding="utf-8"))
-EQ = {"BF-C-0001": {"equipment_class": "COLUMN", "support_type": "SKIRT", "profile_id": "STATIC_VESSEL"},
-      "80V01": {"equipment_class": "HORIZONTAL_VESSEL", "support_type": "SADDLES", "profile_id": "STATIC_VESSEL"},
-      "62T02": {"equipment_class": "TANK", "support_type": "FLAT_BOTTOM_ANCHORED", "profile_id": "STATIC_TANK"}}
+EQ = {"KX-C-0001": {"equipment_class": "COLUMN", "support_type": "SKIRT", "profile_id": "STATIC_VESSEL"},
+      "30V07": {"equipment_class": "HORIZONTAL_VESSEL", "support_type": "SADDLES", "profile_id": "STATIC_VESSEL"},
+      "47T05": {"equipment_class": "TANK", "support_type": "FLAT_BOTTOM_ANCHORED", "profile_id": "STATIC_TANK"}}
 DOC = "doc-ga"
 
 
@@ -99,14 +99,14 @@ def noz(model, mark):
 
 
 # ---------------------------------------------------------------- ejemplos reales del contrato
-@pytest.mark.parametrize("name", ["BF-C-0001_rev2", "80V01_rev1", "62T02_rev1"])
+@pytest.mark.parametrize("name", ["KX-C-0001_rev2", "30V07_rev1", "47T05_rev1"])
 def test_ejemplos_reales_dan_definitivo_valido(name):
     rd = _real_lecturas(name)
     m = resolve(rd, EQ[rd["tag"]], "ex-1", as_of="2026-11-26T00:00:00Z")
     assert validate_model(m, rd) == []
 
 
-@pytest.mark.parametrize("name", ["BF-C-0001_rev2", "80V01_rev1"])
+@pytest.mark.parametrize("name", ["KX-C-0001_rev2", "30V07_rev1"])
 def test_no_pisa_lo_leido(name):
     rd = _real_lecturas(name)
     by = {r["rid"]: r for r in rd["readings"]}
@@ -125,9 +125,9 @@ def test_no_pisa_lo_leido(name):
 
 
 def test_hash_estable():
-    rd = _real_lecturas("80V01_rev1")
-    a = resolve(rd, EQ["80V01"], "ex-1", as_of="2026-11-26T00:00:00Z")
-    b = resolve(copy.deepcopy(rd), EQ["80V01"], "ex-1", as_of="2026-11-26T00:00:00Z")
+    rd = _real_lecturas("30V07_rev1")
+    a = resolve(rd, EQ["30V07"], "ex-1", as_of="2026-11-26T00:00:00Z")
+    b = resolve(copy.deepcopy(rd), EQ["30V07"], "ex-1", as_of="2026-11-26T00:00:00Z")
     assert model_sha256(a) == model_sha256(b)
 
 

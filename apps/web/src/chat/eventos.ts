@@ -310,7 +310,7 @@ function textoDe(content: unknown): string {
 const RESUMEN = "[Resumen de conversación anterior";
 const ACUSE = "Entendido. Continúo con este resumen";
 
-/** «[Pantalla] El usuario tiene abierto: plano 80V01, rev 2, página 1. Si pregunta…» → «80V01 · rev 2 · p1» (como en directo). */
+/** «[Pantalla] El usuario tiene abierto: plano 30V07, rev 2, página 1. Si pregunta…» → «30V07 · rev 2 · p1» (como en directo). */
 function ctxDePantalla(linea: string): string {
   const m = /tiene abierto:\s*(.*?)\.\s*Si pregunta/.exec(linea);
   const donde = (m ? m[1] : linea.replace(/^\[Pantalla\]\s*/, "")).trim();
