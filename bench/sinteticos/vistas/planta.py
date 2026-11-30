@@ -2,7 +2,7 @@
 
 Convención de planta: 0° arriba y ángulos en sentido horario (``Equipo.convenciones``). Una dirección θ en la hoja
 es ``(sin θ, −cos θ)`` porque la y de la hoja va hacia abajo. Cada boquilla lleva su marca en hexágono, su ángulo
-(«45º») junto a la marca y la proyección escrita a lo largo del cuello («1500 TO ℄»), como en los GA de TR.
+(«45º») junto a la marca y la proyección escrita a lo largo del cuello («1500 TO ℄»), como en los GA de una EPC.
 """
 from __future__ import annotations
 
@@ -343,7 +343,7 @@ def anillo_base(h: Hoja, e: Equipo, cx: float, cy: float, escala: float, *, nube
             h.linea(p0[0] + nx * sg * 60 * k, p0[1] + ny * sg * 60 * k, p1[0] + nx * sg * 60 * k,
                     p1[1] + ny * sg * 60 * k, grosor=MUY_FINA)
     pl.extremo = fa.anillo_od / 2
-    # cotas del patrón de pernos (como TR: paso típico y desfase del primero)
+    # cotas del patrón de pernos (como en los GA de una EPC: paso típico y desfase del primero)
     r_arc = fa.anillo_od / 2 * k + 3
     cotas.angular(h, cx, cy, r_arc + 5, 90 - fa.desfase_pernos - paso, 90 - fa.desfase_pernos,
                   f"{paso:.0f}° (TYP.)" if paso == round(paso) else f"{paso:.2f}° (TYP.)", etiqueta="faldon.paso")

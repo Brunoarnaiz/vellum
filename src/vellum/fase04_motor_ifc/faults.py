@@ -100,7 +100,7 @@ def detect_faults(model: S.EquipmentModel, *, validacion: Any = None,
 
     # inferido por la capa de inferencia: con regla, capa y porqué; la severidad depende del grado. Una medida que da
     # la forma del equipo (diámetro, TL-TL) inferida por estadística (grado D) es bloqueante: el IFC queda en borrador
-    # y la pregunta va al ingeniero. Mejor preguntar que publicar una forma inventada (29/11: cinco vessels de TR
+    # y la pregunta va al ingeniero. Mejor preguntar que publicar una forma inventada (cinco recipientes de planos reales
     # salían validados con el diámetro o el TL-TL inferidos y falsos, hasta 1300 donde el plano dice 2950).
     for path, f in flat.items():
         inf = f.inference

@@ -301,7 +301,7 @@ def test_answer_recalculates_dependents():
     base = resolve(rd, as_of=AS_OF).model
     new, row = apply_answers(rd, base, [{"field_path": "SHELL:1.inner_diameter", "value": 2000.0}],
                              modification_id="mod-1", validated_extraction_id="vx-1", equipment_id="eq",
-                             modified_by="ing@tr", modified_at=AS_OF)
+                             modified_by="ing@empresa", modified_at=AS_OF)
     idx = params_index(new)
     assert idx["SHELL:1.inner_diameter"]["b"] == "HUMAN" and idx["SHELL:1.inner_diameter"]["v"] == 2000.0
     assert idx["SHELL:1.inner_diameter"]["src"][0].startswith("chg:")

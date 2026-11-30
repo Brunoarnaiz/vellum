@@ -9,7 +9,7 @@ from ..lienzo.hoja import Hoja
 from ..lienzo.marco import Cajetin, cajetin, marco
 from ..modelo import Equipo
 from ..vistas import detalles
-from ..vistas import tablas_tr as T
+from ..vistas import tablas_epc as T
 from ..vistas.alzado import alzado
 from ..vistas.planta import anillo_base, seccion
 

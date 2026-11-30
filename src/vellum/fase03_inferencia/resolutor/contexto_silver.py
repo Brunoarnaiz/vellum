@@ -133,7 +133,7 @@ class SilverContext:
         """Altura del faldón desde la nota del plano que da la cota de la TL inferior.
 
         * «Vessel bottom TL is 4900mm from grade» (KW-C-0001): base del faldón en el suelo → altura = 4900 (grado B).
-        * «Elevation of column BTL from … pump center line is 8500 mm. Final elevation to be selected…» (nota de TR
+        * «Elevation of column BTL from … pump center line is 8500 mm. Final elevation to be selected…» (nota de plano
           en KX-C-0003 y KW-C-0001): referida al eje de la bomba de fondo, no al suelo → grado C. En KX-C-0003 el IFC
           de referencia tiene 8280 mm de faldón: 220 mm frente a los 2280 del prior de columnas (6000).
         Sin faldón en el modelo, o con la altura ya leída, no se propone nada."""

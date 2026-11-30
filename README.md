@@ -76,6 +76,10 @@ make install                                                    # .venv con Pyth
 Sin base de datos ni red. Abre los `.ifc` con cualquier visor IFC y el informe `.ids.html` en el navegador. El resto
 de comandos sobre ficheros está en [`docs/ficheros.md`](docs/ficheros.md).
 
+¿Quieres verlo leer un plano de verdad? [`bench/sinteticos`](bench/sinteticos/README.md) genera planos GA en PDF con
+la densidad de los de una gran ingeniería (una columna con 33 boquillas, siete tablas bilingües y una revisión con
+cambios reales), junto con su verdad, y pasa el pipeline entero en local, sin Supabase, puntuando campo a campo.
+
 ## Instalación en tu infraestructura
 
 ### Qué necesitas
@@ -188,6 +192,12 @@ Desde la web (**Subir plano**) o en lote:
 
 El worker recoge cada documento registrado y lo lleva hasta el IFC. Para seguirlo: `python -m vellum worker estado`
 y `python -m vellum ifc status`, o la propia web.
+
+### 8. Ajústalo a tu empresa
+
+Vellum viene afinado con planos de recipientes de una ingeniería EPC. Para que lea bien los tuyos, revisa tus
+convenciones de TAG y de nombres de fichero, los perfiles por tipo de equipo, el vocabulario del extractor y las reglas
+de empresa: qué tabla o fichero tocar en cada caso está en [`docs/configuracion-empresa.md`](docs/configuracion-empresa.md).
 
 ### Lista de comprobación para producción
 
