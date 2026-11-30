@@ -131,12 +131,13 @@ cada 15 s sin eventos, un `: latido`. Si la web corta el stream (Esc), el turno 
   la Edge Function `review-apply`, para las respuestas a preguntas de la pantalla de revisión, está diseñada y sin
   código.
 
-Despliegue: proyecto de Vercel `vellum-datum`, en **https://vellum-datum.vercel.app** (Python, región `dub1`, al
-lado de Supabase en eu-west-1), con
-`apps/datum-api/desplegar.sh`, que monta solo `core` y `fase06_revision/{api,datum}` (sin ifcopenshell ni numpy).
-Variables del proyecto: `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `SUPABASE_PUBLISHABLE_KEY`,
-`VERCEL_AI_GATEWAY`, `VELLUM_DATUM_MODELO` y `VELLUM_CACHE_DIR=/tmp/vellum`; en la web, `VITE_DATUM_API_URL` con su
-URL. Orígenes permitidos (CORS): localhost:5173 y la web de producción; más con `VELLUM_DATUM_ORIGENES`.
+Despliegue: un proyecto de Vercel en tu cuenta (Python; la región, en `apps/datum-api/vercel.json`, junto a la de
+tu Supabase) con `apps/datum-api/desplegar.sh`, que monta solo `core` y `fase06_revision/{api,datum}` (sin
+ifcopenshell ni numpy). Variables del proyecto, las de tu Supabase y tu clave de modelos: `DATABASE_URL`,
+`SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `SUPABASE_PUBLISHABLE_KEY`, `VERCEL_AI_GATEWAY` (o `ANTHROPIC_API_KEY`),
+`VELLUM_DATUM_MODELO`, `VELLUM_CACHE_DIR=/tmp/vellum` y `VELLUM_DATUM_ORIGENES` con la URL de tu web (sin ella, la API
+solo acepta localhost:5173). En la web, `VITE_DATUM_API_URL` con la URL de la API. Después, `python -m vellum datum
+publicar` carga las herramientas y guías en la tabla `datum_tools` de tu proyecto.
 
 El razonamiento que se ve es el **resumen** que da la API (`display: "summarized"`), y la API lo escribe en inglés
 aunque el prompt pida español (comprobado con Haiku: la instrucción no lo cambia).

@@ -35,7 +35,7 @@ clave `Publishable` que imprime `supabase status`. Las subidas necesitan además
 
 ## En Vercel
 
-Desplegada en **https://vellum-five-orcin.vercel.app** (proyecto `vellum` de Vercel).
+Un proyecto de Vercel en tu cuenta, contra tu proyecto de Supabase:
 
 - Variables del proyecto (Production, Preview y Development): `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY`;
   y la URL de la API de Datum en `VITE_DATUM_API_URL`. Son públicas: Vite las mete en el JavaScript.
@@ -43,22 +43,20 @@ Desplegada en **https://vellum-five-orcin.vercel.app** (proyecto `vellum` de Ver
   `http://localhost:5173/**` (enlace por correo y confirmación de cuenta).
 - Supabase: migraciones aplicadas (`make db-push`) y Edge Function desplegada (`supabase functions deploy documents-upload`).
 
-El proyecto **no está conectado a GitHub**: se despliega con la CLI desde esta carpeta (sube `apps/web`, sin lo que
-lista `.vercelignore`, y Vercel instala y compila):
+Con la CLI, desde esta carpeta (sube `apps/web`, sin lo que lista `.vercelignore`, y Vercel instala y compila):
 
 ```bash
 cd apps/web
-vercel link --project vellum --scope <equipo>                # una vez: deja .vercel/ (no va a git)
+vercel link --project vellum [--scope <equipo>]              # una vez: deja .vercel/ (no va a git)
 vercel deploy --prod                                         # con VERCEL_TOKEN del .env: añade --token "$VERCEL_TOKEN"
 ```
 
-Para desplegar solo al hacer push hay que conectar el repo (Project Settings → Git) y poner **Root Directory =
+O, para desplegar solo al hacer push, conectar el repo (Project Settings → Git) y poner **Root Directory =
 `apps/web`**; `vercel.json` ya fija Vite, `npm ci`, `npm run build` y `dist/`.
 
 ## Dependencias y lo que falta
 
-- **Datum** necesita su API desplegada (`apps/datum-api`, en https://vellum-datum.vercel.app; ver
-  `docs/fases/06-revision.md`) y su URL en `VITE_DATUM_API_URL`; sin ella, el chat se abre y avisa. Rutas `/api/chat*` con `Authorization: Bearer <JWT de
+- **Datum** necesita su API desplegada (`apps/datum-api`; ver `docs/fases/06-revision.md`) y su URL en `VITE_DATUM_API_URL`; sin ella, el chat se abre y avisa. Rutas `/api/chat*` con `Authorization: Bearer <JWT de
   Supabase>`; los PDF adjuntos suben directo a Storage con la URL firmada que da la API.
 - **Procesado de lo subido**: lo hace el worker (cola `ops.jobs`, ver [`docs/orquestador.md`](../../docs/orquestador.md#worker)).
   Sin un worker en marcha contra el proyecto, un documento subido se queda en `UPLOADED`.
